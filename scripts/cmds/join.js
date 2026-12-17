@@ -1,7 +1,7 @@
 module.exports = {
   config: {
     name: "join",
-    aliases: ["boxlist", "allbox"],
+    aliases: ["boxlist"],
     version: "1.5.0",
     author: "MOHAMMAD AKASH",
     role: 2,

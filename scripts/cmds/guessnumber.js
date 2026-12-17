@@ -378,45 +378,6 @@ function drawWrappedText(ctx, text, startY, wrapWidth, lineHeight, boldFirstLine
 }
 
 
-function drawBorderSquareRadius(ctx, x, y, width, height, radius = 5, lineWidth = 1, strokeStyle = '#000', fill) {
-	ctx.save();
-	ctx.beginPath();
-	ctx.moveTo(x + radius, y);
-	ctx.lineTo(x + width - radius, y);
-	ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-	ctx.lineTo(x + width, y + height - radius);
-	ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-	ctx.lineTo(x + radius, y + height);
-	ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-	ctx.lineTo(x, y + radius);
-	ctx.quadraticCurveTo(x, y, x + radius, y);
-	ctx.closePath();
-	if (fill) {
-		ctx.fillStyle = strokeStyle;
-		ctx.fill();
-	}
-	else {
-		ctx.strokeStyle = strokeStyle;
-		ctx.lineWidth = lineWidth;
-		ctx.stroke();
-	}
-	ctx.restore();
-}
-
-function drawWrappedText(ctx, text, startY, wrapWidth, lineHeight, boldFirstLine, margin, marginText) {
-	const splitText = text.split('\n');
-	let y = startY;
-	for (let i = 0; i < splitText.length; i++) {
-		if (i === 0 && boldFirstLine)
-			ctx.font = `bold ${ctx.font}`;
-		else
-			ctx.font = ctx.font.replace('bold ', '');
-		const height = wrapText(ctx, splitText[i], margin / 2, y, wrapWidth, lineHeight);
-		y += height + marginText;
-	}
-	return y;
-}
-
 function getPositionOfSquare(x, y, sizeOfOneSquare, distance, marginX, marginY, lineWidth, heightGameName) {
 	const xOutSide = marginX + x * (sizeOfOneSquare + distance) + lineWidth / 2;
 	const yOutSide = marginY + y * (sizeOfOneSquare + distance) + lineWidth / 2 + heightGameName;

@@ -5,7 +5,7 @@ const canvas = require("canvas");
 module.exports = {
   config: {
     name: "mia",
-    aliases: ["mia khalifa"],
+    aliases: ["miakhalifa"],
     author: "Otineeeeyyyy",//fixed by Denish and updated 
     countDown: 5,
     role: 0,

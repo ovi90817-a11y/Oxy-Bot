@@ -24,7 +24,7 @@ module.exports = {
     }
   },
 
-  onStart: async function ({ message, event, args }) {
+  onStart: async function ({ api, message, event, args }) {
     
     const obfuscatedAuthor = String.fromCharCode(77, 97, 104, 77, 85, 68); 
     if (module.exports.config.author !== obfuscatedAuthor) {

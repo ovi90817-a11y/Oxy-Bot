@@ -1,4 +1,3 @@
-const { getPrboxx } = global.utils;
 
 module.exports = {
 	config: {
@@ -57,6 +56,7 @@ module.exports = {
 			invalidNumberMove: "Vui lòng nhập số thứ tự của 2 nội quy nhóm bạn muốn chuyển đổi vị trí với nhau",
 			sameNumberMove: "Không thể chuyển đổi vị trí của 2 nội quy giống nhau",
 			rulesNotExistMove2: "Không tồn tại nội quy thứ %1 và %2",
+			rulesNotExistMove: "Không tồn tại nội quy thứ %1",
 			successMove: "Đã chuyển đổi vị trí của 2 nội quy thứ %1 và %2 thành công",
 			noPermissionDelete: "Chỉ quản trị viên mới có thể xóa nội quy của nhóm",
 			invalidNumberDelete: "Vui lòng nhập số thứ tự của nội quy bạn muốn xóa",
@@ -83,6 +83,7 @@ module.exports = {
 			invalidNumberMove: "Please enter the number of 2 group rules you want to swap",
 			sameNumberMove: "Cannot swap position of 2 same rules",
 			rulesNotExistMove2: "Rule number %1 and %2 does not exist",
+			rulesNotExistMove: "Rule number %1 does not exist",
 			successMove: "Swapped position of rule number %1 and %2 successfully",
 			noPermissionDelete: "Only admins can delete group rules",
 			invalidNumberDelete: "Please enter the number of the rule you want to delete",
@@ -109,6 +110,7 @@ module.exports = {
 			invalidNumberMove: "Mangyaring ilagay ang numero ng 2 panuntunan ng grupo na gusto mong palitan ng posisyon",
 			sameNumberMove: "Hindi maaaring palitan ang posisyon ng 2 parehong panuntunan",
 			rulesNotExistMove2: "Ang panuntunan bilang %1 at %2 ay hindi umiiral",
+			rulesNotExistMove: "Ang panuntunan bilang %1 ay hindi umiiral",
 			successMove: "Matagumpay na napalitan ang posisyon ng panuntunan bilang %1 at %2",
 			noPermissionDelete: "Ang mga admin lamang ang maaaring magtanggal ng mga panuntunan ng grupo",
 			invalidNumberDelete: "Mangyaring ilagay ang numero ng panuntunan na gusto mong tanggalin",
@@ -135,6 +137,7 @@ module.exports = {
 			invalidNumberMove: "Kripya 2 group rules ke number dalein jo aap swap karna chahte hain",
 			sameNumberMove: "2 same rules ki position swap nahi ho sakti",
 			rulesNotExistMove2: "Rule number %1 aur %2 exist nahi karte",
+			rulesNotExistMove: "Rule number %1 exist nahi karta",
 			successMove: "Rule number %1 aur %2 ki position successfully swap ho gayi",
 			noPermissionDelete: "Sirf admin hi group rules delete kar sakte hain",
 			invalidNumberDelete: "Kripya jo rule delete karna hai uska number dalein",
@@ -161,6 +164,7 @@ module.exports = {
 			invalidNumberMove: "الرجاء إدخال رقم القاعدتين اللتين تريد تبادل موضعيهما",
 			sameNumberMove: "لا يمكن تبادل موضع نفس القاعدتين",
 			rulesNotExistMove2: "القاعدة رقم %1 و%2 غير موجودة",
+			rulesNotExistMove: "القاعدة رقم %1 غير موجودة",
 			successMove: "تم تبادل موضع القاعدة رقم %1 و%2 بنجاح",
 			noPermissionDelete: "فقط المسؤولون يمكنهم حذف قواعد المجموعة",
 			invalidNumberDelete: "الرجاء إدخال رقم القاعدة التي تريد حذفها",
@@ -187,6 +191,7 @@ module.exports = {
 			invalidNumberMove: "অনুগ্রহ করে যে ২টি নিয়ম swap করতে চান তাদের নম্বর দিন",
 			sameNumberMove: "একই নিয়মের অবস্থান swap করা যাবে না",
 			rulesNotExistMove2: "নিয়ম নম্বর %1 এবং %2 বিদ্যমান নেই",
+			rulesNotExistMove: "নিয়ম নম্বর %1 বিদ্যমান নেই",
 			successMove: "নিয়ম নম্বর %1 এবং %2 এর অবস্থান সফলভাবে swap হয়েছে",
 			noPermissionDelete: "শুধুমাত্র admin গ্রুপের নিয়ম মুছতে পারবে",
 			invalidNumberDelete: "অনুগ্রহ করে মুছতে চান এমন নিয়মের নম্বর দিন",
@@ -236,7 +241,7 @@ module.exports = {
 			if (role < 1)
 				return message.reply(getLang("noPermissionEdit"));
 			const stt = parseInt(args[1]);
-			if (stt === NaN)
+			if (isNaN(stt))
 				return message.reply(getLang("invalidNumber"));
 			if (!rulesOfThread[stt - 1])
 				return message.reply(`${getLang("rulesNotExist", stt)}, ${totalRules == 0 ? getLang("noRules") : getLang("numberRules", totalRules)}`);

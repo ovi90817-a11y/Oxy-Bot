@@ -142,7 +142,7 @@ module.exports = {
 
 				const domain = getDomain(url);
 				if (!domain)
-					return message.reply(getLang("invalidUrl"));
+					return message.reply(getLang("invalidUrlOrCode"));
 
 				if (domain == "pastebin.com") {
 					const regex = /https:\/\/pastebin\.com\/(?!raw\/)(.*)/;
