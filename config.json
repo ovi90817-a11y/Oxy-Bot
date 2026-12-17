@@ -13,7 +13,7 @@
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
   "nickNameBot": "—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀",
-  "prefix": "_",
+  "prefix": "-",
   "enableTypingIndicator": true,
   "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
   "humanizer": {
@@ -37,7 +37,7 @@
     "ignoreCommand": []
   },
   "adminBot": [
-    "61596098282639"
+    "61592499024494"
   ],
   "reactUnsend": {
     "enable": true,
@@ -63,7 +63,7 @@
   },
   "database": {
     "type": "sqlite",
-    "uriMongodb": "",
+    "uriMongodb": "mongodb+srv://eryxenxdb:eryxenxdbgoatv2@cluster0.523a3n0.mongodb.net/?appName=Cluster0",
     "autoSyncWhenStart": false,
     "autoRefreshThreadInfoFirstTime": true,
     "notes": "Recommended using 'mongodb' or 'sqlite'."
@@ -73,13 +73,13 @@
     "gmailAccount": {
       "email": "botofnexxo@gmail.com",
       "clientId": "848792512039-g3mlfd39p9ttu82ga4kahk6kadjr0hcp.apps.googleusercontent.com",
-      "clientSecret": "",
-      "refreshToken": "",
+      "clientSecret": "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",
+      "refreshToken": " ",
       "apiKey": ""
     },
     "gRecaptcha": {
-      "siteKey": "",
-      "secretKey": ""
+      "siteKey": "6LfU0TUrAAAAAJVy_tm-q9xlEIEeyBK4N8VwuGdZ",
+      "secretKey": "6LfU0TUrAAAAAOR_CE7oZV-8Eo83LsJmb12-lWFb"
     }
   },
   "dashBoard": {
