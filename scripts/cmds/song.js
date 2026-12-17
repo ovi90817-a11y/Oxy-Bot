@@ -27,7 +27,7 @@ module.exports = {
 
         langs: {
                 en: {
-                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01615197003",
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797",
                         noResult: "⭕ | No search results match the keyword %1",
                         choose: "Song Results:\n\n%1\nReply with a number to download.",
                         success: "✅ | Successfully Downloaded: %1"

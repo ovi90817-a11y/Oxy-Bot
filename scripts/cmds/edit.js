@@ -42,7 +42,7 @@ module.exports = {
                         noInput: "× Baby, please reply to a photo with your prompt to edit it! 🪄",
                         wait: "🔄 | Editing your image, please wait...",
                         success: "✅ Here's your Edited image\nPrompt: %1",
-                        error: "× Failed to edit: %1. Contact Excited OVI for help.\n•WhatsApp: 01615197003"
+                        error: "× Failed to edit: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
                 },
                 vi: {
                         noInput: "× Cưng ơi, vui lòng phản hồi ảnh kèm lời nhắc chỉnh sửa! 🪄",

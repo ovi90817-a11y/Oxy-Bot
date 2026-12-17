@@ -39,7 +39,7 @@ module.exports = {
                 },
                 en: {
                         success: ">🎀 %1\n𝐁𝐚𝐛𝐲, 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐩𝐫𝐨𝐟𝐢𝐥𝐞 😘",
-                        error: "× Could not fetch profile picture, Contact Excited OVI: %1\n•WhatsApp: 01615197003",
+                        error: "× Could not fetch profile picture, Contact Excited OVI: %1\n•WhatsApp: 01930177797",
                         invalid: "! Invalid UID or link"
                 },
                 vi: {

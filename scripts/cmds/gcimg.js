@@ -104,7 +104,7 @@ module.exports = {
       console.error(error);
 
       return api.sendMessage(
-        "❌ Group photo তৈরি করা যায়নি!\nআমার বসের সাথে যোগাযোগ করো: 01615197003",
+        "❌ Group photo তৈরি করা যায়নি!\nআমার বসের সাথে যোগাযোগ করো: 01930177797",
         event.threadID,
         event.messageID
       );

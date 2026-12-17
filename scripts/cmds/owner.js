@@ -25,7 +25,7 @@ module.exports = {
 ├─ 🔗 Cᴏɴᴛᴀᴄᴛ ─╮
 │ 📘 Facebook : fb.com/AhmedExcited OVI8790
 │ 💬 Messenger: m.me/61576385979018
-│ 📞 WhatsApp : wa.me/01615197003
+│ 📞 WhatsApp : wa.me/01930177797
 ╰────────────────╯`;
 
     try {

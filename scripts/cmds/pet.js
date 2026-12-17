@@ -35,12 +35,12 @@ module.exports = {
                 bn: {
                         provide: "• দয়া করে কাউকে মেনশন, মেসেজ রিপ্লাই অথবা UID দিন।",
                         success: "🐾 | এই নাও তোমার পেট ইফেক্ট!",
-                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01615197003"
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
                 },
                 en: {
                         provide: "• Please mention, message reply or provide a UID.",
                         success: "🐾 | Here's your pet effect!",
-                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01615197003"
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
                 },
                 vi: {
                         provide: "• Vui lòng gắn thẻ, trả lời tin nhắn hoặc cung cấp UID.",
