@@ -209,7 +209,7 @@ module.exports = {
 		if (!type) {
 			let i = 1;
 			const msg = rulesOfThread.reduce((text, rules) => text += `${i++}. ${rules}\n`, "");
-			message.reply(msg ? getLang("yourRules", msg) : getLang("noRules", getPrefix(threadID)), (err, info) => {
+			message.reply(msg ? getLang("yourRules", msg) : getLang("noRules", "-"), (err, info) => {
 				global.GoatBot.onReply.set(info.messageID, {
 					commandName,
 					author: senderID,
