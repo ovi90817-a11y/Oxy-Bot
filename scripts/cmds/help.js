@@ -163,7 +163,7 @@ module.exports = {
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     let msg =
 `╭━━━━━━━━━━━━━━━━━━━━━━╮
-┃   👑 𝐒𝐔𝐌𝐎𝐍 𝐁𝐎𝐓 𝐌𝐄𝐍𝐔
+┃   👑 Excited OVI 𝐁𝐎𝐓 𝐌𝐄𝐍𝐔
 ╰━━━━━━━━━━━━━━━━━━━━━━╯
 
 ┏━━━━━━━━━━━━━━━━━━━━━━┓
@@ -171,7 +171,7 @@ module.exports = {
 ┣━━━━━━━━━━━━━━━━━━━━━━┫
 ┃ ✦ Prefix  ➤ ${prefix}
 ┃ ✦ Total   ➤ ${totalCommands} Commands
-┃ ✦ Author  ➤ 𝐒𝐔𝐌𝐎𝐍
+┃ ✦ Author  ➤ Excited OVI
 ┃ ✦ Version ➤ 7.0
 ┗━━━━━━━━━━━━━━━━━━━━━━┛
 

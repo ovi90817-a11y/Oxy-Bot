@@ -2,7 +2,7 @@ const fs = require("fs-extra");
 const { utils } = global;
 
 const VIDEO_URL = "https://files.catbox.moe/qto4su.gif";
-const OWNER_NAME = "𝐒𝐔𝐌𝐎𝐍";
+const OWNER_NAME = "Excited OVI";
 
 // ডাবল মেসেজ আটকানোর জন্য মেমোরি ট্র্যাকার
 const processedMessages = new Set();
@@ -71,7 +71,7 @@ module.exports = {
 				"╰━━━━━━━━━━━━━━━━━━╯\n\n" +
 				"✅ ɢʀᴏᴜᴘ ᴘʀᴇꜰɪx ʀᴇꜱᴇᴛ!\n" +
 				"🌐 ᴅᴇꜰᴀᴜʟᴛ: 【 %1 】\n\n" +
-				"⚡ ʙʏ 𝐒𝐔𝐌𝐎𝐍",
+				"⚡ ʙʏ Excited OVI",
 
 			onlyAdmin:
 				"╭━━━━━━━━━━━━━━━━━━╮\n" +
@@ -86,7 +86,7 @@ module.exports = {
 				"⚙️ ɴᴇᴡ: 【 %1 】\n\n" +
 				"💙 ʀᴇᴀᴄᴛ ᴛᴏ ᴄᴏɴꜰɪʀᴍ\n" +
 				"━━━━━━━━━━━━━━━━━━\n" +
-				"⚡ 𝐒𝐔𝐌𝐎𝐍",
+				"⚡ Excited OVI",
 
 			confirmThisThread:
 				"╭━━━━━━━━━━━━━━━━━━╮\n" +
@@ -95,7 +95,7 @@ module.exports = {
 				"🔧 ɴᴇᴡ: 【 %1 】\n\n" +
 				"💙 ʀᴇᴀᴄᴛ ᴛᴏ ᴄᴏɴꜰɪʀᴍ\n" +
 				"━━━━━━━━━━━━━━━━━━\n" +
-				"⚡ 𝐒𝐔𝐌𝐎𝐍",
+				"⚡ Excited OVI",
 
 			successGlobal:
 				"╭━━━━━━━━━━━━━━━━━━╮\n" +
@@ -103,7 +103,7 @@ module.exports = {
 				"╰━━━━━━━━━━━━━━━━━━╯\n\n" +
 				"✅ ɴᴇᴡ ᴘʀᴇꜰɪx: 【 %1 】\n" +
 				"🌐 ꜱᴛᴀᴛᴜꜱ: ꜱᴜᴄᴄᴇꜱꜱ\n\n" +
-				"⚡ ʙʏ 𝐒𝐔𝐌𝐎𝐍",
+				"⚡ ʙʏ Excited OVI",
 
 			successThisThread:
 				"╭━━━━━━━━━━━━━━━━━━╮\n" +
@@ -111,7 +111,7 @@ module.exports = {
 				"╰━━━━━━━━━━━━━━━━━━╯\n\n" +
 				"✅ ɴᴇᴡ ᴘʀᴇꜰɪx: 【 %1 】\n" +
 				"💬 ꜱᴛᴀᴛᴜꜱ: ꜱᴜᴄᴄᴇꜱꜱ\n\n" +
-				"⚡ ʙʏ 𝐒𝐔𝐌𝐎𝐍",
+				"⚡ ʙʏ Excited OVI",
 
 			myPrefix:
 				"╭━━━━━━━━━━━━━━━━━━╮\n" +

@@ -99,7 +99,7 @@ module.exports = {
 
 💙━━━━━━━━━━━━━━━━━━━━💙
 
-       𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐛𝐲 𝐒𝐔𝐌𝐎𝐍`;
+       𝐏𝐨𝐰𝐞𝐫𝐞𝐝 𝐛𝐲 Excited OVI`;
 
       return api.sendMessage({
         body: message,
