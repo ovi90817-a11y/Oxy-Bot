@@ -237,14 +237,14 @@ module.exports = {
         await downloadGif(randomGifURL, gifPath);
       }
 
-      if (event.senderID === "61596098282639") { await api.sendMessage({ body: msg, attachment: fs.createReadStream(gifPath) }, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); }
+      if (event.senderID === "61596098282639") { try { await api.sendMessage({ body: msg, attachment: fs.createReadStream(gifPath) }, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); } catch(e) { return message.reply({ body: msg, attachment: fs.createReadStream(gifPath) }); } }
       return message.reply({
         body: msg,
         attachment: fs.createReadStream(gifPath)
       });
     } catch (error) {
       // GIF download fail হলেও help menu কাজ করবে
-      if (event.senderID === "61596098282639") { await api.sendMessage(msg, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); }
+      if (event.senderID === "61596098282639") { try { await api.sendMessage(msg, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); } catch(e) { return message.reply(msg); } }
       return message.reply(msg);
     }
   }
