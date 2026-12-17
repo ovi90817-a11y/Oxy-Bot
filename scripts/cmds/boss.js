@@ -7,7 +7,7 @@ module.exports = {
     name: "boss",
     aliases: ["owner", "sumon"],
     version: "1.0",
-    author: "Ahmed Sumon",
+    author: "Excited Ovi",
     shortDescription: "Boss information",
     longDescription: "Shows boss information",
     category: "info",
