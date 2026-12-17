@@ -30,12 +30,9 @@ module.exports = {
 
     try {
       const cacheDir = path.join(__dirname, "cache");
-      const imgPath = path.join(cacheDir, "owner.png");
+      const imgPath = path.join(cacheDir, "boss-video.mp4");
       if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
-      const imgLink = "https://files.catbox.moe/0o0920.png";
-      const res = await axios.get(imgLink, { responseType: "arraybuffer" });
-      fs.writeFileSync(imgPath, Buffer.from(res.data));
 
       api.sendMessage(
         {
@@ -43,7 +40,7 @@ module.exports = {
           attachment: fs.createReadStream(imgPath)
         },
         event.threadID,
-        () => fs.unlinkSync(imgPath),
+        () => {},
         event.messageID
       );
     } catch (e) {
