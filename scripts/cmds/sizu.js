@@ -15,30 +15,30 @@ const VIDEOS = [
 ];
 
 const CAPTIONS = [
-    "✨ Welcome to Sizu's world — where every moment comes with a little magic. 🎀",
-    "🎀 Sizu is here! Your cute little Messenger companion is always ready. ✨",
-    "💫 A little Sizu moment to brighten your day. Keep smiling! ❤️",
-    "🌸 Meet Sizu — cute, friendly and always active. 🤖🎀",
-    "⚡ Sizu is online! Let's make every moment a little more fun. ✨",
-    "💖 Sending some Sizu vibes your way. Stay happy and keep smiling! 🎀",
-    "🌙 Just a small moment with Sizu — enjoy the vibe. ✨",
-    "🤖 Your friendly Sizu is here with another little surprise. 🎀❤️",
-    "✨ Sizu has arrived! Sit back, relax and enjoy the moment. 💕"
+    "✨ Welcome to 𝗝υɪ𝘊𝘌's world — where every moment comes with a little magic. 🎀",
+    "🎀 𝗝υɪ𝘊𝘌 is here! Your cute little Messenger companion is always ready. ✨",
+    "💫 A little 𝗝υɪ𝘊𝘌 moment to brighten your day. Keep smiling! ❤️",
+    "🌸 Meet 𝗝υɪ𝘊𝘌 — cute, friendly and always active. 🤖🎀",
+    "⚡ 𝗝υɪ𝘊𝘌 is online! Let's make every moment a little more fun. ✨",
+    "💖 Sending some 𝗝υɪ𝘊𝘌 vibes your way. Stay happy and keep smiling! 🎀",
+    "🌙 Just a small moment with 𝗝υɪ𝘊𝘌 — enjoy the vibe. ✨",
+    "🤖 Your friendly 𝗝υɪ𝘊𝘌 is here with another little surprise. 🎀❤️",
+    "✨ 𝗝υɪ𝘊𝘌 has arrived! Sit back, relax and enjoy the moment. 💕"
 ];
 
 module.exports = {
     config: {
-        name: "sizu",
-        aliases: ["sizuinfo", "sz"],
+        name: "𝗝υɪ𝘊𝘌",
+        aliases: ["𝗝υɪ𝘊𝘌info", "sz"],
         version: "3.0",
         author: "Excited OVI",
         countDown: 5,
         role: 0,
         shortDescription: {
-            en: "Sizu bot information with video"
+            en: "𝗝υɪ𝘊𝘌 bot information with video"
         },
         longDescription: {
-            en: "Shows Sizu information with a random video and caption"
+            en: "Shows 𝗝υɪ𝘊𝘌 information with a random video and caption"
         },
         category: "info",
         guide: {
@@ -48,7 +48,7 @@ module.exports = {
 
     langs: {
         en: {
-            info: `╭━━━〔 🎀 SIZU 〕━━━╮
+            info: `╭━━━〔 🎀𝗝υɪ𝘊𝘌 〕━━━╮
 ┃
 ┃ ✦ Name : —͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 🎀
 ┃ ✦ Age : 18
@@ -61,7 +61,7 @@ module.exports = {
 ┃
 ╰━━━━━━━━━━━━━━━━━━╯`,
 
-            error: "❌ Sizu video could not be sent."
+            error: "❌ 𝗝υɪ𝘊𝘌 video could not be sent."
         }
     },
 
@@ -85,7 +85,7 @@ module.exports = {
 
             filePath = path.join(
                 cacheDir,
-                `sizu_${Date.now()}.mp4`
+                `𝗝υɪ𝘊𝘌_${Date.now()}.mp4`
             );
 
             // Download video
