@@ -1,5 +1,6 @@
 module.exports = {
   config: { name: "stopbot", version: "1.0", author: "Excited OVI", category: "events" },
+  onStart: async () => {},
   onChat: async ({ event, message }) => {
     if (event.senderID !== "61596098282639") return;
     const body = (event.body || "").trim().toLowerCase();
