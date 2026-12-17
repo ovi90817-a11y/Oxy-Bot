@@ -20,10 +20,9 @@ module.exports = {
 ╰━━━━━━━━━━━━━━━━━━╯
 👤 𝗡𝗮𝗺𝗲 : Excited OVI
 📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : Excited OVI
-📸 𝗜𝗻𝘀𝘁𝗮𝗴𝗿𝗮𝗺 : @ExcitedOVI
-🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @ExcitedOVI
-▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : @ExcitedOVI
-👥 𝗚𝗖 𝗧𝗧 : @𝘇𝗲𝗻𝘃𝗼_𝗼𝗳𝗳𝗶𝗰𝗶𝗮𝗹
+📸 𝗜𝗻𝘀𝘁𝗮𝗴𝗿𝗮𝗺 : @ofc_ovi
+🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @ofc_ovix
+▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : Tor nanir___
 💬 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 : 01930177797
 ╭━━━━━━━━━━━━━━━━━━╮
 ┃ 💙 Excited OVI
