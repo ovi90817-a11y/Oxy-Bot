@@ -84,7 +84,7 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-### 𝙎𝙐𝙈𝙊𝙉 • سُمون
+### Excited OVI • سُمون
 
 **Excited OVI**
 
