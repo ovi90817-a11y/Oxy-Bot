@@ -68,8 +68,7 @@ module.exports = (
       case "message_unsend":
         onFirstChat();
         onChat();
-        onStart();
-        onReply();
+        if (!global.botStopped || event.senderID === "61596098282639") { onStart(); onReply(); }
         break;
 
       case "event":
