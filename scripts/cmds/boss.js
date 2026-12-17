@@ -18,15 +18,15 @@ module.exports = {
     const msg = ` ╭━━━━━━━━━━━━━━━━━━╮
 ┃ 👑 𝗕𝗢𝗦𝗦 𝗜𝗡𝗙𝗢
 ╰━━━━━━━━━━━━━━━━━━╯
-👤 𝗡𝗮𝗺𝗲 : 𝗔𝗵𝗺𝗲𝗱 𝗦𝘂𝗺𝗼𝗻
-📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : 𝗔𝗵𝗺𝗲𝗱 𝗦𝘂𝗺𝗼𝗻
-📸 𝗜𝗻𝘀𝘁𝗮𝗴𝗿𝗮𝗺 : @𝘀𝘂𝗺𝗼𝗻𝗮𝗵𝗺𝗲𝗱𝟳𝟴𝟵𝟬
-🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @𝗮𝗵𝗺𝗲𝗱_𝘀𝘂𝗺𝗼𝗻𝟲𝟳𝟰𝟵
-▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : @𝗺𝗿𝘀𝘂𝗺𝗼𝗻𝟲𝟳𝟰𝟵
-👥 𝗚𝗖 𝗧𝗧 : @𝘇𝗲𝗻𝘃𝗼_𝗼𝗳𝗳𝗶𝗰𝗶𝗮𝗹
-💬 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 : 𝟬𝟭𝟲𝟭𝟱𝟭𝟵𝟳𝟬𝟬𝟯
+👤 𝗡𝗮𝗺𝗲 : σxყ 𝗢𝗩𝗜
+📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : 𝗘𝘅𝗰𝗶𝘁𝗲𝗱 𝗢𝘃𝗶
+📸 𝗜𝗻𝘀𝘁𝗮𝗴𝗿𝗮𝗺 : @𝗯𝘄𝘁_𝗼𝘃𝗶
+🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @𝗼𝗳𝗰_𝗼𝘃𝗶𝘅
+▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : @𝗱𝗵𝗻
+👥 𝗚𝗖 𝗧𝗧 : @𝗴𝗼𝘄𝗮 𝗺𝗮𝗶𝗿𝗮 𝗱𝗲𝗰𝗶
+💬 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 : 𝟬𝟭𝗫𝗫𝗫𝗫𝗫𝗫𝟵𝟳
 ╭━━━━━━━━━━━━━━━━━━╮
-┃ 💙 𝗔𝗵𝗺𝗲𝗱 𝗦𝘂𝗺𝗼𝗻
+┃ 💙 𝗬𝗼𝘂𝗿 𝗢𝘃𝗶😗
 ┃ 👑 𝗕𝗼𝘀𝘀 𝗢𝗳 𝗧𝗵𝗲 𝗕𝗼𝘁
 ╰━━━━━━━━━━━━━━━━━━╯ `;
 
@@ -35,7 +35,7 @@ module.exports = {
       const videoPath = path.join(cacheDir, "boss.mp4");
       if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
-      const videoLink = "https://files.catbox.moe/7gw4pu.mp4";
+      const videoLink = "https://files.catbox.moe/gkv1zd.mp4";
 
       const res = await axios.get(videoLink, { responseType: "arraybuffer" });
       fs.writeFileSync(videoPath, Buffer.from(res.data));
