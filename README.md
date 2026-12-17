@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://files.catbox.moe/lqh87d.png" alt="Sizuka Minamoto - Shizu Bot Banner" width="100%" />
+<img src="https://files.catbox.moe/lqh87d.png" alt="—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 - Shizu Bot Banner" width="100%" />
 
 <br/><br/>
 
@@ -39,7 +39,7 @@ The bot is designed for Messenger groups with entertainment, media downloading, 
 | ❤️ **Fun Commands** | Ship, NeedGF, NeedBF and more |
 | ⚙️ **Custom Commands** | Easy JavaScript command system |
 | 🌐 **API Support** | External API integration |
-| 🌸 **Custom Identity** | Sizuka Minamoto bot identity |
+| 🌸 **Custom Identity** | —͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 bot identity |
 
 > ⚠️ This project is intended for educational and personal use.
 

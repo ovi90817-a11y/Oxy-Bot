@@ -50,7 +50,7 @@ module.exports = {
         en: {
             info: `╭━━━〔 🎀 SIZU 〕━━━╮
 ┃
-┃ ✦ Name : Sizuka Minamoto 🎀
+┃ ✦ Name : —͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 🎀
 ┃ ✦ Age : 18
 ┃ ✦ Study : Inter 1st Year
 ┃ ✦ Gender : Female

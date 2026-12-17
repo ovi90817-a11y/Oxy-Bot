@@ -8,7 +8,7 @@ module.exports = {
     aliases: ["about", "botinfo"],
     version: "1.2",
     author: "Excited OVI",
-    shortDescription: "Sizuka Minamoto Introduction",
+    shortDescription: "—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 Introduction",
     longDescription: "Shows bot introduction with video",
     category: "info",
     guide: "{pn}intro"
