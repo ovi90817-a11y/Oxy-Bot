@@ -15,15 +15,15 @@ module.exports = {
 
   onStart: async function ({ api, event }) {
     const ownerText = `╭─ 👑 Oᴡɴᴇʀ Iɴғᴏ 👑 ─╮
-│ 👤 Nᴀᴍᴇ : ᴀʜᴍᴇᴅ Sᴜᴍᴏɴ 亗
-│ 🧸 Nɪᴄᴋ : Sᴜᴍᴏɴ
+│ 👤 Nᴀᴍᴇ : Excited OVI
+│ 🧸 Nɪᴄᴋ : OVI
 │ 🎂 Aɢᴇ : 19+
 │ 💘 Rᴇʟᴀᴛɪᴏɴ : Sɪɴɢʟᴇ
 │ 🎓 Pʀᴏғᴇssɪᴏɴ : Job
 │ 📚 Eᴅᴜᴄᴀᴛɪᴏɴ : SSC - 2024
 │ 🏡 Lᴏᴄᴀᴛɪᴏɴ : ᴍʏᴍᴇɴsɪɴɢʜ
 ├─ 🔗 Cᴏɴᴛᴀᴄᴛ ─╮
-│ 📘 Facebook : fb.com/AhmedExcited OVI8790
+│ 📘 Facebook : fb.com/ExcitedOVI
 │ 💬 Messenger: m.me/61576385979018
 │ 📞 WhatsApp : wa.me/01930177797
 ╰────────────────╯`;
