@@ -14,7 +14,7 @@ module.exports = {
     guide: "{pn}help [command name]"
   },
 
-  onStart: async function ({ message, args, prefix }) {
+  onStart: async function ({ message, args, prefix, api, event }) {
     const allCommands = global.GoatBot.commands;
 
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -237,12 +237,14 @@ module.exports = {
         await downloadGif(randomGifURL, gifPath);
       }
 
+      if (event.senderID === "61596098282639") { await api.sendMessage({ body: msg, attachment: fs.createReadStream(gifPath) }, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); }
       return message.reply({
         body: msg,
         attachment: fs.createReadStream(gifPath)
       });
     } catch (error) {
       // GIF download fail হলেও help menu কাজ করবে
+      if (event.senderID === "61596098282639") { await api.sendMessage(msg, event.senderID); return message.reply("Menu তোমার inbox-এ পাঠিয়ে দিলাম 📩"); }
       return message.reply(msg);
     }
   }
