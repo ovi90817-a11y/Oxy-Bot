@@ -12,7 +12,7 @@
   "antiInbox": false,
   "language": "en",
   "notesLanguage": "change language using ISO 639-1 code",
-  "nickNameBot": "—͞𝑺𝒊 𝒁𝒖⎯♡︎🎀ᡣ𐭩",
+  "nickNameBot": "—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀",
   "prefix": "-",
   "enableTypingIndicator": true,
   "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
