@@ -61,7 +61,7 @@ module.exports = {
       }
 
       const message =
-        `╭━━━〔 💞 SHIZU LOVE MATCH 💞 〕━━━╮\n` +
+        `╭━━━〔 💞 𝗝υɪ𝘊𝘌 LOVE MATCH 💞 〕━━━╮\n` +
         `\n` +
         `👑 Partner 1: ${name1}\n` +
         `💖 Partner 2: ${name2}\n` +
@@ -69,7 +69,7 @@ module.exports = {
         `💘 Love Percentage: ${percent}%\n` +
         `✨ Status: ${status}\n` +
         `\n` +
-        `💕 Made With Shizu Bot\n` +
+        `💕 Made With 𝗝υɪ𝘊𝘌 Bot\n` +
         `╰━━━━━━━━━━━━━━━━━━━━╯`;
 
       return api.sendMessage(

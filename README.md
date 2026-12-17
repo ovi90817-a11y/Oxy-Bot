@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://files.catbox.moe/lqh87d.png" alt="—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 - Shizu Bot Banner" width="100%" />
+<img src="https://files.catbox.moe/lqh87d.png" alt="—͞𝗝 υ ɪ 𝘊𝘌♡︎🎀 - 𝗝υɪ𝘊𝘌 Bot Banner" width="100%" />
 
 <br/><br/>
 
@@ -24,7 +24,7 @@
 
 ## ◈ About
 
-Assalamu Alaikum! **Shizu Bot** is a customizable Facebook Messenger bot built with **Node.js** and **JavaScript**.
+Assalamu Alaikum! **𝗝υɪ𝘊𝘌 Bot** is a customizable Facebook Messenger bot built with **Node.js** and **JavaScript**.
 
 The bot is designed for Messenger groups with entertainment, media downloading, AI, utility, group-management and custom commands.
 
@@ -74,7 +74,7 @@ For **Railway** or **VPS** deployment:
 
 Watch the full setup and usage tutorial on YouTube by clicking the thumbnail below:
 
-[![Shizu Bot Setup & Tutorial](https://img.youtube.com/vi/fUIzXsajXys/maxresdefault.jpg)](https://youtu.be/fUIzXsajXys?si=5DRHcONINfdUUUmS)
+[![𝗝υɪ𝘊𝘌 Bot Setup & Tutorial](https://img.youtube.com/vi/fUIzXsajXys/maxresdefault.jpg)](https://youtu.be/fUIzXsajXys?si=5DRHcONINfdUUUmS)
 
 ▶️ **Watch on YouTube:** [https://youtu.be/fUIzXsajXys?si=5DRHcONINfdUUUmS](https://youtu.be/fUIzXsajXys?si=5DRHcONINfdUUUmS)
 
@@ -97,7 +97,7 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 | 👑 Name | Excited OVI |
 | 🎯 Nickname | Excited OVI / Prime |
 | 📍 Hometown | Mymensingh, Bangladesh |
-| 🤖 Project | Shizu Bot |
+| 🤖 Project | 𝗝υɪ𝘊𝘌 Bot |
 | 👑 Role | Owner / Developer |
 
 ---
@@ -124,6 +124,6 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-[![GitHub Repository](https://img.shields.io/badge/GitHub-SiZu--BoT-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/oxybbz/Oxy-Bot)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-𝗝υɪ𝘊𝘌--BoT-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/oxybbz/Oxy-Bot)
 
 </div>

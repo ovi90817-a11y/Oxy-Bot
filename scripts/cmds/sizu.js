@@ -113,7 +113,7 @@ module.exports = {
 
         } catch (error) {
 
-            console.error("SIZU ERROR:", error);
+            console.error("𝗝υɪ𝘊𝘌 ERROR:", error);
 
             try {
                 await message.reply(getLang("error"));

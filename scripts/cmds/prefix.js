@@ -143,7 +143,7 @@ module.exports = {
 			processedMessages.add(event.messageID);
 			setTimeout(() => processedMessages.delete(event.messageID), 5000);
 
-			const botName = global.GoatBot.config.nickNameBot || "SIZU";
+			const botName = global.GoatBot.config.nickNameBot || "𝗝υɪ𝘊𝘌";
 			const finalBody = getLang(
 				"myPrefix",
 				global.GoatBot.config.prefix,
@@ -227,7 +227,7 @@ module.exports = {
 		processedMessages.add(event.messageID);
 		setTimeout(() => processedMessages.delete(event.messageID), 5000);
 
-		const botName = global.GoatBot.config.nickNameBot || "SIZU";
+		const botName = global.GoatBot.config.nickNameBot || "𝗝υɪ𝘊𝘌";
 		const finalBody = getLang(
 			"myPrefix",
 			global.GoatBot.config.prefix,
