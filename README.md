@@ -114,7 +114,7 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 [![YouTube](https://img.shields.io/badge/YouTube-mrExcited OVI6749-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@mrExcited OVI6749)
 
-[![WhatsApp](https://img.shields.io/badge/WhatsApp-01615197003-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/8801615197003)
+[![WhatsApp](https://img.shields.io/badge/WhatsApp-01930177797-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/8801930177797)
 
 </div>
 
