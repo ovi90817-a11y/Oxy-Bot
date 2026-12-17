@@ -57,7 +57,7 @@ module.exports = {
 ┃ ✦ Relationship : Single 💔
 ┃ ✦ Status : Active ⚡
 ┃ ✦ Type : Messenger Bot 🤖
-┃ ✦ Developer : Ahmed Sumon
+┃ ✦ Developer : Excited OVI
 ┃
 ╰━━━━━━━━━━━━━━━━━━╯`,
 
