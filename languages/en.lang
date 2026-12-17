@@ -1,0 +1,156 @@
+# index.js
+Goat.newVersionDetected=⚠️ 𝗡𝗘𝗪 𝗩𝗘𝗥𝗦𝗜𝗢𝗡 𝗗𝗘𝗧𝗘𝗖𝗧𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗬𝗼𝘂 𝗮𝗿𝗲 𝘂𝘀𝗶𝗻𝗴 𝘃𝗲𝗿𝘀𝗶𝗼𝗻 %1\n🚀 𝗟𝗮𝘁𝗲𝘀𝘁 𝘃𝗲𝗿𝘀𝗶𝗼𝗻: %2\n💻 𝗨𝗽𝗱𝗮𝘁𝗲 𝗖𝗼𝗺𝗺𝗮𝗻𝗱: %3
+Goat.autoRestart1=🔄 𝗔𝗨𝗧𝗢 𝗥𝗘𝗦𝗧𝗔𝗥𝗧\n━━━━━━━━━━━━━━━━━━\n⏳ 𝗕𝗼𝘁 𝘄𝗶𝗹𝗹 𝗿𝗲𝘀𝘁𝗮𝗿𝘁 𝗶𝗻 %1
+Goat.autoRestart2=🔄 𝗖𝗥𝗢𝗡 𝗝𝗢𝗕 𝗥𝗘𝗦𝗧𝗔𝗥𝗧\n━━━━━━━━━━━━━━━━━━\n⏰ 𝗕𝗼𝘁 𝘄𝗶𝗹𝗹 𝗮𝘂𝘁𝗼 𝗿𝗲𝘀𝘁𝗮𝗿𝘁: %1
+Goat.googleApiTokenExpired=⚠️ 𝗚𝗢𝗢𝗚𝗟𝗘 𝗔𝗣𝗜 𝗧𝗢𝗞𝗘𝗡 𝗘𝗫𝗣𝗜𝗥𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔗 𝗚𝗲𝘁 𝗮 𝗻𝗲𝘄 𝘁𝗼𝗸𝗲𝗻:\nhttps://developers.google.com/oauthplayground/
+
+# bot/login/login.js
+login.currentlyLogged=🔄 𝗟𝗢𝗚𝗜𝗡 𝗜𝗡 𝗣𝗥𝗢𝗚𝗥𝗘𝗦𝗦...
+login.notFoundDirAccount=❌ 𝗙𝗜𝗟𝗘 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗\n━━━━━━━━━━━━━━━━━━\n📁 𝗙𝗶𝗹𝗲: %1
+login.loginToken=🔑 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗔𝗖𝗖𝗘𝗦𝗦 𝗧𝗢𝗞𝗘𝗡
+login.loginCookieString=🍪 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗖𝗢𝗢𝗞𝗜𝗘 𝗦𝗧𝗥𝗜𝗡𝗚
+login.loginCookieNetscape=🌐 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗡𝗘𝗧𝗦𝗖𝗔𝗣𝗘 𝗖𝗢𝗢𝗞𝗜𝗘
+login.loginCookieArray=🍪 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗖𝗢𝗢𝗞𝗜𝗘 𝗔𝗥𝗥𝗔𝗬
+login.loginPassword=🔐 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗘𝗠𝗔𝗜𝗟 & 𝗣𝗔𝗦𝗦𝗪𝗢𝗥𝗗...
+login.accountError=❌ 𝗜𝗡𝗩𝗔𝗟𝗜𝗗 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗗𝗔𝗧𝗔\n━━━━━━━━━━━━━━━━━━\n📌 𝗘𝗻𝘁𝗲𝗿 𝗮 𝗳𝘂𝗹𝗹 𝗽𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻 𝘁𝗼𝗸𝗲𝗻 (%1), 𝗰𝗼𝗼𝗸𝗶𝗲 𝘀𝘁𝗿𝗶𝗻𝗴 (%2), 𝗼𝗿 𝗰𝗼𝗼𝗸𝗶𝗲 𝗮𝗿𝗿𝗮𝘆:\n[\n  { name: %3, value: %4 },\n  { name: %5, value: %6 }\n]\n𝗢𝗥\n[\n  { key: %3, value: %4 },\n  { key: %5, value: %6 }\n]\n📁 𝗙𝗶𝗹𝗲: %7
+login.cannotFindAccount=❌ 𝗔𝗖𝗖𝗢𝗨𝗡𝗧 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗖𝗵𝗼𝗼𝘀𝗲 𝗮 𝗹𝗼𝗴𝗶𝗻 𝗺𝗲𝘁𝗵𝗼𝗱:\n👇 𝗘𝗻𝘁𝗲𝗿 𝗮 𝗻𝘂𝗺𝗯𝗲𝗿 𝗼𝗿 𝘂𝘀𝗲 𝗮𝗿𝗿𝗼𝘄 𝗸𝗲𝘆𝘀.
+login.chooseAccount=1️⃣ 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗘𝗠𝗔𝗜𝗟 & 𝗣𝗔𝗦𝗦𝗪𝗢𝗥𝗗
+login.chooseToken=2️⃣ 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗙𝗨𝗟𝗟 𝗣𝗘𝗥𝗠𝗜𝗦𝗦𝗜𝗢𝗡 𝗧𝗢𝗞𝗘𝗡
+login.chooseCookieString=3️⃣ 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗖𝗢𝗢𝗞𝗜𝗘 𝗦𝗧𝗥𝗜𝗡𝗚
+login.chooseCookieArray=4️⃣ 𝗟𝗢𝗚𝗜𝗡 𝗪𝗜𝗧𝗛 𝗖𝗢𝗢𝗞𝗜𝗘 𝗔𝗥𝗥𝗔𝗬
+login.loginWith=✅ 𝗬𝗢𝗨 𝗖𝗛𝗢𝗦𝗘 𝗧𝗢 %1
+login.inputEmail=📧 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝗙𝗔𝗖𝗘𝗕𝗢𝗢𝗞 𝗘𝗠𝗔𝗜𝗟 𝗢𝗥 𝗣𝗛𝗢𝗡𝗘 𝗡𝗨𝗠𝗕𝗘𝗥:
+login.inputPassword=🔐 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝗣𝗔𝗦𝗦𝗪𝗢𝗥𝗗:
+login.input2FA=🔑 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝟮𝗙𝗔 𝗖𝗢𝗗𝗘 (𝗟𝗘𝗔𝗩𝗘 𝗕𝗟𝗔𝗡𝗞 𝗜𝗙 𝗡𝗢𝗧 𝗘𝗡𝗔𝗕𝗟𝗘𝗗):
+login.inputToken=🔑 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝗙𝗨𝗟𝗟 𝗣𝗘𝗥𝗠𝗜𝗦𝗦𝗜𝗢𝗡 𝗧𝗢𝗞𝗘𝗡 (𝗦𝗧𝗔𝗥𝗧𝗦 𝗪𝗜𝗧𝗛 EAAAA):
+login.inputCookieString=🍪 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝗖𝗢𝗢𝗞𝗜𝗘 𝗦𝗧𝗥𝗜𝗡𝗚:
+login.inputCookieArray=🍪 𝗘𝗡𝗧𝗘𝗥 𝗬𝗢𝗨𝗥 𝗖𝗢𝗢𝗞𝗜𝗘 𝗔𝗥𝗥𝗔𝗬:
+login.refreshCookie=🔄 𝗥𝗘𝗙𝗥𝗘𝗦𝗛𝗜𝗡𝗚 𝗖𝗢𝗢𝗞𝗜𝗘...
+login.refreshCookieError=❌ 𝗖𝗢𝗢𝗞𝗜𝗘 𝗥𝗘𝗙𝗥𝗘𝗦𝗛 𝗙𝗔𝗜𝗟𝗘𝗗
+login.refreshCookieSuccess=✅ 𝗖𝗢𝗢𝗞𝗜𝗘 𝗥𝗘𝗙𝗥𝗘𝗦𝗛𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔄 𝗥𝗲𝘀𝘁𝗮𝗿𝘁 𝘁𝗵𝗲 𝗯𝗼𝘁 𝘁𝗼 𝗮𝗽𝗽𝗹𝘆 𝗻𝗲𝘄 𝗰𝗼𝗼𝗸𝗶𝗲.
+login.refreshCookieWarning=⚠️ 𝗔𝗨𝗧𝗢 𝗖𝗢𝗢𝗞𝗜𝗘 𝗥𝗘𝗙𝗥𝗘𝗦𝗛 𝗪𝗔𝗥𝗡𝗜𝗡𝗚\n━━━━━━━━━━━━━━━━━━\n📌 𝗖𝗼𝗻𝗳𝗶𝗴𝘂𝗿𝗲 𝗲𝗺𝗮𝗶𝗹 𝗮𝗻𝗱 𝗽𝗮𝘀𝘀𝘄𝗼𝗿𝗱 𝗶𝗻 𝗰𝗼𝗻𝗳𝗶𝗴.𝗷𝘀𝗼𝗻.
+login.tokenError=❌ 𝗧𝗢𝗞𝗘𝗡 𝗜𝗡𝗩𝗔𝗟𝗜𝗗 𝗢𝗥 𝗘𝗫𝗣𝗜𝗥𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔑 𝗘𝗻𝘁𝗲𝗿 𝗮 𝗳𝘂𝗹𝗹 𝗽𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻 𝘁𝗼𝗸𝗲𝗻 (%1) 𝗶𝗻𝘁𝗼 %2
+login.cookieError=❌ 𝗖𝗢𝗢𝗞𝗜𝗘 𝗜𝗡𝗩𝗔𝗟𝗜𝗗 𝗢𝗥 𝗘𝗫𝗣𝗜𝗥𝗘𝗗
+login.loginPasswordError=❌ 𝗘𝗠𝗔𝗜𝗟 & 𝗣𝗔𝗦𝗦𝗪𝗢𝗥𝗗 𝗟𝗢𝗚𝗜𝗡 𝗙𝗔𝗜𝗟𝗘𝗗
+login.loginSuccess=✅ 𝗟𝗢𝗚𝗜𝗡 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟!
+login.loginError=❌ 𝗔𝗡 𝗘𝗥𝗥𝗢𝗥 𝗢𝗖𝗖𝗨𝗥𝗥𝗘𝗗 𝗪𝗛𝗜𝗟𝗘 𝗟𝗢𝗚𝗚𝗜𝗡 𝗜𝗡
+login.openDashboardSuccess=✅ 𝗕𝗢𝗧 𝗠𝗔𝗡𝗔𝗚𝗘𝗠𝗘𝗡𝗧 𝗣𝗔𝗚𝗘 𝗢𝗣𝗘𝗡𝗘𝗗
+login.openDashboardError=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗢𝗣𝗘𝗡 𝗕𝗢𝗧 𝗠𝗔𝗡𝗔𝗚𝗘𝗠𝗘𝗡𝗧 𝗣𝗔𝗚𝗘
+login.changeGbanData=🚫 𝗗𝗔𝗧𝗔 𝗖𝗛𝗔𝗡𝗚𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗕𝗢𝗧 𝗖𝗔𝗡𝗡𝗢𝗧 𝗕𝗘 𝗟𝗔𝗨𝗡𝗖𝗛𝗘𝗗 𝗥𝗜𝗚𝗛𝗧 𝗡𝗢𝗪
+login.errorNoti=❌ 𝗘𝗥𝗥𝗢𝗥 𝗪𝗛𝗜𝗟𝗘 𝗥𝗘𝗧𝗥𝗜𝗘𝗩𝗜𝗡𝗚 𝗠𝗘𝗦𝗦𝗔𝗚𝗘
+login.refreshFbstateSuccess=✅ 𝗥𝗘𝗙𝗥𝗘𝗦𝗛𝗘𝗗 𝗙𝗜𝗟𝗘: %1
+login.refreshFbstateError=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗥𝗘𝗙𝗥𝗘𝗦𝗛 𝗙𝗜𝗟𝗘: %1
+login.youAreBanned=🚫 𝗬𝗢𝗨 𝗛𝗔𝗩𝗘 𝗕𝗘𝗘𝗡 𝗕𝗔𝗡𝗡𝗘𝗗 𝗙𝗥𝗢𝗠 𝗧𝗛𝗘 𝗚𝗢𝗔𝗧-𝗕𝗢𝗧 𝗣𝗥𝗢𝗝𝗘𝗖𝗧
+login.runBot=🚀 𝗕𝗢𝗧 𝗟𝗔𝗨𝗡𝗖𝗛𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n💬 𝗡𝗼𝘄 𝗿𝗲𝗰𝗲𝗶𝘃𝗶𝗻𝗴 𝗺𝗲𝘀𝘀𝗮𝗴𝗲𝘀!
+login.notLoggedIn=❌ 𝗟𝗢𝗚𝗜𝗡 𝗙𝗔𝗜𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗣𝗹𝗲𝗮𝘀𝗲 𝗰𝗵𝗲𝗰𝗸 𝘆𝗼𝘂𝗿 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 𝗮𝗰𝗰𝗼𝘂𝗻𝘁.
+login.callBackError=❌ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗖𝗔𝗟𝗟𝗕𝗔𝗖𝗞 𝗘𝗥𝗥𝗢𝗥
+login.userBanned=🚫 𝗬𝗢𝗨 𝗛𝗔𝗩𝗘 𝗕𝗘𝗘𝗡 𝗕𝗔𝗡𝗡𝗘𝗗 𝗙𝗥𝗢𝗠 𝗨𝗦𝗜𝗡𝗚 𝗧𝗛𝗜𝗦 𝗕𝗢𝗧!
+login.checkGbanError=❌ 𝗚𝗕𝗔𝗡 𝗖𝗛𝗘𝗖𝗞 𝗙𝗔𝗜𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔄 𝗨𝗽𝗱𝗮𝘁𝗲 𝘁𝗵𝗲 𝘀𝗼𝘂𝗿𝗰𝗲: node update
+login.gbanMessage=🚫 𝗚𝗟𝗢𝗕𝗔𝗟 𝗕𝗔𝗡𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗣𝗿𝗼𝗷𝗲𝗰𝘁: %1\n⚠️ 𝗥𝗲𝗮𝘀𝗼𝗻: %2\n🕒 𝗧𝗶𝗺𝗲: %3
+login.gbanMessageToDate=🚫 𝗚𝗟𝗢𝗕𝗔𝗟 𝗕𝗔𝗡𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗣𝗿𝗼𝗷𝗲𝗰𝘁: %1\n⚠️ 𝗥𝗲𝗮𝘀𝗼𝗻: %2\n🕒 𝗧𝗶𝗺𝗲: %3\n📅 𝗘𝗻𝗱 𝗗𝗮𝘁𝗲: %4
+login.gbanAdminMessage=🚫 𝗨𝗦𝗘𝗥 𝗕𝗔𝗡𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n👤 𝗨𝘀𝗲𝗿: %1\n📌 𝗣𝗿𝗼𝗷𝗲𝗰𝘁: %2\n⚠️ 𝗥𝗲𝗮𝘀𝗼𝗻: %3
+login.openServerUptimeSuccess=🚀 𝗨𝗣𝗧𝗜𝗠𝗘 𝗦𝗘𝗥𝗩𝗘𝗥 𝗢𝗣𝗘𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔗 %1
+login.openServerUptimeError=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗢𝗣𝗘𝗡 𝗨𝗣𝗧𝗜𝗠𝗘 𝗦𝗘𝗥𝗩𝗘𝗥
+login.restartListenMessage=🔄 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗔𝗨𝗧𝗢 𝗥𝗘𝗦𝗧𝗔𝗥𝗧 𝗘𝗡𝗔𝗕𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n⏰ 𝗜𝗻𝘁𝗲𝗿𝘃𝗮𝗹: %1
+login.stopRestartListenMessage=⏹️ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗔𝗨𝗧𝗢 𝗥𝗘𝗦𝗧𝗔𝗥𝗧 𝗗𝗜𝗦𝗔𝗕𝗟𝗘𝗗
+login.restartListenMessageError=❌ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗥𝗘𝗦𝗧𝗔𝗥𝗧 𝗘𝗥𝗥𝗢𝗥
+login.restartListenMessage2=✅ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗥𝗘𝗦𝗧𝗔𝗥𝗧𝗘𝗗
+login.refreshCookieAfter=🔄 𝗖𝗢𝗢𝗞𝗜𝗘 𝗥𝗘𝗙𝗥𝗘𝗦𝗛 𝗦𝗖𝗛𝗘𝗗𝗨𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n⏰ %1
+login.listenMqttClose=⏹️ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗖𝗟𝗢𝗦𝗘𝗗
+login.listenMqttCloseByUser=⏹️ 𝗟𝗜𝗦𝗧𝗘𝗡𝗠𝗤𝗧𝗧 𝗖𝗟𝗢𝗦𝗘𝗗 𝗕𝗬 𝗨𝗦𝗘𝗥
+login.retryCheckLiveCookie=🔄 𝗥𝗘𝗧𝗥𝗬𝗜𝗡𝗚 𝗖𝗢𝗢𝗞𝗜𝗘 𝗖𝗛𝗘𝗖𝗞... %1
+login.startBotSuccess=🚀 𝗕𝗢𝗧 𝗦𝗧𝗔𝗥𝗧𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n💬 𝗡𝗼𝘄 𝗿𝗲𝗰𝗲𝗶𝘃𝗶𝗻𝗴 𝗺𝗲𝘀𝘀𝗮𝗴𝗲𝘀!
+
+# version
+version.tooOldVersion=⚠️ 𝗢𝗟𝗗 𝗕𝗢𝗧 𝗩𝗘𝗥𝗦𝗜𝗢𝗡\n━━━━━━━━━━━━━━━━━━\n🔄 𝗣𝗹𝗲𝗮𝘀𝗲 𝘂𝗽𝗱𝗮𝘁𝗲 𝘁𝗼 𝘁𝗵𝗲 𝗹𝗮𝘁𝗲𝘀𝘁 𝘃𝗲𝗿𝘀𝗶𝗼𝗻:\n💻 %1
+
+# bot/custom.js
+custom.refreshedFb_dtsg=✅ 𝗙𝗕_𝗗𝗧𝗦𝗚 & 𝗝𝗔𝗭𝗢𝗘𝗦𝗧 𝗥𝗘𝗙𝗥𝗘𝗦𝗛𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬
+custom.refreshedFb_dtsgError=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗥𝗘𝗙𝗥𝗘𝗦𝗛 𝗙𝗕_𝗗𝗧𝗦𝗚 & 𝗝𝗔𝗭𝗢𝗘𝗦𝗧
+
+# bot/login/loadData.js
+loadData.loadThreadDataSuccess=✅ 𝗚𝗥𝗢𝗨𝗣 𝗗𝗔𝗧𝗔 𝗟𝗢𝗔𝗗𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n👥 𝗧𝗼𝘁𝗮𝗹 𝗚𝗿𝗼𝘂𝗽𝘀: %1
+loadData.loadUserDataSuccess=✅ 𝗨𝗦𝗘𝗥 𝗗𝗔𝗧𝗔 𝗟𝗢𝗔𝗗𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n👤 𝗧𝗼𝘁𝗮𝗹 𝗨𝘀𝗲𝗿𝘀: %1
+loadData.refreshingThreadData=🔄 𝗨𝗣𝗗𝗔𝗧𝗜𝗡𝗚 𝗚𝗥𝗢𝗨𝗣 𝗜𝗡𝗙𝗢𝗥𝗠𝗔𝗧𝗜𝗢𝗡...
+loadData.refreshThreadDataSuccess=✅ 𝗚𝗥𝗢𝗨𝗣 𝗜𝗡𝗙𝗢𝗥𝗠𝗔𝗧𝗜𝗢𝗡 𝗨𝗣𝗗𝗔𝗧𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n👥 𝗚𝗿𝗼𝘂𝗽𝘀: %1
+loadData.refreshThreadDataError=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗨𝗣𝗗𝗔𝗧𝗘 𝗚𝗥𝗢𝗨𝗣 𝗜𝗡𝗙𝗢𝗥𝗠𝗔𝗧𝗜𝗢𝗡
+
+# bot/login/loadScripts.js
+loadScripts.loadScriptsError=❌ 𝗦𝗖𝗥𝗜𝗣𝗧 𝗟𝗢𝗔𝗗𝗜𝗡𝗚 𝗘𝗥𝗥𝗢𝗥\n━━━━━━━━━━━━━━━━━━\n📄 𝗙𝗶𝗹𝗲𝘀: %1
+loadScripts.loadScriptsNotMatchOrigin=⚠️ 𝗦𝗖𝗥𝗜𝗣𝗧 𝗩𝗘𝗥𝗜𝗙𝗜𝗖𝗔𝗧𝗜𝗢𝗡 𝗙𝗔𝗜𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📄 𝗙𝗶𝗹𝗲𝘀: %1\n🔍 𝗣𝗹𝗲𝗮𝘀𝗲 𝗰𝗵𝗲𝗰𝗸 𝘁𝗵𝗲 𝗳𝗶𝗹𝗲𝘀 𝗯𝗲𝗳𝗼𝗿𝗲 𝘂𝘀𝗶𝗻𝗴.
+loadScripts.NOT_FOUND=❌ 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗 𝗜𝗡 𝗢𝗥𝗜𝗚𝗜𝗡𝗔𝗟 𝗦𝗢𝗨𝗥𝗖𝗘 𝗖𝗢𝗗𝗘:
+loadScripts.NOT_MATCH=⚠️ 𝗗𝗢𝗘𝗦 𝗡𝗢𝗧 𝗠𝗔𝗧𝗖𝗛 𝗢𝗥𝗜𝗚𝗜𝗡𝗔𝗟 𝗦𝗢𝗨𝗥𝗖𝗘 𝗖𝗢𝗗𝗘:
+
+# bot/login/socketIO.js
+socketIO.connected=✅ 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 𝗧𝗢 𝗦𝗢𝗖𝗞𝗘𝗧.𝗜𝗢 𝗦𝗘𝗥𝗩𝗘𝗥
+socketIO.error=❌ 𝗦𝗢𝗖𝗞𝗘𝗧.𝗜𝗢 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗜𝗢𝗡 𝗘𝗥𝗥𝗢𝗥
+
+# bot/handler/handlerCheckData.js
+handlerCheckData.cantCreateThread=❌ 𝗗𝗔𝗧𝗔𝗕𝗔𝗦𝗘 𝗘𝗥𝗥𝗢𝗥\n━━━━━━━━━━━━━━━━━━\n👥 𝗚𝗿𝗼𝘂𝗽 𝗜𝗗: '%1' 𝗰𝗮𝗻𝗻𝗼𝘁 𝗯𝗲 𝘀𝗮𝘃𝗲𝗱.
+handlerCheckData.cantCreateUser=❌ 𝗗𝗔𝗧𝗔𝗕𝗔𝗦𝗘 𝗘𝗥𝗥𝗢𝗥\n━━━━━━━━━━━━━━━━━━\n👤 𝗨𝘀𝗲𝗿 𝗜𝗗: '%1' 𝗰𝗮𝗻𝗻𝗼𝘁 𝗯𝗲 𝘀𝗮𝘃𝗲𝗱.
+
+# bot/handler/handlerEvents.js
+handlerEvents.userBanned=⛔ 𝗨𝗦𝗘𝗥 𝗕𝗔𝗡𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗥𝗲𝗮𝘀𝗼𝗻: %1\n🕒 𝗧𝗶𝗺𝗲: %2\n👤 𝗨𝘀𝗲𝗿: %3
+handlerEvents.threadBanned=🚫 𝗚𝗥𝗢𝗨𝗣 𝗕𝗔𝗡𝗡𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗥𝗲𝗮𝘀𝗼𝗻: %1\n🕒 𝗧𝗶𝗺𝗲: %2\n👥 𝗚𝗿𝗼𝘂𝗽: %3
+handlerEvents.onlyAdminBox=👑 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗢𝗻𝗹𝘆 𝗴𝗿𝗼𝘂𝗽 𝗮𝗱𝗺𝗶𝗻𝘀 𝗰𝗮𝗻 𝘂𝘀𝗲 𝘁𝗵𝗶𝘀 𝗯𝗼𝘁.
+handlerEvents.onlyAdminBot=🔒 𝗕𝗢𝗧 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗢𝗻𝗹𝘆 𝗯𝗼𝘁 𝗮𝗱𝗺𝗶𝗻𝘀 𝗰𝗮𝗻 𝘂𝘀𝗲 𝘁𝗵𝗶𝘀.
+handlerEvents.prefixOnly=✨ 𝗛𝗘𝗬! 𝗜'𝗠 𝗔𝗟𝗜𝗩𝗘\n━━━━━━━━━━━━━━━━━━\n💬 %1help 𝘁𝗼 𝘀𝗲𝗲 𝗮𝗹𝗹 𝗰𝗼𝗺𝗺𝗮𝗻𝗱𝘀.
+handlerEvents.commandNotFoundSuggestion=❌ 𝗖𝗢𝗠𝗠𝗔𝗡𝗗 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗\n━━━━━━━━━━━━━━━━━━\n💡 𝗗𝗶𝗱 𝘆𝗼𝘂 𝗺𝗲𝗮𝗻?\n%1
+handlerEvents.commandSyntaxError=⚠️ 𝗜𝗡𝗖𝗢𝗥𝗥𝗘𝗖𝗧 𝗦𝗬𝗡𝗧𝗔𝗫\n━━━━━━━━━━━━━━━━━━\n📖 %1help %2 𝘁𝗼 𝘀𝗲𝗲 𝗰𝗼𝗿𝗿𝗲𝗰𝘁 𝘂𝘀𝗮𝗴𝗲.
+handlerEvents.onlyAdmin=👑 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗢𝗻𝗹𝘆 𝗴𝗿𝗼𝘂𝗽 𝗮𝗱𝗺𝗶𝗻𝘀 𝗰𝗮𝗻 𝘂𝘀𝗲 "%1".
+handlerEvents.onlyAdminToUseOnReply=👑 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗢𝗻𝗹𝘆 𝗮𝗱𝗺𝗶𝗻𝘀 𝗰𝗮𝗻 𝗿𝗲𝗽𝗹𝘆 𝘁𝗼 "%1".
+handlerEvents.onlyAdminToUseOnReaction=👑 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗢𝗻𝗹𝘆 𝗮𝗱𝗺𝗶𝗻𝘀 𝗰𝗮𝗻 𝗿𝗲𝗮𝗰𝘁 𝗼𝗻 "%1".
+handlerEvents.onlyAdminBot2=🔒 𝗕𝗢𝗧 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ "%1" 𝗶𝘀 𝗳𝗼𝗿 𝗯𝗼𝘁 𝗮𝗱𝗺𝗶𝗻𝘀 𝗼𝗻𝗹𝘆.
+handlerEvents.onlyAdminBot2ToUseOnReply=🔒 𝗕𝗢𝗧 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗥𝗲𝗽𝗹𝘆 𝗼𝗻 "%1" 𝗶𝘀 𝗳𝗼𝗿 𝗯𝗼𝘁 𝗮𝗱𝗺𝗶𝗻𝘀 𝗼𝗻𝗹𝘆.
+handlerEvents.onlyAdminBot2ToUseOnReaction=🔒 𝗕𝗢𝗧 𝗔𝗗𝗠𝗜𝗡 𝗢𝗡𝗟𝗬\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗥𝗲𝗮𝗰𝘁𝗶𝗼𝗻 𝗼𝗻 "%1" 𝗶𝘀 𝗳𝗼𝗿 𝗯𝗼𝘁 𝗮𝗱𝗺𝗶𝗻𝘀 𝗼𝗻𝗹𝘆.
+handlerEvents.waitingForCommand=⏳ 𝗖𝗢𝗢𝗟𝗗𝗢𝗪𝗡\n━━━━━━━━━━━━━━━━━━\n⌛ 𝗣𝗹𝗲𝗮𝘀𝗲 𝘄𝗮𝗶𝘁 %1s 𝗯𝗲𝗳𝗼𝗿𝗲 𝘂𝘀𝗶𝗻𝗴 𝘁𝗵𝗶𝘀 𝗮𝗴𝗮𝗶𝗻.
+handlerEvents.errorOccurred=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n⚙️ 𝗖𝗺𝗱: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred2=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n💬 𝗢𝗻𝗖𝗵𝗮𝘁: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred3=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n↩️ 𝗢𝗻𝗥𝗲𝗽𝗹𝘆: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred4=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n❤️ 𝗢𝗻𝗥𝗲𝗮𝗰𝘁𝗶𝗼𝗻: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred5=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n📢 𝗢𝗻𝗘𝘃𝗲𝗻𝘁: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred6=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n📢 𝗢𝗻𝗘𝘃𝗲𝗻𝘁: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.errorOccurred7=❌ 𝗘𝗥𝗥𝗢𝗥 [ %1 ]\n━━━━━━━━━━━━━━━━━━\n🌐 𝗢𝗻𝗔𝗻𝘆𝗘𝘃𝗲𝗻𝘁: "%2"\n━━━━━━━━━━━━━━━━━━\n📄 %3
+handlerEvents.cannotFindCommandName=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗘𝗫𝗘𝗖𝗨𝗧𝗘\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗖𝗮𝗻'𝘁 𝗳𝗶𝗻𝗱 𝗰𝗼𝗺𝗺𝗮𝗻𝗱 𝗻𝗮𝗺𝗲 𝗳𝗼𝗿 𝘁𝗵𝗶𝘀 𝗿𝗲𝗽𝗹𝘆.
+handlerEvents.cannotFindCommand=❌ 𝗙𝗔𝗜𝗟𝗘𝗗 𝗧𝗢 𝗘𝗫𝗘𝗖𝗨𝗧𝗘\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗖𝗮𝗻'𝘁 𝗳𝗶𝗻𝗱 𝗰𝗼𝗺𝗺𝗮𝗻𝗱 "%1" 𝗳𝗼𝗿 𝘁𝗵𝗶𝘀 𝗿𝗲𝗽𝗹𝘆.
+
+# bot/autoUptime.js
+autoUptime.autoUptimeTurnedOn=🚀 𝗔𝗨𝗧𝗢 𝗨𝗣𝗧𝗜𝗠𝗘 𝗠𝗢𝗗𝗘 𝗧𝗨𝗥𝗡𝗘𝗗 𝗢𝗡
+
+# database/controller/index.js
+indexController.connectingMongoDB=🔄 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗜𝗡𝗚 𝗧𝗢 𝗠𝗢𝗡𝗚𝗢𝗗𝗕...
+indexController.connectMongoDBSuccess=✅ 𝗠𝗢𝗡𝗚𝗢𝗗𝗕 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬!
+indexController.connectMongoDBError=❌ 𝗠𝗢𝗡𝗚𝗢𝗗𝗕 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗜𝗢𝗡 𝗘𝗥𝗥𝗢𝗥:
+indexController.connectingMySQL=🔄 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗜𝗡𝗚 𝗧𝗢 𝗦𝗤𝗟𝗜𝗧𝗘...
+indexController.connectMySQLSuccess=✅ 𝗦𝗤𝗟𝗜𝗧𝗘 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬!
+indexController.connectMySQLError=❌ 𝗦𝗤𝗟𝗜𝗧𝗘 𝗖𝗢𝗡𝗡𝗘𝗖𝗧𝗜𝗢𝗡 𝗘𝗥𝗥𝗢𝗥:
+
+# updater.js
+updater.updateTooFast=⏳ 𝗨𝗣𝗗𝗔𝗧𝗘 𝗖𝗢𝗢𝗟𝗗𝗢𝗪𝗡\n━━━━━━━━━━━━━━━━━━\n⌛ 𝗣𝗹𝗲𝗮𝘀𝗲 𝘄𝗮𝗶𝘁 %1 𝗺𝗶𝗻𝘂𝘁𝗲𝘀 %2 𝘀𝗲𝗰𝗼𝗻𝗱𝘀.
+updater.latestVersion=✅ 𝗬𝗢𝗨 𝗔𝗥𝗘 𝗨𝗦𝗜𝗡𝗚 𝗧𝗛𝗘 𝗟𝗔𝗧𝗘𝗦𝗧 𝗩𝗘𝗥𝗦𝗜𝗢𝗡!
+updater.cantFindVersion=⚠️ 𝗩𝗘𝗥𝗦𝗜𝗢𝗡 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗 (%1)\n━━━━━━━━━━━━━━━━━━\n📌 𝗖𝗵𝗲𝗰𝗸 𝘆𝗼𝘂𝗿 𝗽𝗮𝗰𝗸𝗮𝗴𝗲.𝗷𝘀𝗼𝗻 𝗳𝗶𝗹𝗲.
+updater.newVersions=🚀 𝗡𝗘𝗪 𝗨𝗣𝗗𝗔𝗧𝗘𝗦 𝗙𝗢𝗨𝗡𝗗\n━━━━━━━━━━━━━━━━━━\n📦 %1 𝗻𝗲𝘄 𝘃𝗲𝗿𝘀𝗶𝗼𝗻𝘀 𝗮𝘃𝗮𝗶𝗹𝗮𝗯𝗹𝗲. 𝗨𝗽𝗱𝗮𝘁𝗶𝗻𝗴...
+updater.updateSuccess=✅ 𝗨𝗣𝗗𝗔𝗧𝗘 𝗖𝗢𝗠𝗣𝗟𝗘𝗧𝗘%1
+updater.configChanged=⚠️ 𝗖𝗢𝗡𝗙𝗜𝗚 𝗖𝗛𝗔𝗡𝗚𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📄 %1 𝗵𝗮𝘀 𝗰𝗵𝗮𝗻𝗴𝗲𝗱. 𝗖𝗵𝗲𝗰𝗸 𝗰𝗼𝗻𝗳𝗶𝗴.𝗷𝘀𝗼𝗻.
+updater.installingPackages=📦 𝗜𝗡𝗦𝗧𝗔𝗟𝗟𝗜𝗡𝗚 𝗗𝗘𝗣𝗘𝗡𝗗𝗘𝗡𝗖𝗜𝗘𝗦...
+updater.installSuccess=✅ 𝗗𝗘𝗣𝗘𝗡𝗗𝗘𝗡𝗖𝗜𝗘𝗦 𝗜𝗡𝗦𝗧𝗔𝗟𝗟𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔄 𝗥𝗲𝘀𝘁𝗮𝗿𝘁 𝘁𝗵𝗲 𝗯𝗼𝘁 𝘁𝗼 𝗮𝗽𝗽𝗹𝘆 𝘁𝗵𝗲 𝗻𝗲𝘄 𝘃𝗲𝗿𝘀𝗶𝗼𝗻.
+updater.backupSuccess=✅ 𝗕𝗔𝗖𝗞𝗨𝗣 𝗖𝗢𝗠𝗣𝗟𝗘𝗧𝗘\n━━━━━━━━━━━━━━━━━━\n📁 𝗕𝗮𝗰𝗸𝘂𝗽 𝗳𝗼𝗹𝗱𝗲𝗿: %1
+updater.restartToApply=🔄 𝗥𝗲𝘀𝘁𝗮𝗿𝘁 𝘁𝗵𝗲 𝗯𝗼𝘁 𝘁𝗼 𝗮𝗽𝗽𝗹𝘆 𝘁𝗵𝗲 𝗻𝗲𝘄 𝘃𝗲𝗿𝘀𝗶𝗼𝗻.
+updater.skipFile=⚠️ 𝗙𝗜𝗟𝗘 𝗦𝗞𝗜𝗣𝗣𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📄 𝗡𝗲𝘄 𝘃𝗲𝗿𝘀𝗶𝗼𝗻 𝗼𝗳 %1 𝗮𝘃𝗮𝗶𝗹𝗮𝗯𝗹𝗲.\n💬 𝗦𝗸𝗶𝗽 𝗰𝗼𝗺𝗺𝗲𝗻𝘁: %2
+
+# dashboard/routes/verifyfbid.js
+verifyfbid.sendCode=🔐 𝗩𝗘𝗥𝗜𝗙𝗜𝗖𝗔𝗧𝗜𝗢𝗡 𝗖𝗢𝗗𝗘\n━━━━━━━━━━━━━━━━━━\n🔑 𝗬𝗼𝘂𝗿 𝗰𝗼𝗱𝗲:\n%1\n⏳ 𝗩𝗮𝗹𝗶𝗱 𝗳𝗼𝗿 %2 𝗺𝗶𝗻𝘂𝘁𝗲𝘀.
+
+# utils.js
+utils.errorOccurred=❌ 𝗔𝗡 𝗘𝗥𝗥𝗢𝗥 𝗢𝗖𝗖𝗨𝗥𝗥𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n📄 %1
+
+# for command
+command.restartedBot=🔄 𝗕𝗢𝗧 𝗥𝗘𝗦𝗧𝗔𝗥𝗧𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬!
+
+# dashboard/app.js
+app.googleApiRefreshTokenExpired=⚠️ 𝗚𝗢𝗢𝗚𝗟𝗘 𝗔𝗣𝗜 𝗧𝗢𝗞𝗘𝗡 𝗘𝗫𝗣𝗜𝗥𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n🔗 𝗚𝗲𝘁 𝗮 𝗻𝗲𝘄 𝘁𝗼𝗸𝗲𝗻:\nhttps://developers.google.com/oauthplayground/
+app.tooManyRequests=⏳ 𝗧𝗢𝗢 𝗠𝗔𝗡𝗬 𝗥𝗘𝗤𝗨𝗘𝗦𝗧𝗦\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗣𝗹𝗲𝗮𝘀𝗲 𝘁𝗿𝘆 𝗮𝗴𝗮𝗶𝗻 𝗹𝗮𝘁𝗲𝗿.
+app.notPermissionChangeFbstate=🔒 𝗔𝗖𝗖𝗘𝗦𝗦 𝗗𝗘𝗡𝗜𝗘𝗗\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗬𝗼𝘂 𝗱𝗼 𝗻𝗼𝘁 𝗵𝗮𝘃𝗲 𝗽𝗲𝗿𝗺𝗶𝘀𝘀𝗶𝗼𝗻 𝘁𝗼 𝗰𝗵𝗮𝗻𝗴𝗲 𝗳𝗯𝘀𝘁𝗮𝘁𝗲!
+app.notFoundFbstate=⚠️ 𝗙𝗕𝗦𝗧𝗔𝗧𝗘 𝗡𝗢𝗧 𝗙𝗢𝗨𝗡𝗗\n━━━━━━━━━━━━━━━━━━\n📌 𝗣𝗹𝗲𝗮𝘀𝗲 𝗲𝗻𝘁𝗲𝗿 𝗳𝗯𝘀𝘁𝗮𝘁𝗲!
+app.changedFbstateSuccess=✅ 𝗙𝗕𝗦𝗧𝗔𝗧𝗘 𝗖𝗛𝗔𝗡𝗚𝗘𝗗 𝗦𝗨𝗖𝗖𝗘𝗦𝗦𝗙𝗨𝗟𝗟𝗬!
+app.serverError=❌ 𝗦𝗘𝗥𝗩𝗘𝗥 𝗘𝗥𝗥𝗢𝗥\n━━━━━━━━━━━━━━━━━━\n⚠️ 𝗣𝗹𝗲𝗮𝘀𝗲 𝘁𝗿𝘆 𝗮𝗴𝗮𝗶𝗻 𝗹𝗮𝘁𝗲𝗿!
