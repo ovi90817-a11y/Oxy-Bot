@@ -3,7 +3,7 @@ module.exports = {
     name: "needbf",
     aliases: ["bf", "boy"],
     version: "2.0",
-    author: "Sumon",
+    author: "Excited OVI",
     shortDescription: "Random Boy Finder",
     longDescription: "Randomly selects and mentions only a male group member.",
     category: "fun",

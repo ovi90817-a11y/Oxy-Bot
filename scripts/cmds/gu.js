@@ -95,7 +95,7 @@ module.exports = {
  });
  } catch (err) {
  console.log(err);
- message.reply("Error Baby Gu khawaite Parlam na 🥺 Contact SuMoN.");
+ message.reply("Error Baby Gu khawaite Parlam na 🥺 Contact Excited OVI.");
  }
  }
 };

@@ -108,7 +108,7 @@ module.exports = {
     name: "whitelist",
     aliases: ["wl"],
     version: "2.0",
-    author: "Sumon",
+    author: "Excited OVI",
     countDown: 5,
     role: 2,
     category: "owner",

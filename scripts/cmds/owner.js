@@ -6,7 +6,7 @@ module.exports = {
   config: {
     name: "owner",
     version: "1.3.0",
-    author: "Sumon",
+    author: "Excited OVI",
     role: 0,
     shortDescription: "Owner information with image",
     category: "Information",
@@ -23,7 +23,7 @@ module.exports = {
 │ 📚 Eᴅᴜᴄᴀᴛɪᴏɴ : SSC - 2024
 │ 🏡 Lᴏᴄᴀᴛɪᴏɴ : ᴍʏᴍᴇɴsɪɴɢʜ
 ├─ 🔗 Cᴏɴᴛᴀᴄᴛ ─╮
-│ 📘 Facebook : fb.com/AhmedSumon8790
+│ 📘 Facebook : fb.com/AhmedExcited OVI8790
 │ 💬 Messenger: m.me/61576385979018
 │ 📞 WhatsApp : wa.me/01615197003
 ╰────────────────╯`;

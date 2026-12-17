@@ -53,7 +53,7 @@ module.exports = {
     name: "uptime2",
     aliases: ["up2", "upt2"],
     version: "4.1.0",
-    author: "Sumon",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Bot and System Uptime with Video",

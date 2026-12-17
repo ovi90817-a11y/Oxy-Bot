@@ -41,7 +41,7 @@ module.exports = {
 	config: {
 		name: "prefix",
 		version: "7.6",
-		author: "Sumon",
+		author: "Excited OVI",
 		countDown: 3,
 		role: 0,
 		description: "CHANGE GROUP OR GLOBAL PREFIX",

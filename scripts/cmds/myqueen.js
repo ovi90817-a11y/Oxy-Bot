@@ -72,7 +72,7 @@ module.exports = {
         event.messageID
       );
     } catch (err) {
-      api.sendMessage("🥹error, contact Sumon." + err.message, event.threadID, event.messageID);
+      api.sendMessage("🥹error, contact Excited OVI." + err.message, event.threadID, event.messageID);
     }
   },
 };

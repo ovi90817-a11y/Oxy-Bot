@@ -77,7 +77,7 @@ module.exports = {
       );
     } catch (error) {
       console.error(error.message);
-      api.sendMessage("⚠️ An error occurred, try again later or contact SuMoN👻.", event.threadID);
+      api.sendMessage("⚠️ An error occurred, try again later or contact Excited OVI👻.", event.threadID);
     }
   }
 };

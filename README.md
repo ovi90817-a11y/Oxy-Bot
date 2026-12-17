@@ -16,7 +16,7 @@
 ![Node](https://img.shields.io/badge/Node.js-20.x-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Messenger-0084FF?style=for-the-badge&logo=messenger&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Owner](https://img.shields.io/badge/Owner-Ahmed%20Sumon-6E40C9?style=for-the-badge&logo=github&logoColor=white)
+![Owner](https://img.shields.io/badge/Owner-Ahmed%20Excited OVI-6E40C9?style=for-the-badge&logo=github&logoColor=white)
 
 </div>
 
@@ -52,7 +52,7 @@ The bot is designed for Messenger groups with entertainment, media downloading, 
 Download the repository and install all required dependencies:
 
 ```bash
-git clone https://github.com/sumonkhan7263773e-sudo/SiZu-BoT.git
+git clone https://github.com/Excited OVIkhan7263773e-sudo/SiZu-BoT.git
 cd SiZu-BoT
 npm install
 ```
@@ -86,7 +86,7 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 ### 𝙎𝙐𝙈𝙊𝙉 • سُمون
 
-**Ahmed Sumon**
+**Excited OVI**
 
 **Bot Owner & Developer**
 
@@ -94,8 +94,8 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 | Information | Details |
 |---|---|
-| 👑 Name | Ahmed Sumon |
-| 🎯 Nickname | Sumon / Prime |
+| 👑 Name | Excited OVI |
+| 🎯 Nickname | Excited OVI / Prime |
 | 📍 Hometown | Mymensingh, Bangladesh |
 | 🤖 Project | Shizu Bot |
 | 👑 Role | Owner / Developer |
@@ -106,13 +106,13 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-[![Facebook](https://img.shields.io/badge/Facebook-Ahmed%20Sumon-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://facebook.com/Ahmedsumon8790)
+[![Facebook](https://img.shields.io/badge/Facebook-Ahmed%20Excited OVI-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://facebook.com/AhmedExcited OVI8790)
 
-[![Instagram](https://img.shields.io/badge/Instagram-sumonahmed7890-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/sumonahmed7890)
+[![Instagram](https://img.shields.io/badge/Instagram-Excited OVIahmed7890-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/Excited OVIahmed7890)
 
-[![TikTok](https://img.shields.io/badge/TikTok-ahmed__sumon6749-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@ahmed_sumon6749)
+[![TikTok](https://img.shields.io/badge/TikTok-ahmed__Excited OVI6749-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@ahmed_Excited OVI6749)
 
-[![YouTube](https://img.shields.io/badge/YouTube-mrsumon6749-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@mrsumon6749)
+[![YouTube](https://img.shields.io/badge/YouTube-mrExcited OVI6749-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@mrExcited OVI6749)
 
 [![WhatsApp](https://img.shields.io/badge/WhatsApp-01615197003-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://wa.me/8801615197003)
 
@@ -124,6 +124,6 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-[![GitHub Repository](https://img.shields.io/badge/GitHub-SiZu--BoT-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sumonkhan7263773e-sudo/SiZu-BoT)
+[![GitHub Repository](https://img.shields.io/badge/GitHub-SiZu--BoT-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Excited OVIkhan7263773e-sudo/SiZu-BoT)
 
 </div>

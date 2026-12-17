@@ -30,7 +30,7 @@ module.exports = {
                         noQuery: "• Baby, please provide a song name to search.",
                         notFound: "× Lyrics not found for \"%1\". Try adding the artist name.",
                         success: "🎵 | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐬𝐨𝐧𝐠 𝐥𝐲𝐫𝐢𝐜𝐬 𝐛𝐚𝐛𝐲:\n\n• Artist name: %1\n• Song name: %2\n\n%3",
-                        error: "× API error: %1. Contact sUmOn for help.\n•WhatsApp: 01615197003"
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01615197003"
                 },
                 vi: {
                         noQuery: "• Cưng ơi, vui lòng cung cấp tên bài hát để tìm kiếm.",

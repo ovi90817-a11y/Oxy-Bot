@@ -6,7 +6,7 @@ module.exports = {
   config: {
     name: "fun",
     version: "1.1",
-    author: "Excited Ovi",
+    author: "Excited OVI",
     countDown: 5,
     role: 1,
     shortDescription: "Random fun pic/video",

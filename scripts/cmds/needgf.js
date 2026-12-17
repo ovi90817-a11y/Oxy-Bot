@@ -3,7 +3,7 @@ module.exports = {
     name: "needgf",
     aliases: ["gf", "girl"],
     version: "3.0",
-    author: "Sumon",
+    author: "Excited OVI",
     shortDescription: "Random GF finder",
     longDescription: "Randomly selects and mentions a female group member.",
     category: "fun",

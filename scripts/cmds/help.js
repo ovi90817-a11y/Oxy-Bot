@@ -7,7 +7,7 @@ module.exports = {
     name: "help",
     aliases: ["menu", "commands"],
     version: "7.0",
-    author: "Sumon",
+    author: "Excited OVI",
     shortDescription: "Show all commands",
     longDescription: "Show all available commands in a stylish category menu",
     category: "system",
@@ -112,7 +112,7 @@ module.exports = {
 ✦ 𝐀𝐥𝐢𝐚𝐬𝐞𝐬   ➤ ${fancyFont(aliases)}
 ✦ 𝐂𝐚𝐭𝐞𝐠𝐨𝐫𝐲   ➤ ${categoryFont(cmd.config.category || "Others")}
 ✦ 𝐕𝐞𝐫𝐬𝐢𝐨𝐧    ➤ v${cmd.config.version || "1.0"}
-✦ 𝐀𝐮𝐭𝐡𝐨𝐫     ➤ ${fancyFont(cmd.config.author || "Sumon")}
+✦ 𝐀𝐮𝐭𝐡𝐨𝐫     ➤ ${fancyFont(cmd.config.author || "Excited OVI")}
 
 ━━━━━━━━━━━━━━━━━━━━
 

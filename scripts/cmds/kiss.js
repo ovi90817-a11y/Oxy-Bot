@@ -39,7 +39,7 @@ module.exports = {
                         noTarget: "× Baby, please mention someone to kiss! 💋",
                         wait: "Generating your kiss image... Please wait a moment baby! <😘",
                         success: "Here’s your kiss image baby! 🙈",
-                        error: "× API error: %1. Contact SuMoN for help."
+                        error: "× API error: %1. Contact Excited OVI for help."
                 },
                 vi: {
                         noTarget: "× Cưng ơi, hãy gắn thẻ ai đó để hôn đi! 💋",

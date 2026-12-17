@@ -39,7 +39,7 @@ module.exports = {
                         correct: "✅ | Correct answer baby!\n\nYou earned %1 coins & %2 exp.",
                         wrong: "❌ | Wrong answer baby!\n\nThe correct answer was: %1",
                         notYour: "𝐓𝐡𝐢𝐬 𝐢𝐬 𝐧𝐨𝐭 𝐲𝐨𝐮𝐫 𝐪𝐮𝐢𝐳 𝐛𝐚𝐛𝐲 >🐸",
-                        error: "× API error: %1. Contact SuMON for help."
+                        error: "× API error: %1. Contact Excited OVI for help."
                 },
                 vi: {
                         reply: "Trả lời bằng đáp án của bạn đi cưng",

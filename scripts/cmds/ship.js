@@ -3,7 +3,7 @@ module.exports = {
     name: "ship",
     aliases: ["couple", "match"],
     version: "1.0",
-    author: "Sumon",
+    author: "Excited OVI",
     shortDescription: "Couple matching",
     longDescription: "Creates a random couple match between two members.",
     category: "fun",

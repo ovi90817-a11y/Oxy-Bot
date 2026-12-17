@@ -11,7 +11,7 @@ module.exports = {
   config: {
     name: "welcome",
     version: "12.0",
-    author: "Sumon",
+    author: "Excited OVI",
     category: "events"
   },
 
@@ -79,7 +79,7 @@ module.exports = {
           }
         }
 
-        const botName = nickNameBot || "Sumon Bot";
+        const botName = nickNameBot || "Excited OVI Bot";
 
         const botMessage = getLang("botAddedMessage")
           .replace(/\{threadName\}/g, threadName)
@@ -776,7 +776,7 @@ async function createWelcomeCard({
   ctx.textAlign = "center";
   ctx.font = 'bold 24px "Segoe UI", Arial';
   ctx.fillStyle = "#FFB1D0";
-  ctx.fillText("Powered By Sumon", rX + rW / 2, footerY + 37);
+  ctx.fillText("Powered By Excited OVI", rX + rW / 2, footerY + 37);
 
   ctx.textAlign = "right";
   ctx.font = '400 14px "Segoe UI", Arial';

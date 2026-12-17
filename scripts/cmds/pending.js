@@ -4,7 +4,7 @@ module.exports = {
   config: {
     name: "pending",
     version: "1.1.0",
-    author: "Sumon",
+    author: "Excited OVI",
     aliases: [],
     role: 2,
     shortDescription: "Manage bot's waiting groups",
@@ -97,7 +97,7 @@ ${prefix}pending 1 2
 ❌ CANCEL
 ${prefix}pending c 1 2
 ━━━━━━━━━━━━━━━━━━
-💙 Powered by Sumon`;
+💙 Powered by Excited OVI`;
 
     return api.sendMessage(
       finalMsg,
@@ -207,7 +207,7 @@ ${prefix}pending c 1 2
    available commands.
 
 ━━━━━━━━━━━━━━━━━━━━
-       💙 Powered by Sumon
+       💙 Powered by Excited OVI
 ━━━━━━━━━━━━━━━━━━━━
 
 ✨ Enjoy using the bot!`;

@@ -71,7 +71,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Error in kiss command:", err.message || err);
-      message.reply("🥹 error, contact SuMoN.");
+      message.reply("🥹 error, contact Excited OVI.");
     }
   }
 };

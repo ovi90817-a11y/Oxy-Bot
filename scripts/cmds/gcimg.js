@@ -7,7 +7,7 @@ module.exports = {
   config: {
     name: "gcimg",
     version: "1.0",
-    author: "Sumon",
+    author: "Excited OVI",
     role: 0,
     countDown: 15,
     category: "fun",
