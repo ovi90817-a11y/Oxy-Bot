@@ -31,7 +31,7 @@ module.exports = {
         name: "sizu",
         aliases: ["sizuinfo", "sz"],
         version: "3.0",
-        author: "Ahmed Sumon",
+        author: "Excited Ovi",
         countDown: 5,
         role: 0,
         shortDescription: {
