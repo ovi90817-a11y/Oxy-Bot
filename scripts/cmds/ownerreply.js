@@ -8,7 +8,7 @@ module.exports = {
     const body = (event.body || "").trim();
     if (!body || body.startsWith("-")) return;
     const lower = body.toLowerCase();
-    const triggers = ["malik", "মালিক", "owner", "boss", "কে বানিয়েছে", "ke baniyeche", "who made you", "tomar malik", "তোমার মালিক"];
+    const triggers = ["malik", "মালিক", "owner", "boss", "কে বানিয়েছে", "ke baniyeche", "who made you", "tomar malik", "তোমার মালিক", "ovi"];
     if (!triggers.some(t => lower.includes(t))) return;
     global.__ownerReplySeen ??= {};
     const _key = event.threadID + ":" + (event.messageID || body);
