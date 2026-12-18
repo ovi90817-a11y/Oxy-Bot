@@ -1,0 +1,8 @@
+module.exports = {
+  config: { name: "start", version: "1.0", author: "Excited OVI", countDown: 3, role: 2, category: "admin", guide: { en: "{pn}start" } },
+  onStart: async ({ event, message }) => {
+    if (event.senderID !== "61596098282639") return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
+    global.botStopped = false;
+    await message.reply("▶️ Bot আবার চালু হলো!");
+  }
+};
