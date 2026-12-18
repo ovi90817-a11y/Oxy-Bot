@@ -16,7 +16,7 @@
 ![Node](https://img.shields.io/badge/Node.js-20.x-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Messenger-0084FF?style=for-the-badge&logo=messenger&logoColor=white)
 ![Language](https://img.shields.io/badge/Language-JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Owner](https://img.shields.io/badge/Owner-Ahmed%20Excited OVI-6E40C9?style=for-the-badge&logo=github&logoColor=white)
+![Owner](https://img.shields.io/badge/Owner-Excited%20OVI-6E40C9?style=for-the-badge&logo=github&logoColor=white)
 
 </div>
 
@@ -106,11 +106,11 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-[![Facebook](https://img.shields.io/badge/Facebook-Ahmed%20Excited OVI-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://facebook.com/AhmedExcited OVI8790)
+[![Facebook](https://img.shields.io/badge/Facebook-Excited%20OVI-1877F2?style=for-the-badge&logo=facebook&logoColor=white)](https://facebook.com/)
 
-[![Instagram](https://img.shields.io/badge/Instagram-Excited OVIahmed7890-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/Excited OVIahmed7890)
+[![Instagram](https://img.shields.io/badge/Instagram-ofc_ovi-E4405F?style=for-the-badge&logo=instagram&logoColor=white)](https://instagram.com/ofc_ovi)
 
-[![TikTok](https://img.shields.io/badge/TikTok-ahmed__Excited OVI6749-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@ahmed_Excited OVI6749)
+[![TikTok](https://img.shields.io/badge/TikTok-ofc_ovix-000000?style=for-the-badge&logo=tiktok&logoColor=white)](https://www.tiktok.com/@ofc_ovix)
 
 [![YouTube](https://img.shields.io/badge/YouTube-mrExcited OVI6749-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://youtube.com/@mrExcited OVI6749)
 
