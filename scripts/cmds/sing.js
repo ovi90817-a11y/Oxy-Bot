@@ -134,10 +134,10 @@ function findDownloadUrl(obj, type) {
   return walk(obj, "") || fallback;
 }
 
-async function downloadToFile(url, filePath, timeout = 120000) {
+async function downloadToFile(url, filePath, timeout = 120000, extraHeaders = {}, chunkBytes = 1024 * 1024) {
   // Chunked Range download: googlevideo links terminate/throttle a plain
   // full-file GET from datacenter IPs, but 1MB range chunks go through.
-  const CHUNK = 1024 * 1024;
+  const CHUNK = chunkBytes;
   let size = 0;
   let total = null;
   const writer = fs.createWriteStream(filePath);
@@ -151,7 +151,7 @@ async function downloadToFile(url, filePath, timeout = 120000) {
             responseType: "arraybuffer",
             timeout: 60000,
             maxRedirects: 5,
-            headers: { "User-Agent": UA, Range: `bytes=${start}-${end}` },
+            headers: { "User-Agent": UA, ...extraHeaders, Range: `bytes=${start}-${end}` },
             validateStatus: s => s >= 200 && s < 300
           });
           break;
@@ -194,7 +194,47 @@ async function downloadToFile(url, filePath, timeout = 120000) {
 }
 
 
-// ---- ytmp3.lt (primary) ----
+
+// ---- TikTok (primary, user request 2026-12-18) ----
+// Same search API tiktok.js uses; results carry musicUrl (real MP3)
+// and videoUrl. Prefer a full-length result (>=60s) with music.
+async function searchTikTok(query) {
+  const { data } = await axios.get("https://eryxenx.agi.bd/api/tiktoksearch", {
+    params: { keyword: `${query} song`, count: 10 },
+    timeout: 60000,
+    headers: { "User-Agent": UA }
+  });
+  const results = (data && data.status && data.results) || [];
+  if (!results.length) throw new Error("tiktok: no results");
+  const usable = results.filter(r => r.musicUrl || r.videoUrl);
+  if (!usable.length) throw new Error("tiktok: no media in results");
+  usable.sort((a, b) => {
+    const score = r => (r.duration >= 60 ? 2 : 0) + (r.musicUrl ? 1 : 0);
+    return score(b) - score(a);
+  });
+  return usable[0];
+}
+
+async function downloadTikTok(query, type, filePath) {
+  const r = await searchTikTok(query);
+  const headers = { Referer: "https://www.tiktok.com/" };
+  const urls = type === "video"
+    ? [r.videoUrl, r.wmVideoUrl]
+    : [r.musicUrl, r.videoUrl];
+  let lastErr = null;
+  for (const url of urls.filter(Boolean)) {
+    try {
+      const size = await downloadToFile(url, filePath, 150000, headers, 8 * 1024 * 1024);
+      return { size, title: (r.title || query).replace(/\s+/g, " ").trim(), duration: r.duration || null };
+    } catch (e) {
+      lastErr = e;
+      try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+    }
+  }
+  throw new Error(`tiktok download: ${lastErr ? lastErr.message : "no url"}`);
+}
+
+// ---- ytmp3.lt (fallback) ----
 async function downloadYtmp3(videoId, type, filePath) {
   const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
   const headers = { "User-Agent": UA, Referer: "https://ytmp3.lt/" };
@@ -481,11 +521,11 @@ async function fetchMedia(videoId, type, filePath) {
 module.exports = {
   config: {
     name: "sing",
-    version: "11.0",
+    version: "12.0",
     author: "Excited OVI",
     countDown: 10,
     role: 0,
-    description: "Download song audio/video from YouTube by name or link",
+    description: "Download song audio/video from TikTok/YouTube by name or link",
     category: "music",
     guide: {
       en: "   {pn} <song name>: Download audio"
@@ -506,7 +546,7 @@ module.exports = {
     try {
       if (args[0] === "list") {
         return message.reply(
-          "• 𝐒𝐢𝐧𝐠 providers: ytmp3, y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
+          "• 𝐒𝐢𝐧𝐠 providers: tiktok, ytmp3, y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
           + "\nএকটা বন্ধ থাকলে bot নিজে পরেরটা চেষ্টা করে।"
         );
       }
@@ -524,8 +564,30 @@ module.exports = {
 
       api.setMessageReaction("⌛", messageID, () => {}, true);
 
-      let video;
+      const ext = type === "video" ? "mp4" : "mp3";
+      const filePath = path.join(os.tmpdir(), `sing_${Date.now()}_${Math.floor(Math.random() * 1e6)}.${ext}`);
       const directId = extractVideoId(input);
+      if (!directId) {
+        // TikTok first; YouTube providers below are the fallback.
+        try {
+          const tt = await downloadTikTok(input, type, filePath);
+          try {
+            await message.reply({
+              body: getLang("success", tt.title.slice(0, 80), type),
+              attachment: fs.createReadStream(filePath)
+            });
+            api.setMessageReaction("✅", messageID, () => {}, true);
+          } finally {
+            try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+          }
+          return;
+        } catch (e) {
+          console.error("[sing] tiktok failed, falling back:", e.message);
+          try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+        }
+      }
+
+      let video;
       if (directId) {
         video = { id: directId, title: input, time: null };
       } else {
@@ -538,8 +600,6 @@ module.exports = {
         return message.reply(getLang("tooLong", video.time));
       }
 
-      const ext = type === "video" ? "mp4" : "mp3";
-      const filePath = path.join(os.tmpdir(), `sing_${Date.now()}_${Math.floor(Math.random() * 1e6)}.${ext}`);
       try {
         await fetchMedia(video.id, type, filePath);
         await message.reply({
@@ -559,4 +619,4 @@ module.exports = {
 };
 
 // Exported for local testing only; harmless to the bot loader.
-module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers, downloadY2Mate, downloadYtmp3 };
+module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers, downloadY2Mate, downloadYtmp3, searchTikTok, downloadTikTok };
