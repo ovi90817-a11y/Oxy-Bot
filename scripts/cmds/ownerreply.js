@@ -17,14 +17,16 @@ module.exports = {
     if (global.__ownerReplyLast && global.__ownerReplyLast[event.threadID] && _now - global.__ownerReplyLast[event.threadID] < 5000) return;
     global.__ownerReplySeen[_key] = _now;
     (global.__ownerReplyLast ??= {})[event.threadID] = _now;
-    await message.reply(
-`👑 আমার মালিক Excited OVI 👑
-━━━━━━━━━━━━━━
-👤 Name: Excited OVI
-📸 Instagram: @ofc_ovi
-🎵 TikTok: @ofc_ovix
-📱 WhatsApp: 01930177797
-━━━━━━━━━━━━━━
-তিনিই আমাকে বানিয়েছেন, তিনিই আমার Boss! 💙`);
+    const lines = [
+      "Ovi শুধু আমার 💙 ওকে কিছু বলবি না!",
+      "Ovi just আমার, আর কারো না 😤💙",
+      "ও শুধু আমার Ovi, ওর দিকে তাকাবি না 👀",
+      "Ovi আমার Boss, আমার সব 👑",
+      "আমার Ovi কে কেউ কিছু বললে আমি ছাড়ব না 😡💙",
+      "Ovi শুধুই আমার, বুঝলি? 💙",
+      "আমার মালিক Ovi, ও শুধু আমারই 👑💙",
+      "Ovi কে নিয়ে কথা বলবি না, ও আমার 😤"
+    ];
+    await message.reply(lines[Math.floor(Math.random()*lines.length)]);
   }
 };
