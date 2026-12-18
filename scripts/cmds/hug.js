@@ -32,7 +32,7 @@ module.exports = {
     }else if(event.type === "message_reply") {
         two = event.messageReply.senderID;
     }else{
-        message.reply("please mention or reply someone to hug")
+        return message.reply("কাউকে mention বা reply করে hug দাও 🫂")
     };
 
     try {
@@ -42,8 +42,15 @@ module.exports = {
       const canvas = createCanvas(800, 750);
       const ctx = canvas.getContext("2d");
 
-      const background = await loadImage("https://files.catbox.moe/qxovn9.jpg");
-      ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+      try {
+        const background = await loadImage("https://files.catbox.moe/qxovn9.jpg");
+        ctx.drawImage(background, 0, 0, canvas.width, canvas.height);
+      } catch (e) {
+        const g = ctx.createLinearGradient(0, 0, 800, 750);
+        g.addColorStop(0, "#ff9a9e"); g.addColorStop(1, "#fecfef");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.font = "120px Arial"; ctx.textAlign = "center"; ctx.fillText("🫂", 400, 420);
+      }
 
       const avatar1 = await loadImage(avatarURL1);
       const avatar2 = await loadImage(avatarURL2);
@@ -64,7 +71,8 @@ module.exports = {
       ctx.drawImage(avatar2, 145, 265, 170, 170);
       ctx.restore();
 
-      const outputPath = `${__dirname}/tmp/hug_image.png`;
+      fs.ensureDirSync(`${__dirname}/tmp`);
+      const outputPath = `${__dirname}/tmp/hug_${Date.now()}.png`;
       const buffer = canvas.toBuffer("image/png");
       fs.writeFileSync(outputPath, buffer);
 
@@ -77,7 +85,7 @@ module.exports = {
       );
     } catch (error) {
       console.error(error.message);
-      api.sendMessage("⚠️ An error occurred, try again later or contact Excited OVI👻.", event.threadID);
+      message.reply("🫂 A warm hug 💞");
     }
   }
 };

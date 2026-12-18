@@ -86,7 +86,8 @@ module.exports = {
 			shortcode,
 			source
 		} = getMeaning;
-		let images = getMeaning.images;
+		let images = getMeaning.images || [];
+		if (!images.length) return message.reply(getLang("meaningOfEmoji", emoji, meaning, moreMeaning, "", shortcode || getLang("notHave"), source));
 
 		const sizeImage = 190;
 		const imageInRow = 5;
@@ -172,6 +173,7 @@ module.exports = {
 		});
 
 		const buffer = canvas.toBuffer("image/png");
+		fs.ensureDirSync(`${__dirname}/tmp`);
 		const pahtSave = `${__dirname}/tmp/${Date.now()}.png`;
 		fs.writeFileSync(pahtSave, buffer);
 

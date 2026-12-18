@@ -101,6 +101,7 @@ module.exports = {
   },
 
   onStart: async function ({ event, api, commandName }) {
+    if (typeof api.httpPost !== "function") return api.sendMessage("⚠️ এই command এখন কাজ করছে না, পরে আবার চেষ্টা করো।", event.threadID);
     const form = {
       av: api.getCurrentUserID(),
       fb_api_req_friendly_name: "FriendingCometFriendRequestsRootQueryRelayPreloader",
@@ -121,7 +122,7 @@ module.exports = {
       listRequest.forEach((user, i) => {
         msg += `\n${i + 1}. Name: ${user.node.name}`
           + `\nID: ${user.node.id}`
-          + `\nURL: ${user.node.url.replace("www.facebook", "fb")}`
+          + `\nURL: ${(user.node.url||"").replace("www.facebook", "fb")}`
           + `\nTime: ${moment().tz("Asia/Manila").format("DD/MM/YYYY HH:mm:ss")}\n`;
       });
 
@@ -143,7 +144,7 @@ module.exports = {
       );
     } catch (error) {
       console.error(error);
-      api.sendMessage("Error retrieving friend request list.", event.threadID);
+      api.sendMessage("⚠️ Friend request list আনা যাচ্ছে না, পরে আবার চেষ্টা করো।", event.threadID);
     }
   }
 };

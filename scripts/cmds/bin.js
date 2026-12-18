@@ -39,25 +39,23 @@ module.exports = {
     try {
       const code = fs.readFileSync(cmdPath, "utf8");
       
-      const encodedApiKey = 'aHR0cHM6Ly9hcnlhbmFwaS51cC5yYWlsd2F5LmFwcC9hcGkvcGFzdGViaW4=';
-      const apiUrl = Buffer.from(encodedApiKey, 'base64').toString('utf8');
-
-      const response = await axios.get(apiUrl, {
-        params: {
-          content: code,
-          title: `${cmdName}.js source code`
-        }
-      });
-
-      const { status, raw } = response.data;
-      if (status === 0 && raw) {
+      let raw = null;
+      try {
+        const r = await axios.post("https://paste.rs", code, { headers: { "Content-Type": "text/plain" }, timeout: 20000 });
+        if (typeof r.data === "string" && r.data.startsWith("http")) raw = r.data.trim();
+      } catch (e) {}
+      if (!raw) {
+        const r2 = await axios.post("https://dpaste.org/api/", new URLSearchParams({ content: code, format: "url" }).toString(), { headers: { "Content-Type": "application/x-www-form-urlencoded" }, timeout: 20000 });
+        if (typeof r2.data === "string" && r2.data.startsWith("http")) raw = r2.data.trim() + "raw";
+      }
+      if (raw) {
         return message.reply(`✅ | Raw source code link for "${cmdName}.js":\n🔗 Raw Link: ${raw}`);
       } else {
-        return message.reply(`❌ | Failed to upload content to Pastebin. Please try again later.`);
+        return message.reply("⚠️ Upload করা যাচ্ছে না, পরে আবার চেষ্টা করো।");
       }
     } catch (error) {
       console.error(error);
-      return message.reply("❌ | An error occurred while trying to read and upload the command file.");
+      return message.reply("⚠️ Upload করা যাচ্ছে না, পরে আবার চেষ্টা করো।");
     }
   }
 };

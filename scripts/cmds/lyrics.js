@@ -1,14 +1,9 @@
 const axios = require("axios");
 
-const baseApiUrl = async () => {
-        const base = await axios.get("https://raw.githubusercontent.com/aura-mahmud/HINATA/main/baseApiUrl.json");
-        return base.data.mahmud;
-};
-
 module.exports = {
         config: {
                 name: "lyrics",
-                version: "2.7",
+                version: "3.0",
                 author: "MahMUD",
                 countDown: 10,
                 role: 0,
@@ -27,53 +22,52 @@ module.exports = {
 
         langs: {
                 en: {
-                        noQuery: "• Baby, please provide a song name to search.",
-                        notFound: "× Lyrics not found for \"%1\". Try adding the artist name.",
+                        noQuery: "🎵 গানের নাম দাও। যেমন: -lyrics Oporadhi Arman Alif",
+                        notFound: "😔 \"%1\" গানের lyrics পাওয়া যায়নি। গায়কের নামসহ আবার চেষ্টা করো।",
                         success: "🎵 | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐬𝐨𝐧𝐠 𝐥𝐲𝐫𝐢𝐜𝐬 𝐛𝐚𝐛𝐲:\n\n• Artist name: %1\n• Song name: %2\n\n%3",
-                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
+                        error: "😔 দুঃখিত, এখন lyrics আনা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"
                 },
                 vi: {
-                        noQuery: "• Cưng ơi, vui lòng cung cấp tên bài hát để tìm kiếm.",
-                        notFound: "× Không tìm thấy lời cho \"%1\". Hãy thử thêm tên nghệ sĩ.",
-                        success: "🎵 | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮'𝐫 𝐬𝐨𝐧𝐠 𝐥𝐲𝐫𝐢𝐜𝐬 𝐛𝐚𝐛𝐲:\n\n• Tên nghệ sĩ: %1\n• Tên bài hát: %2\n\n%3",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để được hỗ trợ.\n•WhatsApp: 01836298139"
+                        noQuery: "🎵 গানের নাম দাও। যেমন: -lyrics Oporadhi Arman Alif",
+                        notFound: "😔 \"%1\" গানের lyrics পাওয়া যায়নি। গায়কের নামসহ আবার চেষ্টা করো।",
+                        success: "🎵 | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐬𝐨𝐧𝐠 𝐥𝐲𝐫𝐢𝐜𝐬 𝐛𝐚𝐛𝐲:\n\n• Artist name: %1\n• Song name: %2\n\n%3",
+                        error: "😔 দুঃখিত, এখন lyrics আনা যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"
                 }
         },
 
-        onStart: async function ({ api, message, args, event, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
-                if (this.config.author !== authorName) {
-                        return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
-                }
-
-                const searchQuery = args.join(" ");
+        onStart: async function ({ api, args, event, getLang }) {
+                const searchQuery = args.join(" ").trim();
                 if (!searchQuery) return api.sendMessage(getLang("noQuery"), event.threadID, event.messageID);
 
                 api.setMessageReaction("⏳", event.messageID, () => {}, true);
 
                 try {
-                        const response = await axios.get(`${await baseApiUrl()}/api/lyrics?search=${encodeURIComponent(searchQuery)}`);
+                        // LRCLIB: free, no API key needed
+                        const { data } = await axios.get("https://lrclib.net/api/search", {
+                                params: { q: searchQuery },
+                                timeout: 20000,
+                                headers: { "User-Agent": "JUICE-Bot (Messenger bot)" }
+                        });
 
-                        if (!response.data || !response.data.status || !response.data.data) {
+                        const hit = Array.isArray(data) ? data.find(d => d.plainLyrics) : null;
+                        if (!hit) {
                                 api.setMessageReaction("❌", event.messageID, () => {}, true);
                                 return api.sendMessage(getLang("notFound", searchQuery), event.threadID, event.messageID);
                         }
 
-                        const { artist, song, lyrics } = response.data.data;
+                        let text = hit.plainLyrics.trim();
+                        if (text.length > 3500) text = text.slice(0, 3500) + "\n\n... (বাকিটা কেটে দেওয়া হয়েছে)";
 
                         api.setMessageReaction("✅", event.messageID, () => {}, true);
-
                         return api.sendMessage(
-                                getLang("success", artist, song, lyrics),
+                                getLang("success", hit.artistName || "Unknown", hit.trackName || searchQuery, text),
                                 event.threadID,
                                 event.messageID
                         );
-
                 } catch (err) {
-                        console.error("error", err);
+                        console.error("lyrics error:", err.message);
                         api.setMessageReaction("❌", event.messageID, () => {}, true);
-                        const errorMsg = err.response?.data?.message || err.message;
-                        return api.sendMessage(getLang("error", errorMsg), event.threadID, event.messageID);
+                        return api.sendMessage(getLang("error"), event.threadID, event.messageID);
                 }
         }
 };

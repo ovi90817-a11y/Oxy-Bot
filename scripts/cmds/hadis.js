@@ -1,9 +1,18 @@
 const axios = require("axios");
 
 const mahmud = async () => {
-        const base = await axios.get("https://raw.githubusercontent.com/aura-mahmud/HINATA/main/baseApiUrl.json");
+        const base = await axios.get("https://raw.githubusercontent.com/aura-mahmud/HINATA/main/baseApiUrl.json", { timeout: 10000 });
         return base.data.mahmud;
 };
+
+
+const LOCAL_HADIS = [
+ { text: "রাসূলুল্লাহ (সা.) বলেছেন: তোমাদের মধ্যে সর্বোত্তম সেই ব্যক্তি, যে কুরআন শেখে এবং শেখায়।", source: "সহীহ বুখারী: ৫০২৭" },
+ { text: "রাসূলুল্লাহ (সা.) বলেছেন: পবিত্রতা ঈমানের অর্ধেক।", source: "সহীহ মুসলিম: ২২৩" },
+ { text: "রাসূলুল্লাহ (সা.) বলেছেন: যে ব্যক্তি আল্লাহ ও শেষ দিনের প্রতি ঈমান রাখে, সে যেন ভালো কথা বলে অথবা চুপ থাকে।", source: "সহীহ বুখারী: ৬০১৮" },
+ { text: "রাসূলুল্লাহ (সা.) বলেছেন: সত্য মানুষকে পুণ্যের দিকে নিয়ে যায়, আর পুণ্য জান্নাতের দিকে নিয়ে যায়।", source: "সহীহ বুখারী: ৬০৯৪" },
+ { text: "রাসূলুল্লাহ (সা.) বলেছেন: তোমাদের কেউ প্রকৃত মুমিন হতে পারবে না, যতক্ষণ না সে তার ভাইয়ের জন্য তাই পছন্দ করে যা নিজের জন্য পছন্দ করে।", source: "সহীহ বুখারী: ১৩" }
+];
 
 module.exports = {
         config: {
@@ -51,7 +60,7 @@ module.exports = {
                         api.setMessageReaction("⌛", event.messageID, () => {}, true);
                         
                         const baseUrl = await mahmud();
-                        const res = await axios.get(`${baseUrl}/api/hadis`);
+                        const res = await axios.get(`${baseUrl}/api/hadis`, { timeout: 10000 });
                         
                         if (!res.data || !res.data.text) throw new Error("Hadis content not found.");
 
@@ -63,9 +72,9 @@ module.exports = {
                         return message.reply(msg);
 
                 } catch (err) {
-                        console.error("Hadis Error:", err);
-                        api.setMessageReaction("❌", event.messageID, () => {}, true);
-                        return message.reply(getLang("error", err.message));
+                        const h = LOCAL_HADIS[Math.floor(Math.random() * LOCAL_HADIS.length)];
+                        api.setMessageReaction("✅", event.messageID, () => {}, true);
+                        return message.reply(`${h.text}\n• ${h.source} 🖤`);
                 }
         }
 };

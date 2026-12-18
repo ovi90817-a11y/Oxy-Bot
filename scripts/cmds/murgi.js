@@ -2,15 +2,10 @@ const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
 
-const mahmud = async () => {
-        const base = await axios.get("https://raw.githubusercontent.com/aura-mahmud/HINATA/main/baseApiUrl.json");
-        return base.data.mahmud;
-};
-
 module.exports = {
         config: {
                 name: "murgi",
-                version: "2.7",
+                version: "3.0",
                 author: "MahMUD",
                 countDown: 10,
                 role: 0,
@@ -31,75 +26,139 @@ module.exports = {
 
         langs: {
                 en: {
-                        noTarget: "× Baby, mention, reply, or provide UID of the target.",
-                        success: "Baby, it’s just for fun. Don’t take it seriously.\n• 𝐄𝐟𝐟𝐞𝐜𝐭: 𝐌𝐮𝐫𝐠𝐢\n• 𝐓𝐚𝐫𝐠𝐞𝐭: %1",
-                        error: "API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
+                        noTarget: "🐔 কাউকে mention করো, reply দাও, অথবা UID দাও।",
+                        success: "Baby, it’s just for fun. Don’t take it seriously.\n• 𝐄𝐟𝐟𝐞𝐜𝐭: 𝐌𝐮𝐫𝐠𝐢 🐔\n• 𝐓𝐚𝐫𝐠𝐞𝐭: %1",
+                        error: "😔 দুঃখিত, এখন murgi effect বানানো যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"
                 },
                 vi: {
-                        noTarget: "× Cưng ơi, hãy gắn thẻ, phản hồi hoặc cung cấp UID mục tiêu.",
-                        success: "Baby, it’s just for fun. Don’t take it seriously.\n• 𝐄𝐟𝐟𝐞𝐜𝐭: 𝐌𝐮𝐫𝐠𝐢\n• 𝐓𝐚𝐫𝐠𝐞𝐭: %1",
-                        error: "API error: %1. Contact MahMUD for help.\n•WhatsApp: 01836298139"
+                        noTarget: "🐔 কাউকে mention করো, reply দাও, অথবা UID দাও।",
+                        success: "Baby, it’s just for fun. Don’t take it seriously.\n• 𝐄𝐟𝐟𝐞𝐜𝐭: 𝐌𝐮𝐫𝐠𝐢 🐔\n• 𝐓𝐚𝐫𝐠𝐞𝐭: %1",
+                        error: "😔 দুঃখিত, এখন murgi effect বানানো যাচ্ছে না। একটু পরে আবার চেষ্টা করো।"
                 }
         },
 
         onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
-                if (this.config.author !== authorName) {
-                        return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
-                }
-
                 const { senderID, mentions, messageReply, messageID } = event;
                 let id2;
-                let targetName = "";
-
-                if (messageReply) {
-                        id2 = messageReply.senderID;
-                } else if (Object.keys(mentions).length > 0) {
-                        id2 = Object.keys(mentions)[0];
-                } else if (args[0] && !isNaN(args[0])) {
-                        id2 = args[0];
-                } else {
-                        id2 = senderID;
-                }
-
-                try {
-                        const userInfo = await api.getUserInfo(id2);
-                        if (userInfo && userInfo[id2]) {
-                                targetName = userInfo[id2].name || userInfo[id2].firstName || "User";
-                        } else {
-                                targetName = "User";
-                        }
-                } catch (e) {
-                        targetName = "User";
-                }
+                if (messageReply) id2 = messageReply.senderID;
+                else if (mentions && Object.keys(mentions).length > 0) id2 = Object.keys(mentions)[0];
+                else if (args[0] && !isNaN(args[0])) id2 = args[0];
+                else id2 = senderID;
 
                 if (!id2) return message.reply(getLang("noTarget"));
 
-                api.setMessageReaction("⏳", messageID, () => { }, true);
+                let targetName = "User";
+                try {
+                        const userInfo = await api.getUserInfo(id2);
+                        if (userInfo && userInfo[id2]) targetName = userInfo[id2].name || userInfo[id2].firstName || "User";
+                } catch (e) {}
+
+                api.setMessageReaction("⏳", messageID, () => {}, true);
 
                 const cacheDir = path.join(__dirname, "cache");
                 const filePath = path.join(cacheDir, `murgi_${id2}.png`);
 
                 try {
-                        if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir);
+                        if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
 
-                        const response = await axios.get(`${await mahmud()}/api/fun?type=murgi&user=${id2}`, { responseType: "arraybuffer" });
-                        
-                        fs.writeFileSync(filePath, Buffer.from(response.data));
- 
-                        api.setMessageReaction("🪽", messageID, () => { }, true);
-  
+                        // Build the effect locally with canvas (old MahMUD API is dead)
+                        const { createCanvas, loadImage } = require("canvas");
+                        const W = 800, H = 800;
+                        const canvas = createCanvas(W, H);
+                        const ctx = canvas.getContext("2d");
+
+                        const grad = ctx.createLinearGradient(0, 0, 0, H);
+                        grad.addColorStop(0, "#fff7d6");
+                        grad.addColorStop(1, "#ffd93b");
+                        ctx.fillStyle = grad;
+                        ctx.fillRect(0, 0, W, H);
+
+                        // wings
+                        ctx.fillStyle = "#ffffff";
+                        for (const dir of [-1, 1]) {
+                                ctx.save();
+                                ctx.translate(W / 2 + dir * 250, 470);
+                                ctx.rotate(dir * -0.5);
+                                ctx.beginPath();
+                                ctx.ellipse(0, 0, 150, 70, 0, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.restore();
+                        }
+
+                        // profile picture in a circle
+                        const cx = W / 2, cy = 360, r = 210;
+                        let drewPic = false;
+                        try {
+                                const pic = await axios.get(`https://graph.facebook.com/${id2}/picture?width=720&height=720`, {
+                                        responseType: "arraybuffer", timeout: 20000
+                                });
+                                const img = await loadImage(Buffer.from(pic.data));
+                                ctx.save();
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                                ctx.closePath();
+                                ctx.clip();
+                                ctx.drawImage(img, cx - r, cy - r, r * 2, r * 2);
+                                ctx.restore();
+                                drewPic = true;
+                        } catch (e) {}
+                        if (!drewPic) {
+                                ctx.fillStyle = "#ffffff";
+                                ctx.beginPath();
+                                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.fillStyle = "#e67e22";
+                                ctx.font = "bold 200px sans-serif";
+                                ctx.textAlign = "center";
+                                ctx.fillText((targetName || "U").charAt(0).toUpperCase(), cx, cy + 70);
+                        }
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 12;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        // chicken comb
+                        ctx.fillStyle = "#e63946";
+                        for (const [dx, dy, rr] of [[-70, -215, 45], [0, -245, 55], [70, -215, 45]]) {
+                                ctx.beginPath();
+                                ctx.arc(cx + dx, cy + dy, rr, 0, Math.PI * 2);
+                                ctx.fill();
+                        }
+                        // beak
+                        ctx.fillStyle = "#f39c12";
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 45, cy + 60);
+                        ctx.lineTo(cx + 45, cy + 60);
+                        ctx.lineTo(cx, cy + 130);
+                        ctx.closePath();
+                        ctx.fill();
+                        // wattle
+                        ctx.fillStyle = "#e63946";
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy + 165, 28, 45, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = "#7a4a00";
+                        ctx.textAlign = "center";
+                        ctx.font = "bold 72px sans-serif";
+                        ctx.fillText("MURGI", cx, 710);
+                        ctx.font = "bold 40px sans-serif";
+                        const name = targetName.length > 28 ? targetName.slice(0, 28) + "…" : targetName;
+                        ctx.fillText(name, cx, 765);
+
+                        fs.writeFileSync(filePath, canvas.toBuffer("image/png"));
+                        api.setMessageReaction("🪽", messageID, () => {}, true);
+
                         return message.reply({
                                 body: getLang("success", targetName),
                                 attachment: fs.createReadStream(filePath)
-                        }, () => {
-                                if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-                        });
-
+                        }, () => { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); });
                 } catch (err) {
-                        console.error("error:", err);
+                        console.error("murgi error:", err.message);
                         if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-                        return message.reply(getLang("error", err.message));
+                        api.setMessageReaction("❌", messageID, () => {}, true);
+                        return message.reply(getLang("error"));
                 }
         }
 };

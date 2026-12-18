@@ -24,7 +24,7 @@ module.exports = {
     }
 
     try {
-      const res = await axios.get(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=1`);
+      const res = await axios.get(`https://api.jikan.moe/v4/anime?q=${encodeURIComponent(query)}&limit=1`, { timeout: 20000, headers: { 'User-Agent': 'JUICE-Bot/1.0' } });
       const anime = res.data.data[0];
 
       if (!anime) return api.sendMessage("❌ No results found.", event.threadID);
@@ -56,24 +56,20 @@ ${synopsis?.substring(0, 400) || "No synopsis found."}...
 
 🔗 ${url}`;
 
-      const imageURL = images.jpg.large_image_url;
-      const imgData = (await axios.get(imageURL, { responseType: "arraybuffer" })).data;
-      const filePath = path.join(__dirname, "aniinfo.jpg");
-      fs.writeFileSync(filePath, imgData);
-
-      api.sendMessage(
-        {
-          body: msg,
-          attachment: fs.createReadStream(filePath)
-        },
-        event.threadID,
-        () => fs.unlinkSync(filePath),
-        event.messageID
-      );
+      try {
+        const imageURL = images.jpg.large_image_url;
+        const imgData = (await axios.get(imageURL, { responseType: "arraybuffer", timeout: 20000 })).data;
+        const filePath = path.join(__dirname, "tmp", `aniinfo_${Date.now()}.jpg`);
+        fs.mkdirSync(path.dirname(filePath), { recursive: true });
+        fs.writeFileSync(filePath, imgData);
+        api.sendMessage({ body: msg, attachment: fs.createReadStream(filePath) }, event.threadID, () => { try{fs.unlinkSync(filePath)}catch(e){} }, event.messageID);
+      } catch (e) {
+        api.sendMessage(msg, event.threadID, event.messageID);
+      }
 
     } catch (err) {
       console.error(err);
-      api.sendMessage("🚫 Error fetching anime data. Please try again.", event.threadID);
+      api.sendMessage("⚠️ Anime তথ্য আনা যাচ্ছে না, একটু পরে আবার চেষ্টা করো।", event.threadID);
     }
   }
 };
