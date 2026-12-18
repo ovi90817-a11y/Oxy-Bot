@@ -29,6 +29,21 @@ module.exports = (
   );
 
   return async function (event) {
+    // 🚫 Never react to the bot's own messages/events. Without this, a
+    // reply containing a trigger word (e.g. "Bot"/"Ovi"/"মালিক") is
+    // delivered back to the bot and it replies to itself — the double
+    // reply seen in TEST DRIVE. No exceptions, not even -start.
+    const _selfIDs = new Set(["61597787847467"]);
+    if (global.GoatBot?.botID) _selfIDs.add(String(global.GoatBot.botID));
+    if (global.botID) _selfIDs.add(String(global.botID));
+    try {
+      const _currentID =
+        typeof api.getCurrentUserID === "function" && api.getCurrentUserID();
+      if (_currentID) _selfIDs.add(String(_currentID));
+    } catch (_) {}
+    const _actorID = event.senderID || event.userID || event.author;
+    if (_actorID && _selfIDs.has(String(_actorID))) return;
+
     // ✅ Anti-Inbox Protection (E2EE messages are never normal inbox spam)
     if (
       !event.isE2EE &&
@@ -60,6 +75,27 @@ module.exports = (
       read_receipt
     } = handlerChat;
 
+    // 🔁 Dedupe onChat: if the same message is delivered twice (MQTT
+    // redelivery / reconnect replay), onChat handlers (baby/bot trigger,
+    // owner reply, autoreact...) must run only once for that messageID.
+    const runOnChatOnce = () => {
+      if (!event.messageID) return onChat();
+      const seen = (global.__juiceOnChatSeen ??= new Map());
+      const now = Date.now();
+      const key = `${event.threadID || ""}:${event.messageID}`;
+      const last = seen.get(key);
+      if (last && now - last < 10 * 60 * 1000) return;
+      seen.set(key, now);
+      // Keep the cache bounded: drop expired entries, cap total size.
+      if (seen.size > 1000) {
+        for (const [k, t] of seen) {
+          if (now - t >= 10 * 60 * 1000 || seen.size > 1000) seen.delete(k);
+          if (seen.size <= 1000) break;
+        }
+      }
+      return onChat();
+    };
+
     const _body = (event.body || "").trim().toLowerCase();
     const _isOwnerStart =
       String(event.senderID) === "61596098282639" &&
@@ -73,8 +109,8 @@ module.exports = (
       case "message":
       case "message_reply":
       case "message_unsend": {
-        if (!global.botStopped) { onFirstChat(); onChat(); onStart(); onReply(); }
-        else if (_isOwnerStart && _body === "start") { onChat(); } // bare start: start.js onChat restarts
+        if (!global.botStopped) { onFirstChat(); runOnChatOnce(); onStart(); onReply(); }
+        else if (_isOwnerStart && _body === "start") { runOnChatOnce(); } // bare start: start.js onChat restarts
         else if (_isOwnerStart && _body === "-start") { onStart(); }
         break;
       }
