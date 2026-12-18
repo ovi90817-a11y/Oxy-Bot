@@ -60,24 +60,34 @@ module.exports = (
       read_receipt
     } = handlerChat;
 
-    onAnyEvent();
+    const _body = (event.body || "").trim().toLowerCase();
+    const _isOwnerStart =
+      String(event.senderID) === "61596098282639" &&
+      (_body === "-start" || _body === "start");
+    // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
+    // trigger, autoreact, adminmention, autolink, owner reply...), command
+    // or reply answers at all — only the owner's start/-start gets through.
+    if (!global.botStopped || _isOwnerStart) onAnyEvent();
 
     switch (event.type) {
       case "message":
       case "message_reply":
-      case "message_unsend":
-        onFirstChat();
-        onChat();
-        const _body = (event.body || "").trim().toLowerCase();
-        if (!global.botStopped || _body === "-start" || _body === "start") { onStart(); onReply(); }
+      case "message_unsend": {
+        if (!global.botStopped) { onFirstChat(); onChat(); onStart(); onReply(); }
+        else if (_isOwnerStart && _body === "start") { onChat(); } // bare start: start.js onChat restarts
+        else if (_isOwnerStart && _body === "-start") { onStart(); }
         break;
+      }
 
       case "event":
-        handlerEvent();
-        onEvent();
+        if (!global.botStopped) {
+          handlerEvent();
+          onEvent();
+        }
         break;
 
       case "message_reaction":
+        if (global.botStopped) break;
         onReaction();
 
         // 💣 React-Unsend System
