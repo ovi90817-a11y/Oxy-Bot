@@ -3,6 +3,8 @@ module.exports = {
   onStart: async () => {},
   onChat: async ({ event, message }) => {
     if (global.botStopped) return;
+    if (event.senderID === "61597787847467") return;
+    if ((event.body||"").includes("আমার মালিক Excited OVI")) return;
     const body = (event.body || "").trim();
     if (!body || body.startsWith("-")) return;
     const lower = body.toLowerCase();
