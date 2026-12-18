@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "adminmention",
     version: "1.3.2",
-    author: "MOHAMMAD AKASH",
+    author: "Excited OVI",
     countDown: 0,
     role: 0,
     shortDescription: "Replies angrily when someone tags admins",

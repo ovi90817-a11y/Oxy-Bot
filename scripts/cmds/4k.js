@@ -36,7 +36,7 @@ module.exports = {
     name: "4k",
     aliases: ["upscale"],
     version: "4.1",
-    author: "Inno Alt",
+    author: "Excited OVI",
     countDown: 15,
     role: 0,
     shortDescription: "AI Image Upscaler",

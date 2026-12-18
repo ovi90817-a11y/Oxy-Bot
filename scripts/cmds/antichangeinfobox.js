@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "antichangeinfobox",
 		version: "1.9",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 2,
 		description: {

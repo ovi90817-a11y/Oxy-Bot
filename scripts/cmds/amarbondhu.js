@@ -21,7 +21,7 @@ module.exports = {
     name: "amarbondhu",
     aliases: ["12vatari"],
     version: "1.4",
-    author: "EryXenX",
+    author: "Excited OVI",
     countDown: 8,
     role: 0,
     description: {
