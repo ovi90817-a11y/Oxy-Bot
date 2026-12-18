@@ -1,99 +1,46 @@
 const axios = require("axios");
-const fs = require("fs-extra");
-
+const fs = require("fs");
+const path = require("path");
 module.exports = {
   config: {
-    name: "flux",
-    aliases: [],
-    version: "5.0",
-    author: "nexo_here",
-    countDown: 5,
-    role: 0,
-    shortDescription: "Generate ultra-realistic AI images with advanced style options",
-    longDescription: "Use Flux API to generate premium, hyper-realistic AI images with customizable styles and options",
+    name: "flux", aliases: [], version: "6.0", author: "Excited OVI",
+    countDown: 10, role: 0,
+    shortDescription: "AI image generate (Flux)",
+    longDescription: "Generate AI images with style options via Pollinations (free, no API key)",
     category: "AI-IMAGE",
-    guide: {
-      en: `{pn} <prompt> | [style]\n\n📌 Example:\n{pn} a lion in desert | realistic\n{pn} warrior girl with sword | anime\n{pn} cybernetic dragon flying | cyberpunk`
-    }
+    guide: { en: "{pn} <prompt> | [style]\nExample: {pn} a lion in desert | realistic" }
   },
-
-  langs: {
-    en: {
-      noPrompt: `❗ Please provide a prompt.\n\n📌 Example:\n• flux a lion in jungle | realistic\n• flux dragon on rooftop | fantasy`,
-      generating: "🖼️ Generating your premium AI image...",
-      failed: "❌ Failed to generate image. Please try again later.",
-      invalidStyle: "⚠️ Unknown style provided! Using your prompt as is."
-    }
-  },
-
-  onStart: async function ({ message, args, getLang }) {
-    if (!args[0]) return message.reply(getLang("noPrompt"));
-
+  onStart: async function ({ message, args }) {
+    if (!args[0]) return message.reply("❗ Prompt দাও।\nExample: flux a lion in jungle | realistic");
     const input = args.join(" ").split("|");
     const rawPrompt = input[0].trim();
-    let style = input[1]?.trim().toLowerCase() || "";
-
-    // অনেক উন্নত স্টাইল ম্যাপ (AI image gen এর জন্য জনপ্রিয় ট্যাগসহ)
+    const style = (input[1] || "").trim().toLowerCase();
     const styleMap = {
-      realistic: "photorealistic, ultra-detailed, 8K UHD, DSLR quality, natural lighting, depth of field",
-      anime: "anime style, vibrant colors, sharp lines, cel shading, highly detailed character art",
-      fantasy: "fantasy art, epic background, magical aura, dramatic lighting, mythical creatures",
-      cyberpunk: "cyberpunk, neon lights, futuristic cityscape, dark atmosphere, high tech details",
-      cartoon: "cartoon style, bold outlines, bright colors, 2D animation look, fun and playful",
-      "digital art": "digital painting, smooth brush strokes, vivid colors, high detail",
-      "oil painting": "oil painting style, textured brush strokes, classical art, warm tones",
-      "photography": "professional photography, natural light, sharp focus, realistic",
-      "low poly": "low poly art style, geometric shapes, minimalistic, vibrant colors",
-      "pixel art": "pixel art style, retro gaming, 8-bit colors, sharp edges",
-      "surrealism": "surrealistic art, dreamlike scenes, abstract, vivid imagination",
-      "vaporwave": "vaporwave style, pastel colors, retro-futuristic, glitch art",
-      "concept art": "concept art, detailed environment, mood lighting, cinematic",
-      "portrait": "portrait photography, close-up, high detail, studio lighting",
-      "macro": "macro photography, extreme close-up, detailed textures, shallow depth of field"
+      realistic: "photorealistic, ultra-detailed, 8K, natural lighting",
+      anime: "anime style, vibrant colors, cel shading, highly detailed",
+      fantasy: "fantasy art, magical aura, dramatic lighting",
+      cyberpunk: "cyberpunk, neon lights, futuristic city",
+      cartoon: "cartoon style, bold outlines, bright colors, 2D animation",
+      portrait: "portrait photography, close-up, studio lighting"
     };
-
-    // যদি style থাকে, সেটি styleMap থেকে নিবো, অন্যথায় rawPrompt ব্যবহার করবো
-    let finalPrompt;
-    if (style) {
-      if (styleMap[style]) {
-        finalPrompt = `${rawPrompt}, ${styleMap[style]}`;
-      } else {
-        // Unknown style দিলে শুধু rawPrompt নিবে এবং ইউজারকে জানাবে
-        finalPrompt = rawPrompt;
-        message.reply(getLang("invalidStyle"));
-      }
-    } else {
-      finalPrompt = rawPrompt;
-    }
-
-    message.reply(getLang("generating"));
-
+    const finalPrompt = styleMap[style] ? `${rawPrompt}, ${styleMap[style]}` : rawPrompt;
+    await message.reply("🖼️ ছবি বানাচ্ছি, একটু অপেক্ষা করো...");
     try {
-      const res = await axios.get(`https://betadash-api-swordslush-production.up.railway.app/flux?prompt=${encodeURIComponent(finalPrompt)}`);
-      const imageUrl = res?.data?.data?.imageUrl;
-
-      if (!imageUrl) return message.reply(getLang("failed"));
-
-      const imgStream = await axios.get(imageUrl, { responseType: "stream" });
-      const filePath = `${__dirname}/cache/flux_${Date.now()}.jpg`;
-      const writer = fs.createWriteStream(filePath);
-
-      imgStream.data.pipe(writer);
-
-      writer.on("finish", () => {
-        message.reply({
-          body: `🧠 Prompt: ${rawPrompt}${style ? `\n🎨 Style: ${style}` : ""}`,
-          attachment: fs.createReadStream(filePath)
-        }, () => fs.unlinkSync(filePath));
-      });
-
-      writer.on("error", () => {
-        message.reply(getLang("failed"));
-      });
-
+      const seed = Math.floor(Math.random() * 1000000);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=1024&height=1024&model=flux&nologo=true&seed=${seed}`;
+      const res = await axios.get(url, { responseType: "arraybuffer", timeout: 120000 });
+      if (!res.data || res.data.byteLength < 5000) throw new Error("empty image");
+      const dir = path.join(__dirname, "cache");
+      fs.mkdirSync(dir, { recursive: true });
+      const filePath = path.join(dir, `flux_${Date.now()}.jpg`);
+      fs.writeFileSync(filePath, Buffer.from(res.data));
+      return message.reply({
+        body: `🧠 Prompt: ${rawPrompt}${style ? `\n🎨 Style: ${style}` : ""}`,
+        attachment: fs.createReadStream(filePath)
+      }, () => { try { fs.unlinkSync(filePath); } catch (e) {} });
     } catch (err) {
-      console.error(err.message);
-      return message.reply(getLang("failed"));
+      console.error("flux error:", err.message);
+      return message.reply("❌ ছবি বানানো যায়নি, আবার চেষ্টা করো।");
     }
   }
 };

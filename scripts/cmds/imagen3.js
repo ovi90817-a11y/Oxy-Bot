@@ -1,50 +1,33 @@
 const axios = require("axios");
 const fs = require("fs");
 const path = require("path");
-
 module.exports = {
   config: {
-    name: "imagen3",
-    aliases: [],
-    version: "1.0",
-    author: "nexo_here",
-    countDown: 10,
-    role: 0,
-    shortDescription: "Generate image using Imagen 3",
-    longDescription: "Generate AI image using Imagen 3",
-    category: "ai-image",
-    guide: {
-      en: "{pn} [prompt]\nExample: {pn} a samurai standing in sunset"
-    }
+    name: "imagen3", aliases: [], version: "2.0", author: "Excited OVI",
+    countDown: 10, role: 0,
+    shortDescription: "AI image generate",
+    longDescription: "Generate AI image via Pollinations (free, no API key)",
+    category: "AI-IMAGE",
+    guide: { en: "{pn} <prompt>\nExample: {pn} a cat in space" }
   },
-
-  onStart: async function ({ args, message, event, api }) {
-    const prompt = args.join(" ");
-    if (!prompt) {
-      return message.reply("❌ Please provide a prompt.\nExample: imagen3 a samurai standing in sunset");
-    }
-
-    // React while loading
-    api.setMessageReaction("⏳", event.messageID, () => {}, true);
-
-    const url = `https://renzweb.onrender.com/api/imagen3?prompt=${encodeURIComponent(prompt)}`;
-
+  onStart: async function ({ api, event, args, message }) {
+    const prompt = args.join(" ").trim();
+    if (!prompt) return message.reply("❌ Prompt দাও। Example: imagen3 a cat in space");
+    await message.reply("🖼️ ছবি বানাচ্ছি, একটু অপেক্ষা করো...");
     try {
-      const response = await axios.get(url, { responseType: "arraybuffer" });
-
-      const fileName = `${Date.now()}_imagen3.jpg`;
-      const filePath = path.join(__dirname, "cache", fileName);
-      fs.writeFileSync(filePath, Buffer.from(response.data, "binary"));
-
-      message.reply({ attachment: fs.createReadStream(filePath) }, () => {
-        fs.unlinkSync(filePath); // Delete after send
-        api.setMessageReaction("✅", event.messageID, () => {}, true);
-      });
-
-    } catch (error) {
-      console.error("Error generating image:", error.message);
-      message.reply("❌ Failed to generate image.");
-      api.setMessageReaction("❌", event.messageID, () => {}, true);
+      const seed = Math.floor(Math.random() * 1000000);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&model=flux&nologo=true&seed=${seed}`;
+      const res = await axios.get(url, { responseType: "arraybuffer", timeout: 120000 });
+      if (!res.data || res.data.byteLength < 5000) throw new Error("empty image");
+      const dir = path.join(__dirname, "cache");
+      fs.mkdirSync(dir, { recursive: true });
+      const filePath = path.join(dir, `imagen3_${Date.now()}.jpg`);
+      fs.writeFileSync(filePath, Buffer.from(res.data));
+      return message.reply({ body: `✅ Prompt: ${prompt}`, attachment: fs.createReadStream(filePath) },
+        () => { try { fs.unlinkSync(filePath); } catch (e) {} });
+    } catch (err) {
+      console.error("imagen3 error:", err.message);
+      return message.reply("❌ ছবি বানানো যায়নি, আবার চেষ্টা করো।");
     }
   }
 };

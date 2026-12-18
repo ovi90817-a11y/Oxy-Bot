@@ -1,69 +1,42 @@
 module.exports = {
   config: {
-    name: "supportgc",
-    aliases: ["supportbox"],
-    version: "1.8",
-    author: "MOHAMMAD AKASH",
-    countDown: 5,
-    role: 0,
-    shortDescription: {
-      en: "Add user to support group",
-    },
-    longDescription: {
-      en: "This command adds the user to the admin support group, notifies the support group, and sends a copy to the admin inbox.",
-    },
+    name: "supportgc", aliases: ["supportbox"], version: "2.0", author: "Excited OVI",
+    countDown: 5, role: 0,
+    shortDescription: { en: "Add user to support group" },
+    longDescription: { en: "Adds the user to the support group and notifies the owner" },
     category: "supportgc",
-    guide: {
-      en: "To use this command, type /supportgc",
-    },
+    guide: { en: "{pn}" }
   },
-
-  onStart: async function ({ api, event }) {
-    const supportGroupId = "2253018758534493"; // Support group ID
-    const commandThreadID = event.threadID; // যে গ্রুপ থেকে কমান্ড দেওয়া হয়েছে
-    const adminUID = "100078049308655"; // আপনার UID
+  onStart: async function ({ api, event, message }) {
+    const supportGroupId = "2253018758534493";
+    const adminUID = "61596098282639"; // owner Excited OVI
     const userID = event.senderID;
-
-    // Get user info for name + ID
-    const userInfo = await api.getUserInfo(userID);
-    const userName = userInfo[userID].name;
-
-    // Fetch participants in support group
-    const threadInfo = await api.getThreadInfo(supportGroupId);
-    const participantIDs = threadInfo.participantIDs;
-
-    if (participantIDs.includes(userID)) {
-      // Already in support group → only command group notification
-      api.sendMessage(
-        `📌 𝐀ᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ\n\n🤖 Nᴏᴛɪᴄᴇ: ${userName}, you are already a member of the support group.\n📩 Check spam or message requests if not visible.`,
-        commandThreadID
-      );
-    } else {
-      // Add user
-      api.addUserToGroup(userID, supportGroupId, (err) => {
-        if (err) {
-          // Error → command group notification
-          api.sendMessage(
-            `📌 𝐀ᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ\n\n⚠️ Eʀʀᴏʀ: Unable to add ${userName} (ID: ${userID}).\n❗ Account might be private or message requests blocked.`,
-            commandThreadID
-          );
-        } else {
-          // Success → command group (light notification)
-          api.sendMessage(
-            `✅ ${userName} (ID: ${userID}) has been added to the support group.`,
-            commandThreadID
-          );
-
-          // Full notification message
-          const notificationMessage = `📌 𝐀ᴅᴍɪɴ Sᴜᴘᴘᴏʀᴛ Gʀᴏᴜᴘ\n\n👤 New user added: ${userName} (ID: ${userID})\n✅ Please approve or check the user in the support group.`;
-
-          // Send to support group
-          api.sendMessage(notificationMessage, supportGroupId);
-
-          // Send the same to admin inbox
-          api.sendMessage(notificationMessage, adminUID);
-        }
-      });
+    let userName = "User";
+    try {
+      const userInfo = await api.getUserInfo(userID);
+      if (userInfo && userInfo[userID] && userInfo[userID].name) userName = userInfo[userID].name;
+    } catch (e) { console.error("supportgc userinfo:", e.message); }
+    let participantIDs = null;
+    try {
+      const threadInfo = await api.getThreadInfo(supportGroupId);
+      if (threadInfo && Array.isArray(threadInfo.participantIDs)) participantIDs = threadInfo.participantIDs;
+    } catch (e) { console.error("supportgc threadinfo:", e.message); }
+    if (!participantIDs) {
+      // Bot is not in / cannot access the support group anymore
+      try { await api.sendMessage(`📌 Support request: ${userName} (ID: ${userID}) support group-এ add হতে চেয়েছে, কিন্তু bot ওই group-এ নেই।`, adminUID); } catch (e) {}
+      return message.reply("⚠️ Support group-এ এখন add করা যাচ্ছে না। Owner-কে জানিয়ে দিয়েছি, একটু অপেক্ষা করো।");
     }
-  },
+    if (participantIDs.map(String).includes(String(userID))) {
+      return message.reply(`📌 ${userName}, তুমি আগেই support group-এ আছো। না দেখলে spam/message requests check করো।`);
+    }
+    api.addUserToGroup(userID, supportGroupId, async (err) => {
+      if (err) {
+        return message.reply(`⚠️ ${userName}, support group-এ add করা যায়নি। Account private থাকলে বা message request বন্ধ থাকলে এমন হয়।`);
+      }
+      await message.reply(`✅ ${userName}, তোমাকে support group-এ add করে দিয়েছি।`);
+      const note = `📌 New user added to support group: ${userName} (ID: ${userID})`;
+      try { await api.sendMessage(note, supportGroupId); } catch (e) {}
+      try { await api.sendMessage(note, adminUID); } catch (e) {}
+    });
+  }
 };

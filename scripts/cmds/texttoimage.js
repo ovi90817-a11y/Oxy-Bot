@@ -1,68 +1,33 @@
-const { GoatBotApis } = global.utils;
-
+const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
 module.exports = {
-	config: {
-		name: "texttoimage",
-		aliases: ["midjourney", "openjourney", "text2image"],
-		version: "1.3",
-		author: "NTKhang",
-		countDown: 5,
-		role: 0,
-		description: {
-			uid: "Tạo ảnh từ văn bản của bạn",
-			en: "Create image from your text"
-		},
-		category: "info",
-		guide: {
-			vi: "   {pn} <prompt>: tạo ảnh từ văn bản của bạn"
-				+ "\n    Ví dụ: {pn} mdjrny-v4 create a gta style house, gta, 4k, hyper detailed, cinematic, realistic, unreal engine, cinematic lighting, bright lights"
-				+ "\n    Example: {pn} mdjrny-v4 create a gta style house, gta, 4k, hyper detailed, cinematic, realistic, unreal engine, cinematic lighting, bright lights"
-		}
-	},
-
-	langs: {
-		vi: {
-			syntaxError: "⚠️ Vui lòng nhập prompt",
-			error: "❗ Đã có lỗi xảy ra, vui lòng thử lại sau:\n%1",
-			serverError: "❗ Server đang quá tải, vui lòng thử lại sau",
-			missingGoatApiKey: "❗ Chưa cài đặt apikey cho GoatBot, vui lòng truy cập goatbot.tk để lấy apikey và cài đặt vào file configCommands.json > envGlobal.goatbotApikey và lưu lại"
-		},
-		en: {
-			syntaxError: "⚠️ Please enter prompt",
-			error: "❗ An error has occurred, please try again later:\n%1",
-			serverError: "❗ Server is overloaded, please try again later",
-			missingGoatApiKey: "❗ Not set apikey for GoatBot, please visit goatbot.tk to get apikey and set it to configCommands.json > envGlobal.goatbotApikey and save"
-		}
-	},
-
-	onStart: async function ({ message, args, getLang, envGlobal }) {
-		const goatBotApi = new GoatBotApis(envGlobal.goatbotApikey);
-		if (!goatBotApi.isSetApiKey())
-			return message.reply(getLang("missingGoatApiKey"));
-		const prompt = args.join(" ");
-		if (!prompt)
-			return message.reply(getLang("syntaxError"));
-
-		try {
-			const { data: imageStream } = await goatBotApi.api({
-				url: "/image/mdjrny",
-				method: "GET",
-				params: {
-					prompt,
-					style_id: 28,
-					aspect_ratio: "1:1"
-				},
-				responseType: "stream"
-			});
-
-			imageStream.path = "image.jpg";
-
-			return message.reply({
-				attachment: imageStream
-			});
-		}
-		catch (err) {
-			return message.reply(getLang("error", err.data?.message || err.message));
-		}
-	}
+  config: {
+    name: "texttoimage", aliases: ["midjourney","openjourney","text2image"], version: "2.0", author: "Excited OVI",
+    countDown: 10, role: 0,
+    shortDescription: "AI image generate",
+    longDescription: "Generate AI image via Pollinations (free, no API key)",
+    category: "AI-IMAGE",
+    guide: { en: "{pn} <prompt>\nExample: {pn} a cat in space" }
+  },
+  onStart: async function ({ api, event, args, message }) {
+    const prompt = args.join(" ").trim();
+    if (!prompt) return message.reply("❌ Prompt দাও। Example: texttoimage a cat in space");
+    await message.reply("🖼️ ছবি বানাচ্ছি, একটু অপেক্ষা করো...");
+    try {
+      const seed = Math.floor(Math.random() * 1000000);
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=1024&height=1024&model=flux&nologo=true&seed=${seed}`;
+      const res = await axios.get(url, { responseType: "arraybuffer", timeout: 120000 });
+      if (!res.data || res.data.byteLength < 5000) throw new Error("empty image");
+      const dir = path.join(__dirname, "cache");
+      fs.mkdirSync(dir, { recursive: true });
+      const filePath = path.join(dir, `texttoimage_${Date.now()}.jpg`);
+      fs.writeFileSync(filePath, Buffer.from(res.data));
+      return message.reply({ body: `✅ Prompt: ${prompt}`, attachment: fs.createReadStream(filePath) },
+        () => { try { fs.unlinkSync(filePath); } catch (e) {} });
+    } catch (err) {
+      console.error("texttoimage error:", err.message);
+      return message.reply("❌ ছবি বানানো যায়নি, আবার চেষ্টা করো।");
+    }
+  }
 };
