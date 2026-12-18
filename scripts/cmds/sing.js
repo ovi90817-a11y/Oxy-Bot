@@ -3,6 +3,13 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
+// -sing via y2-mate.sc first (user request 2026-12-18), existing providers
+// as fallback. y2-mate flow (from its /js/y2mate.js): scrape apiKey from
+// homepage -> eta.etacloud.org/api/v1/auth -> /api/v1/init (Bearer) ->
+// convertURL&v=<id>&f=mp3|mp4 (one redirect hop) -> poll progressURL
+// until progress>=3 -> downloadURL&v=<id>&f=<fmt>&r=y2-mate.sc.
+// Verified locally 2026-12-18 with "alfaz": real MP3 (ID3, audio/mpeg).
+//
 // -sing fix (2026-12-18): the old MahMUD /api/sing endpoint returns 404 for
 // every version (v1-v8) and /api/ytb/get returns 500, so a single endpoint
 // is not enough. Search uses the still-working MahMUD /api/ytb/search
@@ -174,12 +181,103 @@ async function downloadToFile(url, filePath, timeout = 120000) {
   return size;
 }
 
+
+// ---- y2-mate.sc (primary) ----
+async function downloadY2Mate(videoId, type, filePath) {
+  const fmt = type === "video" ? "mp4" : "mp3";
+  const headers = {
+    "User-Agent": UA,
+    Referer: "https://y2-mate.sc/",
+    Origin: "https://y2-mate.sc"
+  };
+  const getJson = async (url, extra = {}) => {
+    const { data } = await axios.get(url, {
+      timeout: 60000, headers, validateStatus: st => st >= 200 && st < 300, ...extra
+    });
+    return data;
+  };
+  const withParams = (url, params) => {
+    const clean = String(url).split("&v=")[0];
+    const sep = clean.includes("?") ? "&" : "?";
+    const qs = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&");
+    return `${clean}${sep}${qs}`;
+  };
+
+  // 1) apiKey is embedded (reversed + base64) in the homepage inline script.
+  const { data: home } = await axios.get("https://y2-mate.sc/", { timeout: 30000, headers });
+  const m = String(home).match(/apiKey\s*=\s*atob\('([^']+)'\.split\(''\)\.reverse\(\)\.join\(''\)\)/);
+  if (!m) throw new Error("y2-mate apiKey not found (site restricted?)");
+  const apiKey = Buffer.from(m[1].split("").reverse().join(""), "base64").toString("utf8");
+
+  let downloadURL = null;
+  let progressURL = null;
+  let geo = null;
+  try {
+    // 2) auth -> key, 3) init (Bearer) -> convertURL
+    const auth = await getJson(`https://eta.etacloud.org/api/v1/auth?api_key=${encodeURIComponent(apiKey)}&_=${Date.now()}`);
+    if (!auth || auth.err > 0 || !auth.key) throw new Error(`y2-mate auth err ${auth && auth.err}`);
+    geo = auth.geo;
+    const init = await getJson(`https://eta.etacloud.org/api/v1/init?_=${Date.now()}`, {
+      headers: { ...headers, Authorization: `Bearer ${auth.key}` }
+    });
+    if (!init || init.error > 0 || !init.convertURL) throw new Error(`y2-mate init error ${init && init.error}`);
+
+    // 4) convert (first response is normally a redirect to a convert host)
+    let convertURL = init.convertURL;
+    for (let hop = 0; hop < 3; hop++) {
+      const d = await getJson(withParams(convertURL, { v: videoId, f: fmt, _: Date.now() }));
+      if (!d || d.error > 0) throw new Error(`y2-mate convert error ${d && d.error}`);
+      if (d.redirect == 1 && d.redirectURL && hop === 0) { convertURL = d.redirectURL; continue; }
+      downloadURL = d.downloadURL || null;
+      progressURL = d.progressURL || null;
+      break;
+    }
+  } catch (e) {
+    // Site's own fallback ("internal" in y2mate.js) when auth/init fails.
+    const d = await getJson(
+      `https://fancy-sea-5d3d.holy-breeze-fec5.workers.dev/?m=i&k=${encodeURIComponent(apiKey)}&v=${videoId}&f=${fmt}&_=${Date.now()}`
+    );
+    if (!d || d.error > 0) throw new Error(`y2-mate fallback error ${(d && d.error) || e.message}`);
+    downloadURL = d.downloadURL || null;
+    progressURL = d.progressURL || null;
+  }
+  if (!downloadURL) throw new Error("y2-mate: no downloadURL");
+
+  // 5) poll progress until done (site fakes this when geo=1, but real
+  // polling works; if polling errors under geo, wait like the site does).
+  if (progressURL) {
+    const started = Date.now();
+    for (let i = 0; i < 40; i++) {
+      try {
+        const pr = await getJson(withParams(progressURL, { _: Date.now() }), { timeout: 30000 });
+        if (pr && pr.error > 0) throw new Error(`y2-mate progress error ${pr.error}`);
+        if (pr && pr.progress >= 3) break;
+      } catch (e) {
+        if (!geo) throw e;
+        const wait = 9000 - (Date.now() - started);
+        if (wait > 0) await new Promise(r => setTimeout(r, wait));
+        break;
+      }
+      if (i === 39) throw new Error("y2-mate progress timeout");
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
+
+  // 6) final download (site appends v/f/r)
+  const finalUrl = withParams(downloadURL, { v: videoId, f: fmt, r: "y2-mate.sc" });
+  return downloadToFile(finalUrl, filePath, 150000);
+}
+
 // Each provider: returns a direct media URL, or downloads straight to filePath.
 function providers(videoId, type) {
   const ytUrl = `https://youtu.be/${videoId}`;
   // Provider's published free-tier key; override with env if it ever changes.
   const nexKey = process.env.NEXORACLE_APIKEY || "free_key@maher_apis";
   const list = [
+    {
+      name: "y2-mate",
+      custom: (filePath) => downloadY2Mate(videoId, type, filePath)
+    },
     {
       // Verified working 2026-12-18: yt-audio -> mp3 link, yt-video2 -> 480p mp4
       name: "nexoracle",
@@ -224,6 +322,10 @@ async function fetchMedia(videoId, type, filePath) {
   const errors = [];
   for (const p of providers(videoId, type)) {
     try {
+      if (p.custom) {
+        await p.custom(filePath);
+        return p.name;
+      }
       if (p.direct) {
         await downloadToFile(p.direct, filePath, 150000);
         return p.name;
@@ -279,7 +381,7 @@ module.exports = {
     try {
       if (args[0] === "list") {
         return message.reply(
-          "• 𝐒𝐢𝐧𝐠 providers: nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
+          "• 𝐒𝐢𝐧𝐠 providers: y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
           + "\nএকটা বন্ধ থাকলে bot নিজে পরেরটা চেষ্টা করে।"
         );
       }
@@ -332,4 +434,4 @@ module.exports = {
 };
 
 // Exported for local testing only; harmless to the bot loader.
-module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers };
+module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers, downloadY2Mate };
