@@ -11,10 +11,15 @@ module.exports = {
     shortDescription: "Show all commands",
     longDescription: "Show all available commands in a stylish category menu",
     category: "system",
+    role: 2,
     guide: "{pn}help [command name]"
   },
 
   onStart: async function ({ message, args, prefix, api, event }) {
+    // Owner-only: command list/menu শুধু মালিক Excited OVI দেখতে পারবে।
+    if (String(event.senderID) !== "61596098282639") {
+      return message.reply("⛔ এই command শুধু মালিক Excited OVI ব্যবহার করতে পারবে।");
+    }
     const allCommands = global.GoatBot.commands;
 
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
