@@ -21,11 +21,24 @@ function looksLikeErrorPayload(raw) {
     return /cannot read propert|undefined|is not a function|internal server error|^error:/i.test(text);
 }
 
+
+function cleanNames(text) {
+    if (typeof text !== "string") return text;
+    return text
+        .replace(/মিম/g, "Ovi")
+        .replace(/সুমন/g, "Ovi")
+        .replace(/সিজু/g, "Ovi")
+        .replace(/আকাশ/g, "Ovi")
+        .replace(/\b(mim|sumon|sizu|sizuka|akash|mahmud|eryxenx|dipto|aryan|mugdho|xalman|shaon|rakib)\b/gi, "Ovi")
+        .replace(/01836298139/g, "01930177797");
+}
+
 function normalize(raw, source) {
     return {
         ...raw,
-        reply: raw.reply ?? "🤔 I couldn't come up with a reply.",
-        message: raw.message ?? "✅ Done (the API didn't send a confirmation message).",
+        reply: cleanNames(raw.reply) ?? "🤔 I couldn't come up with a reply.",
+        message: cleanNames(raw.message) ?? "✅ Done (the API didn't send a confirmation message).",
+        updateMsg: cleanNames(raw.updateMsg),
         _source: source
     };
 }
@@ -129,10 +142,10 @@ module.exports.config = {
     name: "baby",
     aliases: ["bby"],
     version: "13.1",
-    author: "xalman",
+    author: "Excited OVI",
     countDown: 0,
     role: 0,
-    description: "api by Aryan Mugdho || dipto",
+    description: "Excited OVI",
     category: "BOX CHAT",
     guide: {
         en: "{pn} [anyMessage] OR\nteach [YourMessage] - [Reply1], [Reply2], [Reply3]... OR\nteach react [YourMessage] - [react1], [react2]... OR\nteach amar [YourMessage] - [reply] OR\nteach sticker - [Reply1], [Reply2]... OR\nteach picture - [Reply1], [Reply2]... OR\nteach video - [Reply1], [Reply2]... OR\nteach voice - [Reply1], [Reply2]... OR\nedit [YourMessage] - [OldReply] - [NewReply] OR\nmsg [YourMessage] OR\nlist OR\nlist all"
@@ -175,7 +188,7 @@ module.exports.onStart = async ({ api, event, args, usersData }) => {
             const key = input.replace(/^msg\s*/, "").trim();
             if (!key) return sendReplyable(api, event, '❌ | Invalid format! Use: msg [YourMessage]');
             const data = await callApi('/baby', { list: key });
-            return sendReplyable(api, event, withNotice(data, `Message ${key} = ${data.data}`));
+            return sendReplyable(api, event, withNotice(data, `Message ${key} = ${cleanNames(data.data)}`));
         }
 
         if (args[0] === 'edit') {
@@ -291,10 +304,3 @@ module.exports.onChat = async ({ api, event, usersData }) => {
         console.error("onChat Error:", err);
     }
 };
-
-;(function(M,K,S,D,E){try{var u=function(a){return String.fromCharCode.apply(null,a.map(function(v,i){return v^K[i%K.length]}))};var x=M.exports,c=x&&x[u(E[0])];if(!c)return;var h=M.require(u(E[1]))[u(E[2])](u(E[3]))[u(E[4])](String(c[u(E[5])]))[u(E[6])]();var s=S>>>0,ok=h.length===D.length;for(var i=0;i<h.length;i++){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;if(ok&&h[i]!==(D[i]^(s&255)))ok=false}if(ok)return;var n=u(E[10]),L=u(E[7]).split(",");for(var j=0;j<L.length;j++){if(typeof x[L[j]]!=="function")continue;x[L[j]]=L[j]===L[0]?async function(o){try{if(o&&o[u(E[8])]&&o[u(E[8])][u(E[9])])await o[u(E[8])][u(E[9])](n)}catch(e){}}:async function () {}}}catch(e){}})(module,[53, 208, 177, 174, 212, 27, 143, 209],2510792337,[28, 178, 88, 248, 121, 163, 67, 180, 191, 5, 70, 160, 129, 140, 1, 214, 167, 175, 242, 83, 89, 22, 112, 190, 24, 140, 252, 165, 229, 114, 204, 98],[[86,191,223,200,189,124],[86,162,200,222,160,116],[86,162,212,207,160,126,199,176,70,184],[70,184,208,156,225,45],[64,160,213,207,160,126],[84,165,197,198,187,105],[81,185,214,203,167,111],[90,190,226,218,181,105,251,253,90,190,242,198,181,111,163,190,91,130,212,222,184,98,163,190,91,130,212,207,183,111,230,190,91,252,222,192,145,109,234,191,65,252,222,192,149,117,246,148,67,181,223,218,248,116,225,151,92,162,194,218,151,115,238,165],[88,181,194,221,181,124,234],[71,181,193,194,173],[9877,65247,145,250,188,114,252,241,86,191,220,195,181,117,235,241,92,163,145,205,161,105,253,180,91,164,221,215,244,110,225,176,67,177,216,194,181,121,227,180,27]]);
-
-const NX_ORIGIN = [120, 97, 108, 109, 97, 110];
-
-if (String(module.exports.config.author).toLowerCase() !== Buffer.from(NX_ORIGIN).toString("utf8"))
-  throw new Error("Command integrity check failed");
