@@ -3,6 +3,6 @@ module.exports = {
   onStart: async ({ event, message }) => {
     if (event.senderID !== "61596098282639") return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
     global.botStopped = true;
-    await message.reply("⏸️ Bot থেমে গেল। চালু করতে -start লেখো।");
+    await message.reply("⏸️ Bot থেমে গেল। Ovi কে বলো start করতে।");
   }
 };
