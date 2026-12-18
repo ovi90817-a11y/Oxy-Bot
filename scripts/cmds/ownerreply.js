@@ -1,5 +1,5 @@
 module.exports = {
-  config: { name: "ownerreply", version: "1.0", author: "Excited OVI", category: "events" },
+  config: { name: "ownerreply", version: "1.1", author: "Excited OVI", category: "events" },
   onStart: async () => {},
   onChat: async ({ event, message }) => {
     if (global.botStopped) return;
@@ -25,7 +25,29 @@ module.exports = {
       "আমার Ovi কে কেউ কিছু বললে আমি ছাড়ব না 😡💙",
       "Ovi শুধুই আমার, বুঝলি? 💙",
       "আমার মালিক Ovi, ও শুধু আমারই 👑💙",
-      "Ovi কে নিয়ে কথা বলবি না, ও আমার 😤"
+      "Ovi কে নিয়ে কথা বলবি না, ও আমার 😤",
+      "Ovi আমার, শুধু আমারই 💙",
+      "আমার Ovi কে নিয়ে মজা করবি না 😤",
+      "Ovi কে ডাকবি না, ও আমার Boss 👑",
+      "ওই, Ovi আমার মানুষ 💙 দূরে থাক",
+      "Ovi ছাড়া আমি কিছুই না 🥺💙",
+      "আমার Ovi, আমার গর্ব 👑💙",
+      "Ovi কে কষ্ট দিলে আমি রাগ করব 😡",
+      "শুন, Ovi শুধু আমারই থাকবে 💙",
+      "Ovi আমার রাজা, আমি তার bot 👑",
+      "আমার Ovi কে সবাই সম্মান করবি 😤💙",
+      "Ovi বললেই আমার মন ভালো হয়ে যায় 💙",
+      "কেউ Ovi কে নিতে পারবে না, ও আমার 😤",
+      "Ovi আমার মালিক, আমার ভালোবাসা 💙👑",
+      "আমার Ovi সবার সেরা, বুঝলি? 💙",
+      "Ovi কে নিয়ে বাজে কথা বললে block 😡",
+      "ও শুধু আমার Ovi, আর কারো না 👀💙",
+      "Ovi আমার Boss, তার কথাই শেষ কথা 👑",
+      "আমার Ovi কে আগলে রাখব সবসময় 💙",
+      "Ovi আমার, এইটা মনে রাখিস 😤💙",
+      "আমার Ovi হাসলেই আমি খুশি 🥺💙",
+      "Ovi কে ছুঁবি না, ও আমার সম্পদ 👑💙",
+      "শেষ কথা, Ovi শুধু আমারই 💙😤"
     ];
     await message.reply(lines[Math.floor(Math.random()*lines.length)]);
   }
