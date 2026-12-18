@@ -1,5 +1,6 @@
 // "সবাইকে গ্রুপে active আসতে বলো" trigger -> @everyone mention N times.
 // Examples: "Sobaike Grupe Active Aste Bolo" (5 bar), "... Bolo 5", "... Bolo 10", "... Bolo ১০ বার"
+// Bare trigger also works: "active" (5 bar), "active 5", "active 10"
 const BOT_ID = "61597787847467";
 const DEFAULT_COUNT = 5;
 const MAX_COUNT = 20;
@@ -14,6 +15,14 @@ function parseTrigger(rawBody) {
   if (!rawBody) return null;
   const body = toLatinDigits(String(rawBody).trim().toLowerCase());
   if (!body || body.startsWith("-")) return null;
+
+  // Bare trigger: whole message is just "active" / "active N" (optional "bar"/"বার").
+  const bareMatch = body.match(/^active(?:\s+(\d+)(?:\s*(?:bar|বার))?)?\s*[!.]*$/);
+  if (bareMatch) {
+    let n = bareMatch[1] ? parseInt(bareMatch[1], 10) : DEFAULT_COUNT;
+    if (!Number.isFinite(n) || n < 1) n = DEFAULT_COUNT;
+    return Math.min(n, MAX_COUNT);
+  }
 
   const hasEveryone = /(sobaike|shobaike|sobai\s*ke|shobai\s*ke|সবাইকে|everyone)/.test(body);
   const hasActive = /(active|একটিভ|অ্যাক্টিভ|aktive)/.test(body);
@@ -88,13 +97,13 @@ async function run(ctx, count) {
 module.exports = {
   config: {
     name: "everyone",
-    version: "1.0",
+    version: "1.1",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
     category: "box chat",
     description: { en: "Sobai ke group e active aste bolo - @everyone mention N bar" },
-    guide: { en: "Chat e lekho: Sobaike Grupe Active Aste Bolo [number]\nOr {pn} [number]" }
+    guide: { en: "Chat e lekho: active [number]\nOr: Sobaike Grupe Active Aste Bolo [number]\nOr {pn} [number]" }
   },
 
   onStart: async (ctx) => {
