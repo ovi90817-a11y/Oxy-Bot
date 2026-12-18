@@ -14,8 +14,8 @@ const langsSupported = [
 module.exports = {
 	config: {
 		name: "emojimean",
-		alias: ["em", "emojimeaning", "emojimean"],
-		version: "1.4",
+		aliases: ["em", "emojimeaning"],
+		version: "1.5",
 		author: "NTKhang",
 		countDown: 5,
 		role: 0,
@@ -46,6 +46,14 @@ module.exports = {
 			meanOfWikipedia: "📑 Meaning of \"%1\" on Wikipedia:\n%2",
 			manyRequest: "⚠️ The bot has sent too many requests, please try again later",
 			notHave: "Not have"
+		},
+		bn: {
+			missingEmoji: "⚠️ Emoji দাও। Example: emojimean 😀",
+			meaningOfEmoji: "📌 Emoji %1-এর অর্থ:\n\n📄 প্রথম অর্থ: %2\n\n📑 আরও অর্থ: %3%4\n\n📄 Shortcode: %5\n\n©️ Source: %6\n\n📺 নিচে বিভিন্ন platform-এ emoji-টা কেমন দেখায়:",
+			meaningOfWikipedia: "\n\n📝 এই message-এ react দিলে Wikipedia থেকে \"%1\"-এর অর্থ দেখতে পাবে",
+			meanOfWikipedia: "📑 Wikipedia-তে \"%1\"-এর অর্থ:\n%2",
+			manyRequest: "⚠️ অনেক request হয়ে গেছে, একটু পরে আবার চেষ্টা করো",
+			notHave: "নেই"
 		}
 	},
 
@@ -53,29 +61,27 @@ module.exports = {
 		const emoji = args[0];
 		if (!emoji)
 			return message.reply(getLang("missingEmoji"));
-		const threadData = await threadsData.get(event.threadID);
-		let myLang = threadData.data.lang ? threadData.data.lang : global.GoatBot.config.language;
+		let myLang = "en";
+		try {
+			const threadData = threadsData ? await threadsData.get(event.threadID) : null;
+			myLang = (threadData && threadData.data && threadData.data.lang) || (global.GoatBot && global.GoatBot.config && global.GoatBot.config.language) || "en";
+		} catch (e) { /* keep default */ }
 		myLang = langsSupported.includes(myLang) ? myLang : "en";
 
-		let getMeaning;
-		try {
-			getMeaning = await getEmojiMeaning(emoji, myLang);
-		}
-		catch (e) {
-			if (e.response && e.response.status == 429) {
-				let tryNumber = 0;
-				while (tryNumber < 3) {
-					try {
-						getMeaning = await getEmojiMeaning(emoji, myLang);
-						break;
-					}
-					catch (e) {
-						tryNumber++;
-					}
-				}
-				if (tryNumber == 3)
-					return message.reply(getLang("manyRequest"));
+		let getMeaning = null;
+		for (let attempt = 0; attempt < 3 && !getMeaning; attempt++) {
+			try {
+				getMeaning = await getEmojiMeaning(emoji, myLang);
+			} catch (e) {
+				console.error("emojimean attempt", attempt + 1, e.response ? e.response.status : e.message);
+				if (attempt < 2) await new Promise(r => setTimeout(r, 2000 * (attempt + 1)));
 			}
+		}
+		if (!getMeaning || !getMeaning.meaning) {
+			// Emojiall unreachable (Render IP/timeout) -> offline-ish fallback, never crash
+			const fb = await fallbackMeaning(emoji).catch(() => null);
+			if (fb) return message.reply(fb);
+			return message.reply(`⚠️ ${emoji} এই emoji-র অর্থ এখন আনা যাচ্ছে না, একটু পরে আবার চেষ্টা করো।`);
 		}
 
 		const {
@@ -108,7 +114,7 @@ module.exports = {
 			item.text = text;
 		}
 
-		const maxRowText = Math.max(...images.map(item => item.text.length));
+		const maxRowText = Math.max(1, ...images.map(item => (item.text || []).length));
 		const heightForText = maxRowText * fontSize + marginText * 2 + fontSize;
 
 		const heightOfOneImage = sizeImage + marginImageAndText + heightForText + marginImage + marginText;
@@ -145,6 +151,8 @@ module.exports = {
 			};
 		}));
 		images = images.filter(item => item.imageLoaded);
+		if (!images.length)
+			return message.reply(getLang("meaningOfEmoji", emoji, meaning, moreMeaning, "", shortcode || getLang("notHave"), source));
 
 		let xStart = paddingOfTable + marginImage;
 		let yStart = paddingOfTable + marginImage;
@@ -181,8 +189,8 @@ module.exports = {
 			body: getLang("meaningOfEmoji", emoji, meaning, moreMeaning, wikiText ? getLang("meaningOfWikipedia", wikiText) : "", shortcode || getLang("notHave"), source),
 			attachment: fs.createReadStream(pahtSave)
 		}, (err, info) => {
-			fs.unlinkSync(pahtSave);
-			if (wikiText)
+			try { fs.unlinkSync(pahtSave); } catch (e) {}
+			if (wikiText && info && info.messageID)
 				global.GoatBot.onReaction.set(info.messageID, {
 					commandName,
 					author: event.senderID,
@@ -201,11 +209,13 @@ module.exports = {
 };
 
 async function getEmojiMeaning(emoji, lang) {
-	const url = `https://www.emojiall.com/${lang}/emoji/${encodeURI(emoji)}`;
-	const urlImages = `https://www.emojiall.com/${lang}/image/${encodeURI(emoji)}`;
+	const url = `https://www.emojiall.com/${lang}/emoji/${encodeURIComponent(emoji)}`;
+	const urlImages = `https://www.emojiall.com/${lang}/image/${encodeURIComponent(emoji)}`;
+	const opts = { timeout: 20000, headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36", "Accept-Language": "en-US,en;q=0.9" } };
 
-	const { data } = await axios.get(url);
-	const { data: dataImages } = await axios.get(urlImages);
+	const { data } = await axios.get(url, opts);
+	let dataImages = "";
+	try { dataImages = (await axios.get(urlImages, opts)).data; } catch (e) { /* images optional */ }
 
 	const $ = cheerio.load(data);
 
@@ -217,8 +227,10 @@ async function getEmojiMeaning(emoji, lang) {
 	const getEl1 = $(".emoji_card_list.pages > .emoji_card_list.border_top > .emoji_card_content.pointer");
 	const getWikiText = getEl1.text().replace(/\s+/g, " ").trim();
 	let wikiText;
-	if (getWikiText)
-		wikiText = getWikiText.split(':').find(item => item.includes(emoji)).trim();
+	if (getWikiText) {
+		const found = getWikiText.split(':').find(item => item.includes(emoji));
+		if (found) wikiText = found.trim();
+	}
 
 	const getEl2 = $(".emoji_card_list.border_top > div.emoji_card_content.border_top.small > div.category_all_list");
 	const meaningOfWikipedia = getEl2.text().trim();
@@ -234,9 +246,9 @@ async function getEmojiMeaning(emoji, lang) {
 	getEl5.each((i, el) => {
 		const content = $images(el).parent().find("p[class='capitalize'] > a[class='text_blue']").eq(1).text().trim();
 		const href = $images(el).attr("data-src") || $images(el).attr("src");
-		arr.push({
-			url: href,
-			platform: content
+		if (href) arr.push({
+			url: href.replace(/^\//, ""),
+			platform: content || "platform"
 		});
 	});
 
@@ -249,6 +261,22 @@ async function getEmojiMeaning(emoji, lang) {
 		images: arr,
 		source: url
 	};
+}
+
+async function fallbackMeaning(emoji) {
+	// unicode-emoji-json: name/group/slug for every emoji, free, no key
+	let data = null;
+	for (const src of [
+		"https://unpkg.com/unicode-emoji-json@0.6.0/data-by-emoji.json",
+		"https://cdn.jsdelivr.net/npm/unicode-emoji-json@0.6.0/data-by-emoji.json"
+	]) {
+		try { data = (await axios.get(src, { timeout: 20000 })).data; if (data) break; }
+		catch (e) { console.error("emojimean fallback:", e.message); }
+	}
+	const info = data && data[emoji];
+	if (!info) return null;
+	const code = [...emoji].map(c => "U+" + c.codePointAt(0).toString(16).toUpperCase()).join(" ");
+	return `📌 Emoji ${emoji}-এর অর্থ:\n\n📄 নাম: ${info.name}\n📑 Group: ${info.group} / ${info.sub_group}\n📄 Shortcode: :${info.slug}:\n🔢 Code: ${code}`;
 }
 
 function wrapped(text, max, font, ctx) {
