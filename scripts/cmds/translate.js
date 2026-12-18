@@ -81,11 +81,48 @@ module.exports = {
     } catch (err) { console.error("translate reaction:", err.message); }
   }
 };
-async function translateText(text, langCode) {
-  const res = await axios.get("https://translate.googleapis.com/translate_a/single", {
+const UA = { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" };
+function detectLang(text) { return /[\u0980-\u09FF]/.test(text) ? "bn" : "en"; }
+async function tryGoogle(host, text, langCode) {
+  const res = await axios.get(`https://${host}/translate_a/single`, {
     params: { client: "gtx", sl: "auto", tl: langCode, dt: "t", q: text },
-    timeout: 20000
+    timeout: 10000, headers: UA
   });
   const parts = (res.data && res.data[0]) || [];
-  return { text: parts.map(i => i && i[0]).filter(Boolean).join(""), lang: (res.data && res.data[2]) || "auto" };
+  const out = parts.map(i => i && i[0]).filter(Boolean).join("");
+  if (!out) throw new Error("empty");
+  return { text: out, lang: (res.data && res.data[2]) || "auto" };
+}
+async function tryMyMemory(text, langCode) {
+  const src = detectLang(text);
+  if (src === langCode) return { text, lang: src };
+  const res = await axios.get("https://api.mymemory.translated.net/get", {
+    params: { q: text.slice(0, 450), langpair: `${src}|${langCode}` }, timeout: 10000, headers: UA
+  });
+  const out = res.data && res.data.responseData && res.data.responseData.translatedText;
+  if (!out || /MYMEMORY WARNING/i.test(out)) throw new Error("mymemory quota");
+  return { text: out, lang: src };
+}
+async function tryLibre(host, text, langCode) {
+  const res = await axios.post(`https://${host}/translate`,
+    { q: text, source: "auto", target: langCode, format: "text" },
+    { timeout: 10000, headers: { ...UA, "Content-Type": "application/json" } });
+  const out = res.data && res.data.translatedText;
+  if (!out) throw new Error("empty");
+  return { text: out, lang: (res.data.detectedLanguage && res.data.detectedLanguage.language) || "auto" };
+}
+async function translateText(text, langCode) {
+  const attempts = [
+    () => tryGoogle("translate.googleapis.com", text, langCode),
+    () => tryGoogle("translate.google.com", text, langCode),
+    () => tryMyMemory(text, langCode),
+    () => tryLibre("libretranslate.com", text, langCode),
+    () => tryLibre("translate.argosopentech.com", text, langCode),
+    () => tryLibre("libretranslate.de", text, langCode)
+  ];
+  let last;
+  for (const fn of attempts) {
+    try { return await fn(); } catch (e) { last = e; console.error("translate attempt failed:", e.message); }
+  }
+  throw last || new Error("all translate APIs failed");
 }
