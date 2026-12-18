@@ -1,97 +1,335 @@
 const axios = require("axios");
+const fs = require("fs");
+const path = require("path");
+const os = require("os");
 
-const baseApiUrl = async () => (await axios.get("https://raw.githubusercontent.com/mahmud-aura-dev/HINATA/main/baseApiUrl.json")).data.mahmud;
+// -sing fix (2026-12-18): the old MahMUD /api/sing endpoint returns 404 for
+// every version (v1-v8) and /api/ytb/get returns 500, so a single endpoint
+// is not enough. Search uses the still-working MahMUD /api/ytb/search
+// (same as song.js/video.js) with Siputzx + youtube.com scrape fallbacks
+// (same scrape as ytb.js). Download tries several free providers in order
+// and validates the file before sending, so one dead API no longer breaks
+// the whole command.
+
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
+const MAX_BYTES = 25 * 1024 * 1024; // Messenger attachment limit
+const MIN_BYTES = 50 * 1024;
+
+const baseApiUrl = async () => {
+  const { data } = await axios.get(
+    "https://raw.githubusercontent.com/mahmud-aura-dev/HINATA/main/baseApiUrl.json",
+    { timeout: 15000 }
+  );
+  const m = data.mahmud;
+  return Array.isArray(m) ? m[0] : m;
+};
+
+function extractVideoId(input) {
+  const m = String(input).match(
+    /(?:youtu\.be\/|youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|v\/|live\/))([A-Za-z0-9_-]{11})/
+  );
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(String(input).trim())) return String(input).trim();
+  return null;
+}
+
+function parseDuration(time) {
+  if (!time) return null;
+  const parts = String(time).split(":").map(Number);
+  if (parts.some(isNaN)) return null;
+  return parts.reduce((acc, n) => acc * 60 + n, 0);
+}
+
+async function searchMahmud(query) {
+  const base = await baseApiUrl();
+  const { data } = await axios.get(`${base}/api/ytb/search`, {
+    params: { q: query },
+    timeout: 30000,
+    headers: { "User-Agent": UA }
+  });
+  const r = (data.results || [])[0];
+  if (!r || !r.id) throw new Error("no results");
+  return { id: r.id, title: r.title || query, time: r.time || null };
+}
+
+async function searchSiputzx(query) {
+  const { data } = await axios.get("https://api.siputzx.my.id/api/s/youtube", {
+    params: { query },
+    timeout: 30000,
+    headers: { "User-Agent": UA }
+  });
+  const r = (data.data || []).find(x => x.videoId || x.id);
+  if (!r) throw new Error("no results");
+  return { id: r.videoId || r.id, title: r.title || query, time: r.duration || r.time || null };
+}
+
+async function searchScrape(query) {
+  // Same method as ytb.js
+  const { data } = await axios.get("https://www.youtube.com/results", {
+    params: { search_query: query },
+    timeout: 30000,
+    headers: { "User-Agent": UA, "Accept-Language": "en-US" }
+  });
+  const html = String(data);
+  const m = html.match(
+    /"videoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})".*?"title":\{"runs":\[\{"text":"((?:[^"\\]|\\.)*)"\}\]/
+  );
+  if (!m) throw new Error("no results");
+  let title = query;
+  try { title = JSON.parse(`"${m[2]}"`); } catch (e) {}
+  return { id: m[1], title, time: null };
+}
+
+async function search(query) {
+  const errors = [];
+  // Scrape first: ~1s locally vs ~16s for the search APIs (2026-12-18).
+  for (const fn of [searchScrape, searchMahmud, searchSiputzx]) {
+    try { return await fn(query); }
+    catch (e) { errors.push(`${fn.name}: ${e.message}`); }
+  }
+  throw new Error(errors.join(" | "));
+}
+
+// Recursively find a plausible download URL in a provider JSON response.
+function findDownloadUrl(obj, type) {
+  const ext = type === "video" ? /\.(mp4|webm|mkv)(\?|$)/i : /\.(mp3|m4a|opus|ogg|webm)(\?|$)/i;
+  const preferredKeys = /download|audio|video|media|stream|mp3|mp4|link|url|file/i;
+  let fallback = null;
+  const seen = new Set();
+  function walk(node, keyHint) {
+    if (!node || typeof node !== "object" || seen.has(node)) return null;
+    seen.add(node);
+    for (const [k, v] of Object.entries(node)) {
+      if (typeof v === "string" && /^https?:\/\//.test(v)) {
+        if (/youtube\.com|youtu\.be|ytimg\.com/.test(v)) continue;
+        if (ext.test(v) && preferredKeys.test(k)) return v;
+        if (preferredKeys.test(k) && !fallback) fallback = v;
+        else if (ext.test(v) && !fallback) fallback = v;
+      } else if (v && typeof v === "object") {
+        const hit = walk(v, k);
+        if (hit) return hit;
+      }
+    }
+    return null;
+  }
+  return walk(obj, "") || fallback;
+}
+
+async function downloadToFile(url, filePath, timeout = 120000) {
+  // Chunked Range download: googlevideo links terminate/throttle a plain
+  // full-file GET from datacenter IPs, but 1MB range chunks go through.
+  const CHUNK = 1024 * 1024;
+  let size = 0;
+  let total = null;
+  const writer = fs.createWriteStream(filePath);
+  try {
+    for (let start = 0; total === null || start < total; start += CHUNK) {
+      const end = total === null ? CHUNK - 1 : Math.min(start + CHUNK - 1, total - 1);
+      let res;
+      for (let attempt = 0; ; attempt++) {
+        try {
+          res = await axios.get(url, {
+            responseType: "arraybuffer",
+            timeout: 60000,
+            maxRedirects: 5,
+            headers: { "User-Agent": UA, Range: `bytes=${start}-${end}` },
+            validateStatus: s => s >= 200 && s < 300
+          });
+          break;
+        } catch (e) {
+          if (attempt >= 1) throw e;
+        }
+      }
+      const ct = String(res.headers["content-type"] || "");
+      if (/application\/json|text\/html/.test(ct)) throw new Error(`not media (${ct})`);
+      const buf = Buffer.from(res.data);
+      if (res.status === 200) {
+        // Server ignored Range and sent the whole file at once.
+        if (buf.length > MAX_BYTES) throw new Error("file too large (>25MB)");
+        writer.write(buf);
+        size = buf.length;
+        break;
+      }
+      const range = String(res.headers["content-range"] || "").match(/\/(\d+)\s*$/);
+      if (range) total = parseInt(range[1], 10);
+      if (total !== null && total > MAX_BYTES) throw new Error("file too large (>25MB)");
+      if (!buf.length) break;
+      writer.write(buf);
+      size += buf.length;
+      if (size > MAX_BYTES) throw new Error("file too large (>25MB)");
+      if (total === null) break; // no length info; single chunk is all we can trust
+    }
+  } finally {
+    writer.end();
+  }
+  await new Promise(resolve => writer.on("finish", resolve));
+  if (size < MIN_BYTES) throw new Error(`file too small (${size} bytes)`);
+  // Reject JSON/HTML error bodies saved as media
+  const fd = fs.openSync(filePath, "r");
+  const head = Buffer.alloc(16);
+  fs.readSync(fd, head, 0, 16, 0);
+  fs.closeSync(fd);
+  const first = head.toString("utf8").trimStart()[0];
+  if (first === "{" || first === "<") throw new Error("provider returned an error page");
+  return size;
+}
+
+// Each provider: returns a direct media URL, or downloads straight to filePath.
+function providers(videoId, type) {
+  const ytUrl = `https://youtu.be/${videoId}`;
+  // Provider's published free-tier key; override with env if it ever changes.
+  const nexKey = process.env.NEXORACLE_APIKEY || "free_key@maher_apis";
+  const list = [
+    {
+      // Verified working 2026-12-18: yt-audio -> mp3 link, yt-video2 -> 480p mp4
+      name: "nexoracle",
+      url: `https://api.nexoracle.com/downloader/${type === "video" ? "yt-video2" : "yt-audio"}?apikey=${encodeURIComponent(nexKey)}&url=${encodeURIComponent(ytUrl)}`
+    },
+    {
+      name: "davidcyril",
+      url: `https://api.davidcyriltech.my.id/download/${type === "video" ? "ytmp4" : "ytmp3"}?url=${encodeURIComponent(ytUrl)}`
+    },
+    {
+      name: "ryzendesu",
+      url: `https://api.ryzendesu.vip/api/downloader/${type === "video" ? "ytmp4" : "ytmp3"}?url=${encodeURIComponent(ytUrl)}`
+    },
+    {
+      name: "vreden",
+      url: `https://api.vreden.my.id/api/${type === "video" ? "ytmp4" : "ytmp3"}?url=${encodeURIComponent(ytUrl)}`
+    },
+    {
+      name: "mahmud-ytb",
+      json: async () => {
+        const base = await baseApiUrl();
+        const { data } = await axios.get(`${base}/api/ytb/get`, {
+          params: { id: videoId, type },
+          timeout: 60000,
+          headers: { "User-Agent": UA }
+        });
+        return data;
+      }
+    }
+  ];
+  if (type === "video") {
+    // Same all-downloader autolink.js / tiktok.js use; streams the file directly.
+    list.push({
+      name: "eryxenx-alldl",
+      direct: `https://eryxenx.agi.bd/api/alldl?url=${encodeURIComponent(ytUrl)}`
+    });
+  }
+  return list;
+}
+
+async function fetchMedia(videoId, type, filePath) {
+  const errors = [];
+  for (const p of providers(videoId, type)) {
+    try {
+      if (p.direct) {
+        await downloadToFile(p.direct, filePath, 150000);
+        return p.name;
+      }
+      let data;
+      if (p.json) {
+        data = await p.json();
+      } else {
+        const res = await axios.get(p.url, {
+          timeout: p.name === "nexoracle" ? 150000 : 45000,
+          headers: { "User-Agent": UA },
+          validateStatus: s => s >= 200 && s < 300
+        });
+        data = res.data;
+      }
+      const dl = typeof data === "string" ? null : findDownloadUrl(data, type);
+      if (!dl) throw new Error("no download link in response");
+      await downloadToFile(dl, filePath);
+      return p.name;
+    } catch (e) {
+      errors.push(`${p.name}: ${e.response ? "HTTP " + e.response.status : e.message}`);
+      try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+    }
+  }
+  throw new Error(errors.join(" | "));
+}
 
 module.exports = {
-        config: {
-                name: "sing",
-                version: "9.5",
-                author: "MahMUD",
-                countDown: 10,
-                role: 0,
-                description: "better then all sing",
-                category: "music",
-                guide: {
-                        en: '   {pn} <song name>: Download audio Default v1'
-                                + '\n   {pn} vN <name>: Use version N for audio e.g., v2, v3'
-                                + '\n   {pn} -v <name>: Download video Default v1'
-                                + '\n   {pn} vN -v <name>: Use version N for video'
-                                + '\n   {pn} list: See all available dynamic versions',
-                        vi: '   {pn} <tên bài hát>: Tải âm thanh Mặc định v1'
-                                + '\n   {pn} vN <tên>: Dùng phiên bản N cho âm thanh'
-                                + '\n   {pn} -v <tên>: Tải video Mặc định v1'
-                                + '\n   {pn} vN -v <tên>: Dùng phiên bản N cho video'
-                                + '\n   {pn} list: Xem tất cả phiên bản hiện có'
-                }
-        },
-        langs: {
-                en: {
-                        noInput: "× Baby, please provide a song or video name.",
-                        success: "✅ | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐬𝐨𝐧𝐠 𝐛𝐚𝐛𝐲\n• 𝐒𝐢𝐧𝐠 𝐕𝐞𝐫𝐬𝐢𝐨𝐧: %2\n• 𝐒𝐢𝐧𝐠 𝐓𝐲𝐩𝐞: %3\n• 𝐒𝐞𝐚𝐫𝐜𝐡: %1",
-                        listFetchErr: "Failed to fetch the version list.",
-                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
-                },
-                vi: {
-                        noInput: "× Bé ơi, vui lòng nhập tên bài hát hoặc video.",
-                        success: "✅ | 𝐁à𝐢 ðá𝐭 𝐜ủ𝐚 𝐛é đâ𝐲\n• 𝐏𝐡𝐢ê𝐧 𝐛ả𝐧: %2\n• 𝐋𝐨ạ𝐢: %3\n• 𝔗ì𝔪 𝔨𝔦ế𝔪: %1",
-                        listFetchErr: "Không thể lấy danh sách phiên bản.",
-                        error: "× Lỗi API: %1. Liên hệ MahMUD để được giúp đỡ.\n•WhatsApp: 01836298139"
-                }
-        },
-        onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
-                if (this.config.author !== authorName) {
-                        return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
-                }
+  config: {
+    name: "sing",
+    version: "10.0",
+    author: "Excited OVI",
+    countDown: 10,
+    role: 0,
+    description: "Download song audio/video from YouTube by name or link",
+    category: "music",
+    guide: {
+      en: "   {pn} <song name>: Download audio"
+        + "\n   {pn} -v <name>: Download video"
+        + "\n   {pn} <youtube link>: Download from link"
+    }
+  },
+  langs: {
+    en: {
+      noInput: "× Baby, please provide a song or video name.",
+      success: "✅ | 𝐇𝐞𝐫𝐞'𝐬 𝐲𝐨𝐮𝐫 𝐬𝐨𝐧𝐠 𝐛𝐚𝐛𝐲\n• 𝐓𝐢𝐭𝐥𝐞: %1\n• 𝐓𝐲𝐩𝐞: %2",
+      tooLong: "× গানটা অনেক লম্বা (%1), Messenger-এ পাঠানো যাবে না। ছোট গান দাও।",
+      error: "× গানটা download করা যায়নি। আবার চেষ্টা করো বা অন্য নাম দাও।\n•WhatsApp: 01930177797"
+    }
+  },
+  onStart: async function ({ api, event, args, message, getLang }) {
+    const { messageID } = event;
+    try {
+      if (args[0] === "list") {
+        return message.reply(
+          "• 𝐒𝐢𝐧𝐠 providers: nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
+          + "\nএকটা বন্ধ থাকলে bot নিজে পরেরটা চেষ্টা করে।"
+        );
+      }
 
-                const { messageID } = event;
+      // Old syntax kept: optional vN version token (ignored now), -v = video
+      if (args[0] && /^(v\d+|version\d+|-v\d+)$/i.test(args[0])) args.shift();
+      let type = "audio";
+      if (args[0] === "-v" || args[0] === "video") {
+        type = "video";
+        args.shift();
+      }
 
-                try {
-                        if (args[0] === "list") {
-                                const response = await axios.get(`${await baseApiUrl()}/api/sing/list`);
-                                const data = response.data;
-                                return data ? message.reply(`• 𝐓𝐨𝐭𝐚𝐥 𝐕𝐞𝐫𝐬𝐢𝐨𝐧: ${data.total}\n\n${data.versions.join(", ")}`) : message.reply(getLang("listFetchErr"));
-                        }
+      const input = args.join(" ").trim();
+      if (!input) return message.reply(getLang("noInput"));
 
-                        let version = "v1";
-                        if (args[0]) {
-                                const arg0 = args[0].toLowerCase();
-                                if (/^v\d+$/.test(arg0)) {
-                                        version = args.shift().toLowerCase();
-                                } else if (/^version\d+$/.test(arg0)) {
-                                        version = "v" + arg0.replace("version", "");
-                                        args.shift();
-                                } else if (/^-v\d+$/.test(arg0)) {
-                                        version = "v" + arg0.replace("-v", "");
-                                        args.shift();
-                                }
-                        }
+      api.setMessageReaction("⌛", messageID, () => {}, true);
 
-                        let type = "audio";
-                        if (args[0]) {
-                                if (args[0] === "-v" || args[0] === "video") {
-                                        type = "video";
-                                        args.shift();
-                                }
-                        }
+      let video;
+      const directId = extractVideoId(input);
+      if (directId) {
+        video = { id: directId, title: input, time: null };
+      } else {
+        video = await search(input);
+      }
 
-                        const search = args.join(" ");
-                        if (!search) return message.reply(getLang("noInput"));
+      const secs = parseDuration(video.time);
+      if (secs && secs > 20 * 60) {
+        api.setMessageReaction("❌", messageID, () => {}, true);
+        return message.reply(getLang("tooLong", video.time));
+      }
 
-                        api.setMessageReaction("⌛", messageID, () => {}, true);
-
-                        const response = await axios.get(`${await baseApiUrl()}/api/sing?version=${version}&search=${encodeURIComponent(search)}&type=${type}`, { responseType: "stream" });
-                        const stream = response.data;
-                        return message.reply({
-                                body: getLang("success", search, version, type),
-                                attachment: stream
-                        }, (error, info) => {
-                                api.setMessageReaction("🪽", event.messageID, () => {}, true);
-                        });
-
-                } catch (error) {
-                        api.setMessageReaction("❌", messageID, () => {}, true);
-                        return message.reply(getLang("error", error.message));
-                }
-        }
+      const ext = type === "video" ? "mp4" : "mp3";
+      const filePath = path.join(os.tmpdir(), `sing_${Date.now()}_${Math.floor(Math.random() * 1e6)}.${ext}`);
+      try {
+        await fetchMedia(video.id, type, filePath);
+        await message.reply({
+          body: getLang("success", video.title, type),
+          attachment: fs.createReadStream(filePath)
+        });
+        api.setMessageReaction("✅", messageID, () => {}, true);
+      } finally {
+        try { if (fs.existsSync(filePath)) fs.unlinkSync(filePath); } catch (_) {}
+      }
+    } catch (error) {
+      console.error("[sing]", error.message);
+      api.setMessageReaction("❌", messageID, () => {}, true);
+      return message.reply(getLang("error"));
+    }
+  }
 };
+
+// Exported for local testing only; harmless to the bot loader.
+module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers };
