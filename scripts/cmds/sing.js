@@ -3,7 +3,19 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 
-// -sing via y2-mate.sc first (user request 2026-12-18), existing providers
+// -sing via ytmp3.lt first (user request 2026-12-18): search YouTube,
+// paste the link at ytmp3.lt (GET /?q=<url> + HX-Request, like its form),
+// follow its ea.php iframe to v2.y2jar.cc and read the y2j config
+// (tk + mau/vau/cau API hosts). Converted MP3: POST mau/c/mp3/<id>
+// {quality} with x-token (cache hit -> signed mdl URL); on a miss try
+// POST mau/cnv/mp3/<id> (needs a Turnstile token in a real browser, so
+// from the bot it normally 403s - never bypassed), then fall back to the
+// original audio stream cau/str/<id>/audio.mp4?sig=tk (m4a; converted
+// to MP3 with ffmpeg when available). Verified locally 2026-12-18 with
+// "alfaz": real MP3 (ID3, 128kbps). y2-mate.sc + other providers remain
+// as fallback below.
+//
+// -sing via y2-mate.sc (user request 2026-12-18), existing providers
 // as fallback. y2-mate flow (from its /js/y2mate.js): scrape apiKey from
 // homepage -> eta.etacloud.org/api/v1/auth -> /api/v1/init (Bearer) ->
 // convertURL&v=<id>&f=mp3|mp4 (one redirect hop) -> poll progressURL
@@ -182,7 +194,116 @@ async function downloadToFile(url, filePath, timeout = 120000) {
 }
 
 
-// ---- y2-mate.sc (primary) ----
+// ---- ytmp3.lt (primary) ----
+async function downloadYtmp3(videoId, type, filePath) {
+  const ytUrl = `https://www.youtube.com/watch?v=${videoId}`;
+  const headers = { "User-Agent": UA, Referer: "https://ytmp3.lt/" };
+
+  // 1) "Paste" the YouTube link at ytmp3.lt exactly like its form does
+  //    (htmx GET /?q=<url>), then follow the result iframe (ea.php).
+  let v2Url = `https://v2.y2jar.cc/?id=${videoId}`;
+  try {
+    const { data: result } = await axios.get("https://ytmp3.lt/", {
+      params: { q: ytUrl },
+      timeout: 60000,
+      headers: { ...headers, "HX-Request": "true" }
+    });
+    const iframes = [...String(result).matchAll(/<iframe[^>]+src=["']([^"']+)/g)].map(m => m[1]);
+    const ea = iframes.find(u => /ea\.php/.test(u)) || iframes[0];
+    if (ea) {
+      const { data: eaHtml } = await axios.get(ea, { timeout: 60000, headers });
+      const inner = [...String(eaHtml).matchAll(/<iframe[^>]+src=["']([^"']+)/g)].map(m => m[1]);
+      if (inner[0]) v2Url = inner[0];
+    }
+  } catch (e) { /* fall through to the direct v2 URL */ }
+
+  // 2) v2 page carries the API config: var y2j={tk,mau,vau,cau,...}
+  const { data: v2Html } = await axios.get(v2Url, {
+    timeout: 60000,
+    headers: { "User-Agent": UA, Referer: "https://lil.sounddownmp3.com/" }
+  });
+  const cfgMatch = String(v2Html).match(/var y2j=(\{.*?\})<\/script>/);
+  if (!cfgMatch) throw new Error("ytmp3: y2j config not found");
+  const cfg = JSON.parse(cfgMatch[1]);
+  const decode = v => Buffer.from(String(v || ""), "base64").toString("utf8");
+  const apiHost = decode(type === "video" ? cfg.vau : cfg.mau);
+  const cau = decode(cfg.cau);
+  if (!cfg.tk || !apiHost) throw new Error("ytmp3: incomplete y2j config");
+  const apiHeaders = {
+    "User-Agent": UA,
+    "content-type": "application/json",
+    "x-token": cfg.tk,
+    Origin: "https://v2.y2jar.cc",
+    Referer: v2Url
+  };
+  const fmt = type === "video" ? "mp4" : "mp3";
+  const qualities = type === "video" ? ["720p", "480p", "360p"] : ["original", "192", "128"];
+
+  const cachedUrl = async (quality) => {
+    const res = await axios.post(`${apiHost}/c/${fmt}/${videoId}`,
+      { quality }, { timeout: 30000, headers: apiHeaders, validateStatus: () => true });
+    return res.status === 200 && res.data && res.data.url ? res.data.url : null;
+  };
+
+  // 3) Already-converted file (what the site's download button serves).
+  for (const q of qualities) {
+    const url = await cachedUrl(q).catch(() => null);
+    if (url) return downloadToFile(url, filePath, 150000);
+  }
+
+  // 4) Ask for a conversion. In a browser this carries a Turnstile
+  //    token; without one the API normally replies 403 "Could not
+  //    verify this request" - that is respected, not bypassed, and we
+  //    move on to the original-audio fallback below.
+  try {
+    const orgns = Buffer.from(JSON.stringify(["https://ytmp3.lt", "https://lil.sounddownmp3.com"])).toString("base64");
+    const res = await axios.post(`${apiHost}/cnv/${fmt}/${videoId}`,
+      { quality: qualities[1] || qualities[0], orgns },
+      { timeout: 35000, headers: apiHeaders, validateStatus: () => true });
+    if (res.status === 202 && res.data && typeof res.data.eventsUrl === "string") {
+      const { data: events } = await axios.get(res.data.eventsUrl, {
+        timeout: 120000, headers: { "User-Agent": UA }, responseType: "text",
+        validateStatus: s => s >= 200 && s < 300
+      });
+      if (/event:\s*failed/.test(String(events))) throw new Error("ytmp3 conversion failed");
+    }
+    if (res.status === 200 || res.status === 202) {
+      for (const q of qualities) {
+        const url = await cachedUrl(q).catch(() => null);
+        if (url) return downloadToFile(url, filePath, 150000);
+      }
+    }
+  } catch (e) { /* conversion unavailable; try original audio */ }
+
+  // 5) Original audio stream (the site converts this in-browser for
+  //    "MP3 Original"). Video streams here are video-only, so only
+  //    audio uses this path; video falls through to other providers.
+  if (type !== "video" && cau) {
+    const tmpPath = `${filePath}.m4a`;
+    try {
+      const size = await downloadToFile(
+        `${cau}/str/${videoId}/audio.mp4?sig=${encodeURIComponent(cfg.tk)}`, tmpPath, 150000);
+      // Convert to real MP3 when ffmpeg exists; otherwise send the
+      // original audio as-is (Messenger plays m4a audio attachments).
+      const converted = await new Promise(resolve => {
+        try {
+          require("child_process").execFile("ffmpeg",
+            ["-y", "-i", tmpPath, "-vn", "-codec:a", "libmp3lame", "-b:a", "192k", filePath],
+            { timeout: 120000 }, err => resolve(!err && fs.existsSync(filePath) && fs.statSync(filePath).size >= MIN_BYTES));
+        } catch (e) { resolve(false); }
+      });
+      if (!converted) fs.renameSync(tmpPath, filePath);
+      else { try { fs.unlinkSync(tmpPath); } catch (e) {} }
+      return fs.statSync(filePath).size || size;
+    } catch (e) {
+      try { if (fs.existsSync(tmpPath)) fs.unlinkSync(tmpPath); } catch (_) {}
+      throw new Error(`ytmp3 original audio: ${e.message}`);
+    }
+  }
+  throw new Error("ytmp3: no converted file available");
+}
+
+// ---- y2-mate.sc (fallback) ----
 async function downloadY2Mate(videoId, type, filePath) {
   const fmt = type === "video" ? "mp4" : "mp3";
   const headers = {
@@ -275,6 +396,10 @@ function providers(videoId, type) {
   const nexKey = process.env.NEXORACLE_APIKEY || "free_key@maher_apis";
   const list = [
     {
+      name: "ytmp3",
+      custom: (filePath) => downloadYtmp3(videoId, type, filePath)
+    },
+    {
       name: "y2-mate",
       custom: (filePath) => downloadY2Mate(videoId, type, filePath)
     },
@@ -356,7 +481,7 @@ async function fetchMedia(videoId, type, filePath) {
 module.exports = {
   config: {
     name: "sing",
-    version: "10.0",
+    version: "11.0",
     author: "Excited OVI",
     countDown: 10,
     role: 0,
@@ -381,7 +506,7 @@ module.exports = {
     try {
       if (args[0] === "list") {
         return message.reply(
-          "• 𝐒𝐢𝐧𝐠 providers: y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
+          "• 𝐒𝐢𝐧𝐠 providers: ytmp3, y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
           + "\nএকটা বন্ধ থাকলে bot নিজে পরেরটা চেষ্টা করে।"
         );
       }
@@ -434,4 +559,4 @@ module.exports = {
 };
 
 // Exported for local testing only; harmless to the bot loader.
-module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers, downloadY2Mate };
+module.exports._test = { extractVideoId, parseDuration, findDownloadUrl, search, fetchMedia, providers, downloadY2Mate, downloadYtmp3 };
