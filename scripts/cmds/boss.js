@@ -15,19 +15,14 @@ module.exports = {
   },
 
   onStart: async function ({ api, event }) {
-    const msg = ` ╭━━━━━━━━━━━━━━━━━━╮
-┃ 👑 𝗕𝗢𝗦𝗦 𝗜𝗡𝗙𝗢
-╰━━━━━━━━━━━━━━━━━━╯
-👤 𝗡𝗮𝗺𝗲 : Excited OVI
-📘 𝗙𝗮𝗰𝗲𝗯𝗼𝗼𝗸 : Excited OVI
-📸 𝗜𝗻𝘀𝘁𝗮𝗴𝗿𝗮𝗺 : @ofc_ovi
-🎵 𝗧𝗶𝗸𝗧𝗼𝗸 : @ofc_ovix
-▶️ 𝗬𝗼𝘂𝗧𝘂𝗯𝗲 : Tor nanir___
-💬 𝗪𝗵𝗮𝘁𝘀𝗔𝗽𝗽 : 01930177797
-╭━━━━━━━━━━━━━━━━━━╮
-┃ 💙 Excited OVI
-┃ 👑 𝗕𝗼𝘀𝘀 𝗢𝗳 𝗧𝗵𝗲 𝗕𝗼𝘁
-╰━━━━━━━━━━━━━━━━━━╯ `;
+    const msg = `╭─ 👑 Oᴡɴᴇʀ Iɴғᴏ 👑 ─╮
+│ 👤 Nᴀᴍᴇ : Excited OVI
+│ 🧸 Nɪᴄᴋ : OVI
+│ 🎂 Aɢᴇ : 19+
+│ 💘 Rᴇʟᴀᴛɪᴏɴ : Sɪɴɢʟᴇ
+│ 📚 Eᴅᴜᴄᴀᴛɪᴏɴ : 𝗜𝗻𝘁𝗲𝗿 𝟭𝘀𝘁
+│ 🏡 Lᴏᴄᴀᴛɪᴏɴ : 𝗞𝗵𝘂𝗹𝗻𝗮
+╰────────────────╯`;
 
     try {
       const cacheDir = path.join(__dirname, "cache");
