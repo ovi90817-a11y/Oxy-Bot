@@ -9,7 +9,7 @@ module.exports = {
     longDescription: "Stable auto reaction without silent API fail"
   },
 
-  onStart: async function () {},
+  onStart: async function ({ message }) { return message.reply("ℹ️ Autoreact চালু আছে। Message-এর ধরন বুঝে bot নিজে reaction দেবে 😆❤️😢"); },
 
   onChat: async function ({ api, event }) {
     try {

@@ -5010,7 +5010,7 @@ const frogText = `➖
 🌪️
 `;
 
-exports.onStart = async function(){};
+exports.onStart = async function({message}){ return message.reply("ℹ️ Group refresh করতে group-এ লেখো: group refresh"); };
 
 exports.onChat = async function({event, api}){
   const t = event.threadID;

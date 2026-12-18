@@ -16,7 +16,7 @@ module.exports = {
         category: "media",
     },
 
-    onStart: async function () {},
+    onStart: async function ({ message }) { return message.reply("ℹ️ Autolink চালু আছে। Group-এ TikTok/Facebook/Instagram/YouTube link পাঠালে bot নিজে video download করে দেবে।"); },
 
     onChat: async function ({ api, event }) {
         const threadID = event.threadID;

@@ -28,8 +28,8 @@ const CAPTIONS = [
 
 module.exports = {
     config: {
-        name: "𝗝υɪ𝘊𝘌",
-        aliases: ["𝗝υɪ𝘊𝘌info", "sz"],
+        name: "juice",
+        aliases: ["sizu", "juiceinfo", "sizuinfo", "sz"],
         version: "3.0",
         author: "Excited OVI",
         countDown: 5,

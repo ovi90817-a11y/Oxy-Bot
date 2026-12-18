@@ -43,11 +43,11 @@ module.exports = {
     }
 
     if (!targetID) {
-      return message.reply("❌");
+      return message.reply("❌ কাকে kidnap করবা? কাউকে mention করো, reply দাও, অথবা UID দাও।\nExample: -kidnap @friend");
     }
 
     if (access.includes(targetID)) {
-      return message.reply("🚫");
+      return message.reply("🚫 এই user-কে kidnap করা যাবে না।");
     }
 
     try {
@@ -102,8 +102,9 @@ module.exports = {
         }
       );
 
-    } catch {
-      message.reply("❌");
+    } catch (e) {
+      console.error("kidnap error:", e.message);
+      message.reply("❌ Kidnap ছবি বানানো যায়নি, আবার চেষ্টা করো।");
     }
   }
 };
