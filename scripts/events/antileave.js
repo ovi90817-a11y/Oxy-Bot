@@ -4,7 +4,7 @@ module.exports = {
   config: {
     name: "antileave",
     version: "2.5",
-    author: "EryXenX",
+    author: "Excited OVI",
     category: "events"
   },
 
