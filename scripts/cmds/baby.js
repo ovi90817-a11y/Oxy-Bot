@@ -140,7 +140,7 @@ async function getTeacherName(usersData, uid) {
 
 module.exports.config = {
     name: "baby",
-    aliases: ["bby"],
+    aliases: ["bby", "bbz"],
     version: "13.1",
     author: "Excited OVI",
     countDown: 0,

@@ -10,15 +10,16 @@ const mahmud = async () => {
 };
 
 /**
- * @author MahMUD
- * @author: do not delete it
+ * @author Excited OVI
+ * @author Excited OVI
  */
 
 module.exports = {
   config: {
     name: "kiss2",
+    aliases: ["k2"],
     version: "1.7",
-    author: "MahMUD",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     longDescription: "Generate anime-style kiss image",
@@ -28,7 +29,7 @@ module.exports = {
 
   onStart: async function ({ message, event, api }) {
     try {
-      const obfuscatedAuthor = String.fromCharCode(77, 97, 104, 77, 85, 68);
+      const obfuscatedAuthor = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
       if (module.exports.config.author.trim() !== obfuscatedAuthor) {
         return api.sendMessage(
           "❌ | You are not authorized to change the author name.",

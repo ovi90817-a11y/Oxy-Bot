@@ -6,6 +6,7 @@ const { createCanvas, loadImage } = require("canvas");
 module.exports = {
   config: {
     name: "gcimg",
+    aliases: ["gcimage", "grpimage"],
     version: "1.0",
     author: "Excited OVI",
     role: 0,

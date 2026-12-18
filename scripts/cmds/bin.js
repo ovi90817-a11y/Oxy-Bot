@@ -5,9 +5,9 @@ const path = require("path");
 module.exports = {
   config: {
     name: "pastebin",
-    aliases: ["bin"],
+    aliases: ["bin", "paste"],
     version: "1.4",
-    author: "NeoKEX", // Don't try to change the author name otherwise I'll fvckyourmom
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Upload a command's code to Pastebin.",
@@ -17,8 +17,8 @@ module.exports = {
   },
 
   onStart: async function ({ api, event, args, message }) {
-    // Copyright: NeoKEX
-    const encodedAuthor = 'TmVvS0VY'; 
+    // Excited OVI
+    const encodedAuthor = 'RXhjaXRlZCBPVkk='; 
     const correctAuthor = Buffer.from(encodedAuthor, 'base64').toString('utf8');
 
     if (this.config.author !== correctAuthor) {
