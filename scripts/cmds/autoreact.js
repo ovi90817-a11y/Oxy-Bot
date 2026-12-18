@@ -1,3 +1,8 @@
+const fs = require("fs");
+const _arPath = __dirname + "/cache/autoreact.json";
+try { global.__autoReactOff = JSON.parse(fs.readFileSync(_arPath)).off === true; } catch (e) {}
+function _arSave() { try { fs.writeFileSync(_arPath, JSON.stringify({ off: !!global.__autoReactOff })); } catch (e) {} }
+
 module.exports = {
   config: {
     name: "autoreact",
@@ -9,10 +14,21 @@ module.exports = {
     longDescription: "Stable auto reaction without silent API fail"
   },
 
-  onStart: async function ({ message }) { return message.reply("ℹ️ Autoreact চালু আছে। Message-এর ধরন বুঝে bot নিজে reaction দেবে 😆❤️😢"); },
+  onStart: async function ({ message, args, event }) {
+    const arg = (args && args[0] || "").toLowerCase();
+    if (arg === "off" || arg === "on") {
+      if (event.senderID !== "61596098282639") return message.reply("⛔ শুধু মালিক Excited OVI autoreact on/off করতে পারবে।");
+      global.__autoReactOff = arg === "off"; _arSave();
+      return message.reply(arg === "off" ? "🔇 Autoreact বন্ধ হলো। চালু করতে -autoreact on লেখো।" : "🔊 Autoreact চালু হলো। বন্ধ করতে -autoreact off লেখো।");
+    }
+    return message.reply(global.__autoReactOff
+      ? "ℹ️ Autoreact এখন বন্ধ আছে। চালু করতে -autoreact on লেখো।"
+      : "ℹ️ Autoreact চালু আছে। Message-এর ধরন বুঝে bot নিজে reaction দেবে 😆❤️😢 বন্ধ করতে -autoreact off লেখো।");
+  },
 
   onChat: async function ({ api, event }) {
     try {
+      if (global.__autoReactOff || global.botStopped) return;
       const { messageID, body, senderID, threadID } = event;
       if (!messageID || !body) return;
 

@@ -10,6 +10,13 @@ module.exports = {
     const lower = body.toLowerCase();
     const triggers = ["malik", "মালিক", "owner", "boss", "কে বানিয়েছে", "ke baniyeche", "who made you", "tomar malik", "তোমার মালিক"];
     if (!triggers.some(t => lower.includes(t))) return;
+    global.__ownerReplySeen ??= {};
+    const _key = event.threadID + ":" + (event.messageID || body);
+    const _now = Date.now();
+    if (global.__ownerReplySeen[_key] && _now - global.__ownerReplySeen[_key] < 15000) return;
+    if (global.__ownerReplyLast && global.__ownerReplyLast[event.threadID] && _now - global.__ownerReplyLast[event.threadID] < 5000) return;
+    global.__ownerReplySeen[_key] = _now;
+    (global.__ownerReplyLast ??= {})[event.threadID] = _now;
     await message.reply(
 `👑 আমার মালিক Excited OVI 👑
 ━━━━━━━━━━━━━━
