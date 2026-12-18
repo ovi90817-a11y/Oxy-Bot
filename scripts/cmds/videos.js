@@ -11,7 +11,7 @@ module.exports = {
         config: {
                 name: "videos",
                 version: "6.10",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 10,
                 role: 0,
                 description: {
@@ -38,12 +38,12 @@ module.exports = {
                         noResult: "× Không tìm thấy kết quả.",
                         select: "𝐒𝐞𝐥𝐞𝐜𝐭 𝐚 𝐯𝐢𝐝𝐞𝐨:\n\n%1• Phản hồi bằng số để tải xuống",
                         success: "✅ Video của cưng đây 😘\n\n• 𝐓𝐢êu đề: %1",
-                        error: "× API error: %1. Contact MahMUD for help.\n•WhatsApp: 01836298139"
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
                 }
         },
 
         onStart: async function ({ api, event, args, message, getLang, commandName }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

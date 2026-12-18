@@ -4,7 +4,7 @@ module.exports = {
 	config: {
 		name: "weather",
 		version: "2.0",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

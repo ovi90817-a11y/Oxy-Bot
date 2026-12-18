@@ -7,14 +7,14 @@ module.exports = {
     name: "webss",
     aliases: ["screenshot", "ss"],
     version: "3.0.0",
-    author: "EryXenX",
+    author: "Excited OVI",
     countDown: 10,
     role: 2,
     shortDescription: "Website screenshot",
     longDescription: "Take a screenshot of any website",
     category: "utility",
     guide: {
-      en: "{p}webss <url>\nExample: {p}webss eryxenx.agi.bd",
+      en: "{p}webss <url>\nExample: {p}webss example.com",
     },
   },
 
@@ -27,7 +27,7 @@ module.exports = {
     }
 
     if (!url) {
-      return message.reply("No URL provided!\n\nExample: !webss eryxenx.agi.bd\nOr reply to a message containing a link with !webss");
+      return message.reply("No URL provided!\n\nExample: !webss example.com\nOr reply to a message containing a link with !webss");
     }
 
     url = url.trim();
@@ -39,7 +39,7 @@ module.exports = {
     try {
       new URL(url);
     } catch {
-      return message.reply("Invalid URL!\nExample: !webss eryxenx.agi.bd");
+      return message.reply("Invalid URL!\nExample: !webss example.com");
     }
 
     const { messageID } = event;
@@ -50,7 +50,7 @@ module.exports = {
 
     try {
       const encodedUrl = encodeURIComponent(url);
-      const apiUrl = `https://eryxenx.agi.bd/api/screenshot?url=${encodedUrl}`;
+      const apiUrl = `https://example.com/api/screenshot?url=${encodedUrl}`;
 
       const response = await axios.get(apiUrl, {
         responseType: "arraybuffer",
