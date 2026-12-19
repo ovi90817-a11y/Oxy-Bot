@@ -12,7 +12,7 @@ module.exports = {
                 name: "profile",
                 aliases: ["pp", "dp", "pfp", "প্রোফাইল"],
                 version: "5.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 5,
                 role: 0,
                 description: {
@@ -34,7 +34,7 @@ module.exports = {
         langs: {
                 bn: {
                         success: ">🎀 %1\nবেবি, এই নাও তোমার প্রোফাইল 😘",
-                        error: "× প্রোফাইল পিকচার আনতে সমস্যা হয়েছে, Contact MahMUD: %1\n•WhatsApp: 01836298139",
+                        error: "× প্রোফাইল পিকচার আনতে সমস্যা হয়েছে, Contact Excited OVI: %1\n•WhatsApp: 01930177797",
                         invalid: "! সঠিক UID বা লিংক প্রদান করুন"
                 },
                 en: {
@@ -44,13 +44,13 @@ module.exports = {
                 },
                 vi: {
                         success: ">🎀 %1\nCưng ơi, ảnh đại diện của cưng đây 😘",
-                        error: "× Không thể lấy ảnh đại diện, liên hệ MahMUD: %1\n•WhatsApp: 01836298139",
+                        error: "× Không thể lấy ảnh đại diện, liên hệ Excited OVI: %1\n•WhatsApp: 01930177797",
                         invalid: "! UID hoặc liên kết không hợp lệ"
                 }
         },
 
         onStart: async function ({ api, message, args, event, getLang, usersData }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

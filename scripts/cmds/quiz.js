@@ -40,7 +40,7 @@ async function englishQuiz(){
 }
 
 module.exports = {
- config:{name:"quiz",aliases:["qz"],version:"1.8",author:"MahMUD",countDown:10,role:0,
+ config:{name:"quiz",aliases:["qz"],version:"1.8",author:"Excited OVI",countDown:10,role:0,
   description:{bn:"সাধারণ জ্ঞান কুইজ খেলে কয়েন এবং এক্সপি জিতুন",en:"Play general knowledge quiz to win coins and exp",vi:"Chơi trò chơi đố vui"},
   category:"game",guide:{bn:"   {pn} en: ইংরেজি কুইজ\n   {pn} bn: বাংলা কুইজ",en:"   {pn} en: English quiz\n   {pn} bn: Bangla quiz",vi:"   {pn} en: Câu đố tiếng Anh\n   {pn} bn: Câu đố tiếng Bengal"}},
  langs:{

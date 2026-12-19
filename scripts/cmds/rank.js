@@ -22,7 +22,7 @@ module.exports = {
 	config: {
 		name: "rank",
 		version: "1.7",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

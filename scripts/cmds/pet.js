@@ -9,7 +9,7 @@ module.exports = {
         config: {
                 name: "pet",
                 version: "1.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 5,
                 role: 0,
                 description: {
@@ -45,12 +45,12 @@ module.exports = {
                 vi: {
                         provide: "• Vui lòng gắn thẻ, trả lời tin nhắn hoặc cung cấp UID.",
                         success: "🐾 | Hiệu ứng pet của bạn đây!",
-                        error: "× API error: %1. Contact MahMUD for help.\n•WhatsApp: 01836298139"
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797"
                 }
         },
 
         onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

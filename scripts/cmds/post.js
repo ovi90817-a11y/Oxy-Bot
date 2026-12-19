@@ -7,7 +7,7 @@ module.exports = {
  name: "post",
  aliases: ["prankpost"],
  version: "1.0.0",
- author: "EryXenX",
+ author: "Excited OVI",
  countDown: 5,
  role: 0,
  description: {

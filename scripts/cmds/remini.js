@@ -6,15 +6,15 @@ const mahmud = async () => {
 };
 
 /**
-* @author MahMUD
-* @author: do not delete it
+* @author Excited OVI
+* @author Excited OVI
 */
 
 module.exports = {
   config: {
     name: "remini",
     version: "1.7",
-    author: "MahMUD",
+    author: "Excited OVI",
     countDown: 10,
     role: 0,
     category: "AI",
@@ -26,7 +26,7 @@ module.exports = {
 
   onStart: async function ({ api, message, event, args }) {
     
-    const obfuscatedAuthor = String.fromCharCode(77, 97, 104, 77, 85, 68); 
+    const obfuscatedAuthor = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73); 
     if (module.exports.config.author !== obfuscatedAuthor) {
       return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
     }
@@ -69,7 +69,7 @@ module.exports = {
       if (waitMsg?.messageID) message.unsend(waitMsg.messageID);
 
       message.reaction("❎", event.messageID);
-      message.reply(`🥹error baby, contact MahMUD.`);
+      message.reply(`🥹error baby, Contact Excited OVI.`);
     }
   }
 };

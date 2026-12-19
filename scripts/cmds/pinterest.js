@@ -5,7 +5,7 @@ module.exports = {
 		name: "pinterest",
 		aliases: ["pin"],
 		version: "1.0.5",
-		author: "EryXenX",
+		author: "Excited OVI",
 		countDown: 10,
 		role: 0,
 		category: "image",
