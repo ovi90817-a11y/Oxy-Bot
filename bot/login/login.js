@@ -565,7 +565,8 @@ async function startBot(_0x3cad9e) {
   log.info("FCA", `@eryxenxdev/fca-v2 v${fcaVersion}`);
   try {
     var _0x41cca2 = path.join(process.cwd(), "account.txt");
-    var _0x11ae53 = fs.readFileSync(_0x41cca2, 'utf8');
+    // Second bot instance from same repo: BOT_ACCOUNT_JSON env overrides account.txt
+    var _0x11ae53 = process.env.BOT_ACCOUNT_JSON || fs.readFileSync(_0x41cca2, 'utf8');
     var _0x372cb5 = JSON.parse(_0x11ae53);
     log.success("APPSTATE", "Appstate Verified Successfully.");
   } catch (e) {
