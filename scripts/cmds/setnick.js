@@ -52,7 +52,7 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.5",
+    version: "1.6",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
@@ -66,10 +66,7 @@ module.exports = {
     await run(ctx);
   },
 
-  onChat: async (ctx) => {
-    const { event } = ctx;
-    if (event.isGroup === false) return;
-    if (!event.mentions || !Object.keys(event.mentions).length) return;
-    await run(ctx);
-  }
+  // Mentioning a member in chat no longer changes nicknames.
+  // Nicknames change only via -fixnick (everyone) or -setnick @member Name.
+  onChat: async () => {}
 };
