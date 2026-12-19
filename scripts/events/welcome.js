@@ -7,7 +7,7 @@ const axios = require("axios");
 
 const CACHE_DIR = path.join(__dirname, "cache");
 
-// Nickname format: ⎯͢⎯  𝐍𝐚 ፝֟፝𝐦𝐞🎀  (name in math-bold font)
+// Nickname format: ⎯͢⎯  𝐍𝐚𝐦𝐞🎀  (name in math-bold font)
 function toMathBold(text) {
   return String(text).replace(/[A-Za-z0-9]/g, ch => {
     const code = ch.charCodeAt(0);
@@ -18,19 +18,14 @@ function toMathBold(text) {
 }
 function formatNickname(name) {
   const clean = String(name || "").trim().replace(/^@+/, "").replace(/\s+/g, " ");
-  const chars = [...clean];
-  const head = chars.slice(0, 2).join("");
-  const tail = chars.slice(2).join("");
-  const styled = tail
-    ? `${toMathBold(head)} ፝֟፝${toMathBold(tail)}`
-    : toMathBold(head);
+  const styled = toMathBold(clean);
   return `⎯͢⎯  ${styled}🎀`;
 }
 
 module.exports = {
   config: {
     name: "welcome",
-    version: "13.2",
+    version: "13.3",
     author: "Excited OVI",
     category: "events"
   },

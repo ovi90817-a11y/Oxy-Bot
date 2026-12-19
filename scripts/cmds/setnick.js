@@ -48,7 +48,7 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.2",
+    version: "1.3",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
