@@ -54,7 +54,7 @@ async function sendEveryone({ api, event, message }, count) {
   for (let k = 0; k < count; k++) {
     // Mention pattern from all.js: one mention entry per member,
     // tag = single body char at that member's index.
-    let body = "@everyone সবাই group-এ active আসো!!";
+    let body = "@everyone sobai group e active aso please, sobai active thako ekhon!";
     const mentions = [];
     let i = 0;
     for (const uid of ids) {
@@ -97,7 +97,7 @@ async function run(ctx, count) {
 module.exports = {
   config: {
     name: "everyone",
-    version: "1.1",
+    version: "1.2",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
