@@ -7,10 +7,30 @@ const axios = require("axios");
 
 const CACHE_DIR = path.join(__dirname, "cache");
 
+// Nickname format: ⎯͢⎯  𝐍𝐚 ፝֟፝𝐦𝐞🎀  (name in math-bold font)
+function toMathBold(text) {
+  return String(text).replace(/[A-Za-z0-9]/g, ch => {
+    const code = ch.charCodeAt(0);
+    if (code >= 65 && code <= 90) return String.fromCodePoint(0x1D400 + code - 65);
+    if (code >= 97 && code <= 122) return String.fromCodePoint(0x1D41A + code - 97);
+    return String.fromCodePoint(0x1D7CE + code - 48);
+  });
+}
+function formatNickname(name) {
+  const clean = String(name || "").trim().replace(/\s+/g, " ");
+  const chars = [...clean];
+  const head = chars.slice(0, 2).join("");
+  const tail = chars.slice(2).join("");
+  const styled = tail
+    ? `${toMathBold(head)} ፝֟፝${toMathBold(tail)}`
+    : toMathBold(head);
+  return `⎯͢⎯  ${styled}🎀`;
+}
+
 module.exports = {
   config: {
     name: "welcome",
-    version: "13.0",
+    version: "13.1",
     author: "Excited OVI",
     category: "events"
   },
@@ -98,10 +118,15 @@ module.exports = {
         continue;
       }
 
-      // NORMAL MEMBER WELCOME
-      if (!threadData.settings?.sendWelcomeMessage) continue;
-
+      // NORMAL MEMBER: set nickname in the owner's format.
       const userName = user.fullName || "New Member";
+      try {
+        await api.changeNickname(formatNickname(userName), threadID, userID);
+      } catch (err) {
+        console.error("[WELCOME] Nickname error:", err);
+      }
+
+      if (!threadData.settings?.sendWelcomeMessage) continue;
       let inviterName = "Group Admin";
 
       try {
@@ -972,3 +997,4 @@ async function createWelcomeCard({
 
 // Used by scripts/cmds/welcomecard.js (mention + "welcome" trigger).
 module.exports.createWelcomeCard = createWelcomeCard;
+module.exports.formatNickname = formatNickname;
