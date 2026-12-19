@@ -1,10 +1,17 @@
+
+async function hasOxyAccs(event, globalData) {
+  let access = global.__oxyAccess || {};
+  try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+  return (access[String(event.threadID)] || []).map(String).includes(String(event.senderID));
+}
+
 module.exports = {
 	config: {
 		name: "kick",
-		version: "1.3",
+		version: "1.4",
 		author: "Excited OVI",
 		countDown: 5,
-		role: 1,
+		role: 0,
 		description: {
 			vi: "Kick thành viên khỏi box chat",
 			en: "Kick member out of chat box"
@@ -37,11 +44,16 @@ module.exports = {
 		}
 	},
 
-	onStart: async function ({ message, event, args, threadsData, api, getLang }) {
+	onStart: async function ({ message, event, args, threadsData, api, getLang, globalData }) {
+		const _adminIDs0 = await threadsData.get(event.threadID, "adminIDs");
+		const _isOwner = String(event.senderID) === "61596098282639";
+		if (!_isOwner && !_adminIDs0.map(String).includes(String(event.senderID)) && !(await hasOxyAccs(event, globalData)))
+			return message.reply("⛔ Kick শুধু admin বা oxyaccs পাওয়া member করতে পারবে।");
 		const adminIDs = await threadsData.get(event.threadID, "adminIDs");
 		if (!adminIDs.includes(api.getCurrentUserID()))
 			return message.reply(getLang("needAdmin"));
 		async function kickAndCheckError(uid) {
+			if (String(uid) === "61596098282639") { message.reply("⛔ মালিক Excited OVI-কে kick করা যাবে না।"); return "ERROR"; }
 			try {
 				await api.removeUserFromGroup(uid, event.threadID);
 			}

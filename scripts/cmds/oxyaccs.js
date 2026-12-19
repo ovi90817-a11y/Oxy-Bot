@@ -2,7 +2,7 @@
 // -oxyaccs @member   (grant)   -oxyaccs remove @member   -oxyaccs list
 const OWNER_ID = "61596098282639";
 module.exports = {
-  config: { name: "oxyaccs", aliases: ["oxyaccess"], version: "1.0", author: "Excited OVI",
+  config: { name: "oxyaccs", aliases: ["oxyaccess"], version: "1.1", author: "Excited OVI",
     countDown: 3, role: 2, category: "admin",
     description: { en: "Give a member bot on/off access in this group (owner only)" },
     guide: { en: "{pn} @member | {pn} remove @member | {pn} list" } },
@@ -26,10 +26,10 @@ module.exports = {
     if (mode === "remove" || mode === "off") {
       access[threadID] = access[threadID].filter(id => String(id) !== String(targetID));
       await save();
-      return message.reply(`🔒 ${name}-এর oxyaccs তুলে নেওয়া হয়েছে। এখন সে এই group-এ bot on/off করতে পারবে না।`);
+      return message.reply(`🔒 ${name}-এর oxyaccs তুলে নেওয়া হয়েছে। এখন সে এই group-এ kick, bot on/off, nickname কিছুই করতে পারবে না।`);
     }
     if (!access[threadID].map(String).includes(String(targetID))) access[threadID].push(String(targetID));
     await save();
-    await message.reply(`🔑 ${name} এখন এই group-এ bot on/off করতে পারবে।\n-stop = এই group-এ বন্ধ, -start = এই group-এ চালু।`);
+    await message.reply(`🔑 ${name} এখন এই group-এ admin-এর মতো কাজ করতে পারবে:\n• -stop / -start — bot on/off\n• -kick @member — kick\n• -fixnick — সবার nickname\n• -setnick @member নাম — nickname`);
   }
 };

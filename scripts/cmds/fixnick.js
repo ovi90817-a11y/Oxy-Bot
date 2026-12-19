@@ -8,18 +8,22 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 module.exports = {
   config: {
     name: "fixnick",
-    version: "1.1",
+    version: "1.2",
     author: "Excited OVI",
     countDown: 10,
-    role: 2,
+    role: 0,
     category: "admin",
     description: { en: "Set all members' nicknames to the ⎯͢⎯ 𝐍𝐚𝐦𝐞🎀 format (owner only)" },
     guide: { en: "{pn} — group-er sob member-er nickname thik kore debe" }
   },
 
-  onStart: async ({ event, api, message, usersData }) => {
+  onStart: async ({ event, api, message, usersData, globalData }) => {
     if (global.botStopped) return;
-    if (String(event.senderID) !== OWNER_ID) return;
+    if (String(event.senderID) !== OWNER_ID) {
+      let access = global.__oxyAccess || {};
+      try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+      if (!(access[String(event.threadID)] || []).map(String).includes(String(event.senderID))) return;
+    }
     if (event.isGroup === false) return;
 
     const { formatNickname } = require("../events/welcome.js");

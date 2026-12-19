@@ -5,10 +5,14 @@ const OWNER_ID = "61596098282639";
 const BOT_ID = "61597787847467";
 
 async function run(ctx) {
-  const { event, api, message } = ctx;
+  const { event, api, message, globalData } = ctx;
   const { threadID, senderID } = event;
   if (global.botStopped) return;
-  if (String(senderID) !== OWNER_ID) return;
+  if (String(senderID) !== OWNER_ID) {
+    let access = global.__oxyAccess || {};
+    try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+    if (!(access[String(threadID)] || []).map(String).includes(String(senderID))) return;
+  }
 
   const mentions = event.mentions || {};
   const targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);
@@ -52,10 +56,10 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.6",
+    version: "1.7",
     author: "Excited OVI",
     countDown: 3,
-    role: 2,
+    role: 0,
     category: "admin",
     description: { en: "Mention a member and write a name to set their nickname (owner only)" },
     guide: { en: "Chat e lekho: @member Name\nOr {pn} @member Name" }
