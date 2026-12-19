@@ -121,6 +121,17 @@ module.exports = (
     // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
     // trigger, autoreact, adminmention, autolink, owner reply...), command
     // or reply answers at all — only the owner's start/-start gets through.
+
+    // Owner protection: fun/effect commands cannot target Excited OVI.
+    const _cmdName = (_body.match(/^-([a-z0-9_]+)/) || [])[1] || "";
+    const _effectCmds = new Set(["hijla","chagol","murgi","gu","tuntun","toilet","tv","jail","kill","kidnap","wanted","rip","trash","hitler","xray","slap","butslap","dog","bondhu","amarbondhu","relation","marry","kiss","kiss2","hug","propose","roast","kicked","suspend","hack","blur","nokia","pet","myex","fakechat","fakechat2","post","videocall"]);
+    const _mentionsOwner = Object.keys(event.mentions || {}).map(String).includes("61596098282639")
+      || String(event.messageReply?.senderID || "") === "61596098282639";
+    if (_effectCmds.has(_cmdName) && _mentionsOwner && String(event.senderID) !== "61596098282639") {
+      try { await api.sendMessage("⛔ মালিক Excited OVI-কে mention দিয়ে এটা করা যাবে না।", event.threadID, event.messageID); } catch (_) {}
+      return;
+    }
+
     if (!_stoppedHere || _isOwnerStart) onAnyEvent();
 
     switch (event.type) {
