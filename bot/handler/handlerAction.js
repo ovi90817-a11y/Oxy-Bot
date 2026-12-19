@@ -96,6 +96,18 @@ module.exports = (
       return onChat();
     };
 
+    // Sync the stopped flag from the shared database (cached 2s) so that
+    // during a deploy, when old and new instances briefly run together,
+    // -stop silences both instead of only the one that received it.
+    try {
+      const _nowSync = Date.now();
+      if (globalData && (!global.__botStoppedSyncAt || _nowSync - global.__botStoppedSyncAt > 2000)) {
+        global.__botStoppedSyncAt = _nowSync;
+        const _shared = await globalData.get("botStopped", "data", false);
+        if (typeof _shared === "boolean") global.botStopped = _shared;
+      }
+    } catch (_) {}
+
     const _body = (event.body || "").trim().toLowerCase();
     const _isOwnerStart =
       String(event.senderID) === "61596098282639" &&
