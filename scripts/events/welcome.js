@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.7",
+    version: "12.8",
     author: "Excited OVI",
     category: "events"
   },
@@ -956,3 +956,6 @@ async function createWelcomeCard({
 
   return tempPath;
   }
+
+// Used by scripts/cmds/welcomecard.js (mention + "welcome" trigger).
+module.exports.createWelcomeCard = createWelcomeCard;
