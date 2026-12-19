@@ -1,23 +1,55 @@
+// Owner: -start starts the bot everywhere.
+// Member with oxyaccs in this group: -start starts the bot in this group only.
+const OWNER_ID = "61596098282639";
+async function hasAccess(event, globalData) {
+  let access = global.__oxyAccess || {};
+  try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+  return (access[String(event.threadID)] || []).map(String).includes(String(event.senderID));
+}
+async function setThreadStopped(event, globalData, value) {
+  let stopped = {};
+  try { stopped = await globalData.get("botStoppedThreads", "data", {}) || {}; } catch (_) {}
+  if (value) stopped[String(event.threadID)] = true; else delete stopped[String(event.threadID)];
+  try { await globalData.get("botStoppedThreads", "data", {}); await globalData.set("botStoppedThreads", stopped, "data"); } catch (_) {}
+  global.__stoppedThreads = stopped;
+}
 module.exports = {
-  config: { name: "start", version: "1.2", author: "Excited OVI", countDown: 3, role: 2, category: "admin", guide: { en: "{pn}start" } },
+  config: { name: "start", version: "2.0", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData }) => {
-    if (event.senderID !== "61596098282639") return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
-    global.botStopped = false;
-    try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
-    await message.reply("▶️ Bot আবার চালু হলো!");
-  },
-  // Bare "stop"/"start" (no prefix), owner only.
-  onChat: async ({ event, message, globalData }) => {
-    if (event.senderID !== "61596098282639") return;
-    const body = (event.body || "").trim().toLowerCase();
-    if (body === "stop" && !global.botStopped) {
-      global.botStopped = true;
-      try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
-      await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
-    } else if (body === "start" && global.botStopped) {
+    if (String(event.senderID) === OWNER_ID) {
       global.botStopped = false;
-    try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
-      await message.reply("▶️ Bot আবার চালু হলো!");
+      try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
+      await setThreadStopped(event, globalData, false);
+      return message.reply("▶️ Bot আবার চালু হলো!");
+    }
+    if (!(await hasAccess(event, globalData)))
+      return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
+    await setThreadStopped(event, globalData, false);
+    await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
+  },
+  // Bare "stop"/"start" (no prefix): owner = everywhere, oxyaccs member = this group.
+  onChat: async ({ event, message, globalData }) => {
+    const body = (event.body || "").trim().toLowerCase();
+    if (body !== "stop" && body !== "start") return;
+    if (String(event.senderID) === OWNER_ID) {
+      if (body === "stop" && !global.botStopped) {
+        global.botStopped = true;
+        try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
+        await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
+      } else if (body === "start" && global.botStopped) {
+        global.botStopped = false;
+        try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
+        await message.reply("▶️ Bot আবার চালু হলো!");
+      }
+      return;
+    }
+    if (!(await hasAccess(event, globalData))) return;
+    if (body === "stop") {
+      await setThreadStopped(event, globalData, true);
+      await message.reply("⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
+    } else {
+      await setThreadStopped(event, globalData, false);
+      await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
     }
   }
 };
