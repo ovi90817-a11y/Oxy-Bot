@@ -19,7 +19,7 @@ module.exports = {
                 name: "hadis",
                 aliases: ["hadith", "হাদিস"],
                 version: "1.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 5,
                 role: 0,
                 description: {
@@ -38,20 +38,20 @@ module.exports = {
         langs: {
                 bn: {
                         wait: "⌛ বেবি, একটি হাদিস সংগ্রহ করছি... একটু অপেক্ষা করো! <🖤",
-                        error: "× হাদিস সংগ্রহ করতে সমস্যা হয়েছে: %1। প্রয়োজনে Contact MahMUD।"
+                        error: "× হাদিস সংগ্রহ করতে সমস্যা হয়েছে: %1। প্রয়োজনে Contact Excited OVI।"
                 },
                 en: {
                         wait: "⌛ Baby, fetching a Hadis for you... Please wait! <🖤",
-                        error: "× API error: %1. Contact MahMUD for help."
+                        error: "× API error: %1. Contact Excited OVI for help."
                 },
                 vi: {
                         noInput: "⌛ Cưng ơi, đang lấy một câu Hadis... Chờ chút nhé! <🖤",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ."
+                        error: "× Lỗi: %1. Liên hệ Excited OVI để hỗ trợ."
                 }
         },
 
         onStart: async function ({ api, event, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

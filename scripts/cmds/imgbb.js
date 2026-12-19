@@ -7,7 +7,7 @@ module.exports = {
   config: {
     name: "imgbb",
     version: "2.0",
-    author: "EryXenX",
+    author: "Excited OVI",
     category: "tools",
     shortDescription: "Upload replied image to ImgBB and get link",
     longDescription: "Reply to an image with this command to upload it to ImgBB and receive a direct link.",

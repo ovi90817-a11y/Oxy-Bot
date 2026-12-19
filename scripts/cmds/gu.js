@@ -5,7 +5,7 @@ module.exports = {
  config: {
  name: "gu",
  version: "1.0",
- author: "EryXenX",
+ author: "Excited OVI",
  countDown: 5,
  role: 0,
  description: "Give gu to someone",

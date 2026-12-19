@@ -5,7 +5,7 @@ module.exports = {
 	config: {
 		name: "jsontosqlite",
 		version: "1.4",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 2,
 		description: {

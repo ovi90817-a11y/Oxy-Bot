@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 module.exports = {
- config:{ name:"hitler", version:"2.8", author:"MahMUD", countDown:10, role:0,
+ config:{ name:"hitler", version:"2.8", author:"Excited OVI", countDown:10, role:0,
   description:{bn:"কাউকে hitler effect দাও",en:"Give someone a hitler effect",vi:"Tạo hiệu ứng hitler cho ai đó"},
   category:"fun",
   guide:{bn:"   {pn} <@tag>: tag করে effect দাও\n   {pn} <uid>: UID দিয়ে বানাও\n   (অথবা message-এ reply দাও)",en:"   {pn} <@tag>: Give hitler effect by tagging\n   {pn} <uid>: Create effect using UID\n   (Or use by replying to a message)",vi:"   {pn} <@tag>: Tạo hiệu ứng hitler"} },

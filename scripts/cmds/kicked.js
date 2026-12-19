@@ -9,7 +9,7 @@ module.exports = {
   config: {
     name: "kicked",
     version: "3.5",
-    author: "Inno Alt",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Generate a kick image with circular avatars",

@@ -5,7 +5,7 @@ module.exports = {
   config: {
     name: "hug",
     version: "1.1.0",
-    author: "Rakib Adil",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     longDescription: "{p}hug @mention someone you want to hug that person 🫂",
@@ -13,12 +13,12 @@ module.exports = {
     guide: "{p}hug and mention someone you want to hug 🥴",
     usePrefix: true,// you can use this command without prefix, juat set it to false.
     premium: false,
-    notes: "If you change the author then the command will not work and not usable"
+    notes: "Excited OVI"
   },
 
   onStart: async function ({ api, message, event, usersData }) {
     const config = module.exports.config;
-    const eAuth = "UmFraWIgQWRpbA==";
+    const eAuth = "RXhjaXRlZCBPVkk=";
     const dAuth = Buffer.from(eAuth, "base64").toString("utf8");
     if (config.author !== dAuth) {
       return message.reply("⚠️ Command author mismatch. Please restore original author name to use this command.");

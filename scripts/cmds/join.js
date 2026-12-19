@@ -3,7 +3,7 @@ module.exports = {
     name: "join",
     aliases: ["boxlist"],
     version: "1.5.0",
-    author: "MOHAMMAD AKASH",
+    author: "Excited OVI",
     role: 2,
     shortDescription: "Paginated active group list & add yourself",
     category: "system",

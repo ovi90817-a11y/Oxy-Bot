@@ -7,7 +7,7 @@ module.exports = {
   config: {
     name: "hijla",
     version: "1.1.7",
-    author: "Milon Pro",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     category: "fun",
@@ -16,12 +16,12 @@ module.exports = {
   },
 
 /* --- [ 🔐 FILE_CREATOR_INFORMATION ] ---
- * 🤖 BOT NAME: MILON BOT
- * 👤 OWNER: MILON HASAN
+ * 🤖 BOT NAME: JUICE BOT
+ * 👤 OWNER: Excited OVI
  * 🔗 FACEBOOK: https://www.facebook.com/share/17uGq8qVZ9/
- * 📞 WHATSAPP: +880 1912603270
+ * 📞 WHATSAPP: +880 1930177797
  * 📍 LOCATION: NARAYANGANJ, BANGLADESH
- * 🛠️ PROJECT: MILON BOT PROJECT (2026)
+ * 🛠️ PROJECT: JUICE BOT PROJECT (2026)
  * --------------------------------------- */
 
   onStart: async function ({ api, event, message }) {
