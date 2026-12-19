@@ -21,7 +21,7 @@ module.exports = {
 	config: {
 		name: "suspend",
 		version: "3.0.0",
-		author: "EryXenX",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

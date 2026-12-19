@@ -2,7 +2,7 @@ module.exports = {
 	config: {
 		name: "tid",
 		version: "1.2",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

@@ -103,7 +103,7 @@ module.exports = {
     name: "tiktok",
     aliases: ["tt"],
     version: "3.0.0",
-    author: "EryXenX",
+    author: "Excited OVI",
     role: 0,
     countDown: 5,
     category: "media",
