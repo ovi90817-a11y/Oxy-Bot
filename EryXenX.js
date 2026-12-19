@@ -70,6 +70,9 @@ for (const pathDir of [dirConfig, dirConfigCommands]) {
 	}
 }
 const config = require(dirConfig);
+// Second bot instance from same repo: BOT_NICKNAME env overrides nickNameBot
+if (process.env.BOT_NICKNAME)
+	config.nickNameBot = process.env.BOT_NICKNAME;
 if (config.whiteListMode?.whiteListIds && Array.isArray(config.whiteListMode.whiteListIds))
 	config.whiteListMode.whiteListIds = config.whiteListMode.whiteListIds.map(id => id.toString());
 const configCommands = require(dirConfigCommands);
