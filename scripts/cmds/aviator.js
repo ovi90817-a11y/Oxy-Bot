@@ -1,13 +1,13 @@
 // Aviator (1xBet style): -aviator [bet], send "cashout" before it crashes.
 module.exports = {
-  config: { name: "aviator", version: "1.0", author: "Excited OVI", countDown: 3, role: 0, category: "game",
+  config: { name: "aviator", version: "1.1", author: "Excited OVI", countDown: 3, role: 0, category: "game",
     description: { en: "Aviator crash game" }, guide: { en: "{pn} [bet], then send cashout" } },
 
   onStart: async ({ event, message, args, usersData }) => {
     const { threadID, senderID } = event;
     global.__aviator ??= {};
     const key = `${threadID}:${senderID}`;
-    if (global.__aviator[key]) return message.reply("✈️ তোমার Aviator ইতিমধ্যে উড়ছে! cashout লিখো।");
+    if (global.__aviator[key]) return message.reply("✈️ তোমার Aviator ইতিমধ্যে উড়ছে! u লিখো।");
 
     let bet = parseInt((args && args[0]) || "10", 10);
     if (!Number.isFinite(bet) || bet < 1) bet = 10;
@@ -23,7 +23,7 @@ module.exports = {
     const game = { bet, multiplier: 1.00, crash, timer: null };
     global.__aviator[key] = game;
 
-    await message.reply(`✈️ Aviator উড়লো! Bet ${bet}$\nMultiplier বাড়ছে... crash হওয়ার আগে cashout লিখো!`);
+    await message.reply(`✈️ Aviator উড়লো! Bet ${bet}$\nMultiplier বাড়ছে... crash হওয়ার আগে u লিখো!`);
 
     game.timer = setInterval(async () => {
       game.multiplier *= 1.15 + Math.random() * 0.15;
@@ -40,7 +40,7 @@ module.exports = {
   onChat: async ({ event, message, usersData }) => {
     if (global.botStopped) return;
     const body = String(event.body || "").trim().toLowerCase();
-    if (!["cashout", "cash", "out"].includes(body)) return;
+    if (!["cashout", "cash", "out", "u"].includes(body)) return;
     const key = `${event.threadID}:${event.senderID}`;
     const game = global.__aviator?.[key];
     if (!game) return;
