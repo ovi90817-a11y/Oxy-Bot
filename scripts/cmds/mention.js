@@ -6,7 +6,7 @@ const OWNER_ID = "61596098282639";
 module.exports = {
   config: {
     name: "mention",
-    version: "1.0",
+    version: "1.1",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
@@ -31,7 +31,10 @@ module.exports = {
       );
     }
     const on = arg === "on";
-    try { await globalData.set("welcomeEveryoneMention", on, "data"); } catch (_) {}
+    try {
+      await globalData.get("welcomeEveryoneMention", "data", true); // create key first
+      await globalData.set("welcomeEveryoneMention", on, "data");
+    } catch (_) {}
     await message.reply(on
       ? "✅ @everyone welcome message ON হলো।"
       : "🔇 @everyone welcome message OFF হলো। শুধু welcome card যাবে।");
