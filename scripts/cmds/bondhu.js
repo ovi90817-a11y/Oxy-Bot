@@ -10,7 +10,7 @@ module.exports = {
 		name: "bondhu",
     aliases: ["bondu"],
 		version: "1.0.2",
-		author: "EryXenX",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

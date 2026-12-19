@@ -1,7 +1,7 @@
 module.exports.config = {
   name: "bet",
   version: "3.0",
-  author: "MOHAMMAD AKASH",
+  author: "Excited OVI",
   role: 0,
   category: "economy",
   shortDescription: "Casino betting game"

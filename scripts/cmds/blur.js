@@ -6,7 +6,7 @@ module.exports = {
   config: {
     name: "blur",
     version: "1.0",
-    author: "MOHAMMAD AKASH",
+    author: "Excited OVI",
     countDown: 10,
     role: 0,
     shortDescription: {

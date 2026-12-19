@@ -7,7 +7,7 @@ module.exports = {
     name: "boxinfo",
     aliases: ["groupinfo"],
     version: "2.2.0",
-    author: "Mᴏʜᴀᴍᴍᴀᴅ Aᴋᴀsʜ",
+    author: "Excited OVI",
     role: 1,
     shortDescription: "Group info",
     category: "box chat",

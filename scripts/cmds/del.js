@@ -2,7 +2,7 @@ module.exports = {
   config: {
     name: "delete",
     aliases: ["del"],
-    author: "nexo_here",
+    author: "Excited OVI",
 role: 2,
     category: "system"
   },

@@ -8,7 +8,7 @@ module.exports = {
         name: "dog",
         aliases: ["kutta"],
         version: "3.0",
-        author: "Inno Alt",
+        author: "Excited OVI",
         countDown: 5,
         role: 0,
         shortDescription: "Shows two users on a custom background",

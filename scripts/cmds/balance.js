@@ -165,7 +165,7 @@ module.exports.config = {
   name: "balance",
   aliases: ["bal"],
   version: "9.0",
-  author: "MOHAMMAD AKASH",
+  author: "Excited OVI",
   countDown: 5,
   role: 0,
   shortDescription: "Real Bank Card",

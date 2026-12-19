@@ -8,7 +8,7 @@ module.exports = {
 		name: "customrankcard",
 		aliases: ["crc", "customrank"],
 		version: "1.12",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

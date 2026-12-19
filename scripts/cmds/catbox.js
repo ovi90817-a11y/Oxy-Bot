@@ -9,7 +9,7 @@ module.exports = {
 	config: {
 		name: "catbox",
 		version: "1.1.2",
-		author: "EryXenX",
+		author: "Excited OVI",
 		countDown: 10,
 		role: 0,
 		description: {

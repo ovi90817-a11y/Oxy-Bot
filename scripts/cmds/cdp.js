@@ -9,7 +9,7 @@ module.exports = {
         config: {
                 name: "cdp",
                 version: "5.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 5,
                 role: 0,
                 description: {
@@ -33,7 +33,7 @@ module.exports = {
                         total: "🎀 মোট কাপল ডিপি সংখ্যা: %1",
                         noData: "× কোনো ডিপি খুঁজে পাওয়া যায়নি!",
                         success: "🎀 | এই নাও তোমাদের ডিপি বেবি <😘",
-                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact MahMUD।"
+                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact Excited OVI।"
                 },
                 en: {
                         total: "🎀 Total Couple DPs: %1",
@@ -45,12 +45,12 @@ module.exports = {
                         total: "🎀 Tổng số ảnh đôi: %1",
                         noData: "× Không tìm thấy ảnh đôi nào.",
                         success: "🎀 | Ảnh đôi của các cưng đây <😘",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ."
+                        error: "× Lỗi: %1. Liên hệ Excited OVI để hỗ trợ."
                 }
         },
 
         onStart: async function ({ api, event, args, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

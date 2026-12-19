@@ -10,8 +10,8 @@ const baseApiUrl = async () => {
 };
 
 /**
-* @author MahMUD
-* @author: do not delete it
+* @author Excited OVI
+* @author Excited OVI
 */
 
 module.exports = {
@@ -19,7 +19,7 @@ module.exports = {
     name: "butslap",
     aliases: ["buttslap"],
     version: "1.7",
-    author: "MahMUD",
+    author: "Excited OVI",
     role: 0,
     category: "fun",
     cooldown: 8,
@@ -27,7 +27,7 @@ module.exports = {
   },
 
   onStart: async function ({ api, event, args }) {
-    const obfuscatedAuthor = String.fromCharCode(77, 97, 104, 77, 85, 68);
+    const obfuscatedAuthor = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
     if (module.exports.config.author !== obfuscatedAuthor) {
       return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
     }
@@ -68,7 +68,7 @@ module.exports = {
       );
     } catch (err) {
       console.error(err);
-      api.sendMessage(`🥹error, contact MahMUD.`, threadID, messageID);
+      api.sendMessage(`🥹error, Contact Excited OVI.`, threadID, messageID);
     }
   }
 };

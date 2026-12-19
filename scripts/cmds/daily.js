@@ -2,7 +2,7 @@ module.exports.config = {
  name: "daily",
  aliases: ["claim"],
  version: "1.0",
- author: "MOHAMMAD AKASH",
+ author: "Excited OVI",
  countDown: 5,
  role: 0,
  shortDescription: "Claim daily reward",
