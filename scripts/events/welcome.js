@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.5",
+    version: "12.7",
     author: "Excited OVI",
     category: "events"
   },
@@ -559,18 +559,27 @@ async function createWelcomeCard({
       const picked = templateFiles[Math.floor(Math.random() * templateFiles.length)];
       const templatePath = path.join(assetsDir, picked);
       const template = await loadImage(templatePath);
-      ctx.drawImage(template, 0, 0, W, H);
+      if (picked === "welcome-template.jpg") {
+        ctx.drawImage(template, 0, 0, W, H);
+      } else {
+        // Cover-fill so other template sizes are not stretched.
+        const scale = Math.max(W / template.width, H / template.height);
+        const dw = template.width * scale;
+        const dh = template.height * scale;
+        ctx.drawImage(template, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      }
 
-      // Top corners: group pic + name on the left, bot owner pic + name on the right.
+      // Corners: group (top-left), bot owner (top-right),
+      // new member (bottom-left), admin who added them (bottom-right).
       const OWNER_ID = "61596098282639";
-      const [groupImgTop, ownerImgTop] = await Promise.all([
+      const [groupImgTop, ownerImgTop, memberImg, adminImg] = await Promise.all([
         getGroupImage(threadID, api),
-        getProfileImage(OWNER_ID, api)
+        getProfileImage(OWNER_ID, api),
+        getProfileImage(newUserID, api),
+        inviterID ? getProfileImage(inviterID, api) : Promise.resolve(null)
       ]);
-      const drawTopPill = (x, img, smallLabel, label, alignRight) => {
-        const pillW = 440;
+      const drawTopPill = (x, img, smallLabel, label, alignRight, pillY = 16, pillW = 440) => {
         const pillH = 64;
-        const pillY = 16;
         ctx.fillStyle = "rgba(255,255,255,0.90)";
         roundRect(ctx, x, pillY, pillW, pillH, 32);
         ctx.fill();
@@ -613,24 +622,47 @@ async function createWelcomeCard({
       };
       drawTopPill(16, groupImgTop, "GROUP", readableText(threadName || "Our Group"), false);
       drawTopPill(W - 456, ownerImgTop, "BOT OWNER", "Excited OVI", true);
-
-      const bandX = W * 0.355;
-      const bandY = H * 0.765;
-      const bandW = W * 0.60;
-      const bandH = H * 0.065;
-      ctx.fillStyle = "#79d2f2";
-      ctx.fillRect(bandX - 6, H * 0.735, bandW + 12, H * 0.09);
-      ctx.fillStyle = "#ffffff";
-      roundRect(ctx, bandX, bandY, bandW, bandH, 6);
-      ctx.fill();
+      drawTopPill(16, memberImg, "NEW MEMBER", readableText(userName || "New Member"), false, H - 80, 320);
+      drawTopPill(W - 336, adminImg, "ADMIN", readableText(inviterName || "Admin"), true, H - 80, 320);
 
       const groupLabel = readableText(threadName || "Our Group").toUpperCase();
-      const fitted = fitText(ctx, `WELCOME TO ${groupLabel}`, bandW - 24, 30, 13);
-      ctx.font = `bold ${fitted.size}px "Segoe UI", Arial`;
-      ctx.fillStyle = "#1593c9";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(fitted.text, bandX + bandW / 2, bandY + bandH / 2 + 1);
+      if (picked === "welcome-template.jpg") {
+        // First template: cover its store text, group name in the same strip.
+        const bandX = W * 0.355;
+        const bandY = H * 0.765;
+        const bandW = W * 0.60;
+        const bandH = H * 0.065;
+        ctx.fillStyle = "#79d2f2";
+        ctx.fillRect(bandX - 6, H * 0.735, bandW + 12, H * 0.09);
+        ctx.fillStyle = "#ffffff";
+        roundRect(ctx, bandX, bandY, bandW, bandH, 6);
+        ctx.fill();
+        const fitted = fitText(ctx, `WELCOME TO ${groupLabel}`, bandW - 24, 30, 13);
+        ctx.font = `bold ${fitted.size}px "Segoe UI", Arial`;
+        ctx.fillStyle = "#1593c9";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fitted.text, bandX + bandW / 2, bandY + bandH / 2 + 1);
+      } else {
+        // Other templates: group name in a pill at the bottom centre.
+        const bandW = 520;
+        const bandH = 56;
+        const bandX = (W - bandW) / 2;
+        const bandY = H - bandH - 22;
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        roundRect(ctx, bandX, bandY, bandW, bandH, 28);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(21,147,201,0.55)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, bandX, bandY, bandW, bandH, 28);
+        ctx.stroke();
+        const fitted = fitText(ctx, `WELCOME TO ${groupLabel}`, bandW - 40, 30, 13);
+        ctx.font = `bold ${fitted.size}px "Segoe UI", Arial`;
+        ctx.fillStyle = "#0b6fa8";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(fitted.text, W / 2, bandY + bandH / 2 + 1);
+      }
 
       const tempPath = path.join(
         CACHE_DIR,
