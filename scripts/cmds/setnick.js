@@ -19,7 +19,11 @@ async function run(ctx) {
   for (const name of Object.values(mentions)) {
     text = text.split("@" + name).join(" ").split(name).join(" ");
   }
-  const nickName = text.trim().replace(/\s+/g, " ");
+  let nickName = text.trim().replace(/\s+/g, " ");
+  // "@member Mahim nickname" -> nickname is Mahim.
+  // "@member nickname" -> use the member's own name.
+  nickName = nickName.replace(/\s*\b(nickname|nick)\b\s*$/i, "").trim();
+  if (!nickName) nickName = mentions[targetID] || "";
   if (!nickName || /^welcome$/i.test(nickName)) return;
 
   global.__setNickSeen ??= new Set();
@@ -44,7 +48,7 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.0",
+    version: "1.1",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
