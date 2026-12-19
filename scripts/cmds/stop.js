@@ -2,8 +2,17 @@
 // Member with oxyaccs in this group: -stop stops the bot in this group only.
 const OWNER_ID = "61596098282639";
 module.exports = {
-  config: { name: "stop", version: "2.0", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
-  onStart: async ({ event, message, globalData }) => {
+  config: { name: "stop", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  onStart: async ({ event, message, globalData, args }) => {
+    const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
+    if (String(event.senderID) === OWNER_ID && here) {
+      let stopped = {};
+      try { stopped = await globalData.get("botStoppedThreads", "data", {}) || {}; } catch (_) {}
+      stopped[String(event.threadID)] = true;
+      try { await globalData.get("botStoppedThreads", "data", {}); await globalData.set("botStoppedThreads", stopped, "data"); } catch (_) {}
+      global.__stoppedThreads = stopped;
+      return message.reply("⏸️ শুধু এই group-এ bot বন্ধ করা হলো। চালু করতে -start here লিখো।");
+    }
     if (String(event.senderID) === OWNER_ID) {
       global.botStopped = true;
       try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}

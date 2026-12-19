@@ -14,8 +14,13 @@ async function setThreadStopped(event, globalData, value) {
   global.__stoppedThreads = stopped;
 }
 module.exports = {
-  config: { name: "start", version: "2.0", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
-  onStart: async ({ event, message, globalData }) => {
+  config: { name: "start", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  onStart: async ({ event, message, globalData, args }) => {
+    const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
+    if (String(event.senderID) === OWNER_ID && here) {
+      await setThreadStopped(event, globalData, false);
+      return message.reply("▶️ এই group-এ bot আবার চালু হলো!");
+    }
     if (String(event.senderID) === OWNER_ID) {
       global.botStopped = false;
       try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
