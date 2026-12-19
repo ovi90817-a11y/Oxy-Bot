@@ -149,8 +149,8 @@ module.exports = (
           handlerEvent();
           onEvent();
         } else {
-          // Bot off thakleo welcome card jabe.
-          handlerEvent(["welcome"]);
+          // Bot off thakleo welcome card ar antileave add-back jabe.
+          handlerEvent(["welcome", "antileave"]);
         }
         break;
 
