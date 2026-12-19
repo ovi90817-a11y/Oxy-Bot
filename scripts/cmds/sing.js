@@ -546,7 +546,7 @@ module.exports = {
     try {
       if (args[0] === "list") {
         return message.reply(
-          "• 𝐒𝐢𝐧𝐠 providers: tiktok, ytmp3, y2-mate, nexoracle, davidcyril, ryzendesu, vreden, mahmud-ytb"
+          "• 𝐒𝐢𝐧𝐠 providers: tiktok, ytmp3, y2-mate, nexoracle, davidcyril, ryzendesu, vreden"
           + "\nএকটা বন্ধ থাকলে bot নিজে পরেরটা চেষ্টা করে।"
         );
       }

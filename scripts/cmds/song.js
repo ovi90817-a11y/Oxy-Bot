@@ -11,7 +11,7 @@ module.exports = {
         config: {
                 name: "song",
                 version: "6.8",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 10,
                 role: 0,
                 description: {
@@ -33,7 +33,7 @@ module.exports = {
                         success: "✅ | Successfully Downloaded: %1"
                 },
                 vi: {
-                        error: "× API error: %1. Contact MahMUD for help.\n•WhatsApp: 01836298139",
+                        error: "× API error: %1. Contact Excited OVI for help.\n•WhatsApp: 01930177797",
                         noResult: "⭕ | Không có kết quả tìm kiếm nào phù hợp với từ khóa %1",
                         choose: "Danh sách bài hát:\n\n%1\nReply với số để tải xuống.",
                         success: "✅ | Tải xuống thành công: %1"
@@ -41,7 +41,7 @@ module.exports = {
         },
 
         onStart: async function ({ api, args, message, event, commandName, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68); 
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73); 
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

@@ -3,7 +3,7 @@ module.exports = {
 	config: {
 		name: "rules",
 		version: "1.6",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

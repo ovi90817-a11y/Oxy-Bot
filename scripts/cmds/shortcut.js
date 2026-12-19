@@ -5,7 +5,7 @@ module.exports = {
 		name: 'shortcut',
 		aliases: ['short'],
 		version: '1.14',
-		author: 'NTKhang',
+		author: "Excited OVI",
 		countDown: 5,
 		role: 2,
 		description: {

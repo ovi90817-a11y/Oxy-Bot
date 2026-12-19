@@ -1,7 +1,7 @@
 module.exports.config = {
   name: "slot",
   version: "3.0.0",
-  author: "EryXenX",
+  author: "Excited OVI",
   role: 0,
   category: "economy",
   shortDescription: "Slot Machine Game"

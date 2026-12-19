@@ -196,7 +196,7 @@ function renderReplyDelayMenu(config) {
 
 function renderCategoryList() {
 	const itemLines = CATEGORIES.map((cat, i) => `${i + 1}. ${cat.title.replace(/^[^\w]*/, "").trim()}`);
-	return renderBox("⚙️", "Bot Settings", [`Categories : ${CATEGORIES.length}`, "Author : EryXenX"], "categories", itemLines, `Reply 1-${CATEGORIES.length} to enter a category`);
+	return renderBox("⚙️", "Bot Settings", [`Categories : ${CATEGORIES.length}`, "Author : Excited OVI"], "categories", itemLines, `Reply 1-${CATEGORIES.length} to enter a category`);
 }
 
 function renderCategoryItems(catIndex) {
@@ -210,7 +210,7 @@ module.exports = {
 		name: "setting",
 		aliases: ["settings"],
 		version: "8.0.0",
-		author: "EryXenX",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 2,
 		shortDescription: "Bot settings",

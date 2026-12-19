@@ -5,6 +5,7 @@ module.exports = {
     global.botStopped = false;
     await message.reply("▶️ Bot আবার চালু হলো!");
   },
+  // Bare "stop"/"start" (no prefix), owner only.
   onChat: async ({ event, message }) => {
     if (event.senderID !== "61596098282639") return;
     const body = (event.body || "").trim().toLowerCase();

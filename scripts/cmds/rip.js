@@ -7,7 +7,7 @@ module.exports = {
   config: {
     name: "rip",
     version: "3.6",
-    author: "Inno Alt+sadik",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "RIP image with mention and sender avatars",

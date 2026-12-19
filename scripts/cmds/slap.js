@@ -9,7 +9,7 @@ module.exports = {
   config: {
     name: "slap",
     version: "4.0",
-    author: "Inno Alt",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Custom slap image with circular avatars",
