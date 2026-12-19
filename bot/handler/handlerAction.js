@@ -148,6 +148,9 @@ module.exports = (
         if (!_stoppedHere) {
           handlerEvent();
           onEvent();
+        } else {
+          // Bot off thakleo welcome card jabe.
+          handlerEvent(["welcome"]);
         }
         break;
 

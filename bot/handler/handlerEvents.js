@@ -716,7 +716,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 		 |                 EVENT COMMAND                  |
 		 +------------------------------------------------+
 		*/
-		async function handlerEvent() {
+		async function handlerEvent(onlyNames) {
 			const { author } = event;
 			const allEventCommand = GoatBot.eventCommands.entries();
 			for (const [key] of allEventCommand) {
@@ -724,6 +724,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				if (!getEvent)
 					continue;
 				const commandName = getEvent.config.name;
+				if (onlyNames && !onlyNames.includes(commandName)) continue;
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/events/${langCode}.js`, prefix, getEvent);
 				const time = getTime("DD/MM/YYYY HH:mm:ss");
 				try {
