@@ -25,6 +25,8 @@ async function run(ctx) {
   // "@member Mahim nickname" -> nickname is Mahim.
   // "@member nickname" -> use the member's own name.
   nickName = nickName.replace(/\s*\b(nickname|nick)\b\s*$/i, "").trim();
+  // Mention + emoji only ("@member 🙂") is a greeting, not a nickname.
+  if (nickName && !/[\p{L}\p{N}]/u.test(nickName)) return;
   if (!nickName) nickName = mentions[targetID] || "";
   if (!nickName || /^welcome$/i.test(nickName)) return;
 
@@ -50,7 +52,7 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.4",
+    version: "1.5",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
