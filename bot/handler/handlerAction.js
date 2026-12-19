@@ -105,37 +105,43 @@ module.exports = (
         global.__botStoppedSyncAt = _nowSync;
         const _shared = await globalData.get("botStopped", "data", false);
         if (typeof _shared === "boolean") global.botStopped = _shared;
+        global.__oxyAccess = await globalData.get("oxyAccess", "data", {}) || {};
+        global.__stoppedThreads = await globalData.get("botStoppedThreads", "data", {}) || {};
       }
     } catch (_) {}
 
     const _body = (event.body || "").trim().toLowerCase();
+    const _threadStopped = !!(global.__stoppedThreads || {})[String(event.threadID)];
+    const _hasOxyAccs = ((global.__oxyAccess || {})[String(event.threadID)] || [])
+      .map(String).includes(String(event.senderID));
     const _isOwnerStart =
-      String(event.senderID) === "61596098282639" &&
+      (String(event.senderID) === "61596098282639" || _hasOxyAccs) &&
       (_body === "-start" || _body === "start");
+    const _stoppedHere = global.botStopped || _threadStopped;
     // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
     // trigger, autoreact, adminmention, autolink, owner reply...), command
     // or reply answers at all — only the owner's start/-start gets through.
-    if (!global.botStopped || _isOwnerStart) onAnyEvent();
+    if (!_stoppedHere || _isOwnerStart) onAnyEvent();
 
     switch (event.type) {
       case "message":
       case "message_reply":
       case "message_unsend": {
-        if (!global.botStopped) { onFirstChat(); runOnChatOnce(); onStart(); onReply(); }
+        if (!_stoppedHere) { onFirstChat(); runOnChatOnce(); onStart(); onReply(); }
         else if (_isOwnerStart && _body === "start") { runOnChatOnce(); } // bare start: start.js onChat restarts
         else if (_isOwnerStart && _body === "-start") { onStart(); }
         break;
       }
 
       case "event":
-        if (!global.botStopped) {
+        if (!_stoppedHere) {
           handlerEvent();
           onEvent();
         }
         break;
 
       case "message_reaction":
-        if (global.botStopped) break;
+        if (_stoppedHere) break;
         onReaction();
 
         // 💣 React-Unsend System
