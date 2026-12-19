@@ -1,9 +1,24 @@
+// Owner: -stop stops the bot everywhere.
+// Member with oxyaccs in this group: -stop stops the bot in this group only.
+const OWNER_ID = "61596098282639";
 module.exports = {
-  config: { name: "stop", version: "1.2", author: "Excited OVI", countDown: 3, role: 2, category: "admin", guide: { en: "{pn}stop" } },
+  config: { name: "stop", version: "2.0", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData }) => {
-    if (event.senderID !== "61596098282639") return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
-    global.botStopped = true;
-    try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
-    await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
+    if (String(event.senderID) === OWNER_ID) {
+      global.botStopped = true;
+      try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
+      return message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
+    }
+    let access = global.__oxyAccess || {};
+    try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+    const allowed = (access[String(event.threadID)] || []).map(String);
+    if (!allowed.includes(String(event.senderID)))
+      return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
+    let stopped = {};
+    try { stopped = await globalData.get("botStoppedThreads", "data", {}) || {}; } catch (_) {}
+    stopped[String(event.threadID)] = true;
+    try { await globalData.get("botStoppedThreads", "data", {}); await globalData.set("botStoppedThreads", stopped, "data"); } catch (_) {}
+    global.__stoppedThreads = stopped;
+    await message.reply("⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
   }
 };
