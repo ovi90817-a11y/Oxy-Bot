@@ -25,7 +25,7 @@ function formatNickname(name) {
 module.exports = {
   config: {
     name: "welcome",
-    version: "13.3",
+    version: "13.4",
     author: "Excited OVI",
     category: "events"
   },
@@ -67,7 +67,7 @@ module.exports = {
     globalData,
     getLang
   }) => {
-    if (global.botStopped) return;
+    // Welcome jay bot off thakleo, just welcome.
     if (event.logMessageType !== "log:subscribe") return;
 
     const { threadID } = event;
