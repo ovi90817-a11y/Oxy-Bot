@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.8",
+    version: "12.9",
     author: "Excited OVI",
     category: "events"
   },
@@ -553,10 +553,14 @@ async function createWelcomeCard({
         .filter(name => /^welcome-template.*\.(jpg|jpeg|png)$/i.test(name))
         .sort();
     }
-    const useTemplate = templateFiles.length &&
-      Math.random() < templateFiles.length / (templateFiles.length + 1);
-    if (useTemplate) {
-      const picked = templateFiles[Math.floor(Math.random() * templateFiles.length)];
+    // Round-robin: every welcome uses the next design, so all pictures
+    // come one after another instead of repeating the same one.
+    const designs = [...templateFiles, "__pink__"];
+    global.__welcomeDesignIndex = (global.__welcomeDesignIndex || 0) % designs.length;
+    const pickedDesign = designs[global.__welcomeDesignIndex];
+    global.__welcomeDesignIndex++;
+    if (pickedDesign !== "__pink__") {
+      const picked = pickedDesign;
       const templatePath = path.join(assetsDir, picked);
       const template = await loadImage(templatePath);
       if (picked === "welcome-template.jpg") {
