@@ -1,8 +1,8 @@
 module.exports = {
 	config: {
 		name: "unsend",
-		aliases: ["u", "uns", "r"],
-		version: "1.2",
+		aliases: ["uns", "r"],
+		version: "1.3",
 		author: "Excited OVI",
 		countDown: 5,
 		role: 0,

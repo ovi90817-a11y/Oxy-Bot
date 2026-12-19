@@ -15,6 +15,8 @@ async function run(ctx) {
   if (!targetID) return;
 
   let text = String(event.body || "");
+  // Other commands (-uid @member etc.) must not set a nickname.
+  if (/^-/.test(text.trim()) && !/^-setnick\b/i.test(text.trim())) return;
   text = text.replace(/^-setnick\b/i, " ");
   for (const name of Object.values(mentions)) {
     text = text.split("@" + name).join(" ").split(name).join(" ");
@@ -48,7 +50,7 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "setnick",
-    version: "1.3",
+    version: "1.4",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
