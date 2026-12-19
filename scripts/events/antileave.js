@@ -3,7 +3,7 @@ const { getTime } = global.utils;
 module.exports = {
   config: {
     name: "antileave",
-    version: "2.5",
+    version: "2.6",
     author: "Excited OVI",
     category: "events"
   },
@@ -35,10 +35,17 @@ module.exports = {
 🔄 Added back 😇`
       };
 
-      try {
-        await api.addUserToGroup(leftID, threadID);
-        await message.send(form);
-      } catch (err) {}
+      let added = false;
+      for (let i = 0; i < 3 && !added; i++) {
+        try {
+          await api.addUserToGroup(leftID, threadID);
+          const info = await api.getThreadInfo(threadID);
+          added = (info.participantIDs || []).map(String).includes(String(leftID));
+        } catch (err) {}
+        if (!added) await new Promise(r => setTimeout(r, 2000));
+      }
+      if (added) await message.send(form);
+      else await message.send(`😹 ${boldName} tried to leave...\n❌ Add back করা যায়নি। Bot-কে group admin বানাও, তাহলে add দিতে পারবে।`);
     }
   }
 };
