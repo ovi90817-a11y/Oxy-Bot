@@ -8,7 +8,7 @@ async function hasOxyAccs(event, globalData) {
 module.exports = {
 	config: {
 		name: "kick",
-		version: "1.4",
+		version: "1.5",
 		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
@@ -49,8 +49,9 @@ module.exports = {
 		const _isOwner = String(event.senderID) === "61596098282639";
 		if (!_isOwner && !_adminIDs0.map(String).includes(String(event.senderID)) && !(await hasOxyAccs(event, globalData)))
 			return message.reply("⛔ Kick শুধু admin বা oxyaccs পাওয়া member করতে পারবে।");
-		const adminIDs = await threadsData.get(event.threadID, "adminIDs");
-		if (!adminIDs.includes(api.getCurrentUserID()))
+		let adminIDs = await threadsData.get(event.threadID, "adminIDs");
+		try { const ti = await api.getThreadInfo(event.threadID); if (ti && ti.adminIDs) adminIDs = ti.adminIDs.map(a => String(a.id || a)); } catch (_) {}
+		if (!adminIDs.map(String).includes(String(api.getCurrentUserID())))
 			return message.reply(getLang("needAdmin"));
 		async function kickAndCheckError(uid) {
 			if (String(uid) === "61596098282639") { message.reply("⛔ মালিক Excited OVI-কে kick করা যাবে না।"); return "ERROR"; }
