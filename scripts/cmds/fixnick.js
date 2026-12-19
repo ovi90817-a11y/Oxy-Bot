@@ -8,7 +8,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 module.exports = {
   config: {
     name: "fixnick",
-    version: "1.0",
+    version: "1.1",
     author: "Excited OVI",
     countDown: 10,
     role: 2,
@@ -30,11 +30,22 @@ module.exports = {
 
     await message.reply(`⏳ ${ids.length} jon-er nickname thik korchi...`);
 
+    const nameMap = {};
+    for (const u of info.userInfo || []) {
+      if (u && u.id && u.name) nameMap[String(u.id)] = u.name;
+    }
     let done = 0, failed = 0;
     for (const id of ids) {
       if (global.botStopped) break;
       try {
-        const name = await usersData.getName(id);
+        let name = nameMap[id];
+        if (!name) {
+          try {
+            const ui = await api.getUserInfo(id);
+            name = ui?.[id]?.name || ui?.name;
+          } catch (e) {}
+        }
+        if (!name) name = await usersData.getName(id);
         if (!name) { failed++; continue; }
         await api.changeNickname(formatNickname(name), event.threadID, id);
         done++;
