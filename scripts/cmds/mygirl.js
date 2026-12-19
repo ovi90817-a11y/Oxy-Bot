@@ -10,13 +10,13 @@ module.exports.config = {
   name: "mygirl",
   version: "1.7",
   role: 0,
-  author: "MahMUD",
+  author: "Excited OVI",
   category: "fun",
   cooldowns: 5
 };
 
 module.exports.onStart = async ({ event, api, args }) => {
-  const obfuscatedAuthor = String.fromCharCode(77, 97, 104, 77, 85, 68); 
+  const obfuscatedAuthor = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73); 
     if (module.exports.config.author !== obfuscatedAuthor) {
       return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
     }
@@ -45,6 +45,6 @@ module.exports.onStart = async ({ event, api, args }) => {
 
   } catch (error) {
     console.error(error);
-    api.sendMessage("🥹error, contact MahMUD.", event.threadID, event.messageID);
+    api.sendMessage("🥹error, Contact Excited OVI.", event.threadID, event.messageID);
   }
 };

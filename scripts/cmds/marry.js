@@ -12,7 +12,7 @@ module.exports = {
                 name: "marry",
                 aliases: ["biye"],
                 version: "5.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 10,
                 role: 0,
                 description: {
@@ -35,12 +35,12 @@ module.exports = {
                 vi: {
                         noTarget: "× Cưng ơi, hãy gắn thẻ ai đó để kết hôn đi! 💍",
                         success: "Ảnh kết hôn của cưng đây! 🙈",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ.\n•WhatsApp: 01836298139"
+                        error: "× Lỗi: %1. Liên hệ Excited OVI để hỗ trợ.\n•WhatsApp: 01930177797"
                 }
         },
 
         onStart: async function ({ api, event, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

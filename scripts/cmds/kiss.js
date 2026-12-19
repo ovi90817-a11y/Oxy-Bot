@@ -12,7 +12,7 @@ module.exports = {
                 name: "kiss",
                 aliases: ["চুমা", "কিস"],
                 version: "5.7",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 5,
                 role: 0,
                 description: {
@@ -33,7 +33,7 @@ module.exports = {
                         noTarget: "× বেবি, কিস করার জন্য কাউকে তো মেনশন দাও! 💋",
                         wait: "তোমার কিস ইমেজটি তৈরি করছি... একটু অপেক্ষা করো বেবি! <😘",
                         success: "এই নাও তোমাদের কিস ইমেজ বেবি! 🙈",
-                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact MahMUD।"
+                        error: "× সমস্যা হয়েছে: %1। প্রয়োজনে Contact Excited OVI।"
                 },
                 en: {
                         noTarget: "× Baby, please mention someone to kiss! 💋",
@@ -45,12 +45,12 @@ module.exports = {
                         noTarget: "× Cưng ơi, hãy gắn thẻ ai đó để hôn đi! 💋",
                         wait: "Đang tạo hình ảnh hôn cho cưng... Chờ chút nhé! <😘",
                         success: "Ảnh hôn của cưng đây! 🙈",
-                        error: "× Lỗi: %1. Liên hệ MahMUD để hỗ trợ."
+                        error: "× Lỗi: %1. Liên hệ Excited OVI để hỗ trợ."
                 }
         },
 
         onStart: async function ({ api, event, message, getLang }) {
-                const authorName = String.fromCharCode(77, 97, 104, 77, 85, 68);
+                const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }

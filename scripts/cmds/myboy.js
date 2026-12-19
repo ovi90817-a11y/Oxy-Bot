@@ -48,7 +48,7 @@ module.exports = {
   config: {
     name: "myboy",
     version: "2.0",
-    author: "Inno Alt",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Couple canvas - myboy",

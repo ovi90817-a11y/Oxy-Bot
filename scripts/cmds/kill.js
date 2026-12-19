@@ -10,7 +10,7 @@ module.exports = {
     name: "kill",
     aliases: ["killed"],
     version: "3.0",
-    author: "Inno Alt",
+    author: "Excited OVI",
     role: 0,
     countDown: 5,
     shortDescription: "Make a kidnap-style image",

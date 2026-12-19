@@ -7,7 +7,7 @@ module.exports.config = {
   name: "leaderboard",
   aliases: ["lb", "top"],
   version: "6.0",
-  author: "MOHAMMAD AKASH",
+  author: "Excited OVI",
   countDown: 10,
   role: 0,
   shortDescription: "Top 10 richest users",

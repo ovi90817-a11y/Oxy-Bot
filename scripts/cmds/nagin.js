@@ -67,7 +67,7 @@ module.exports = {
     name: "myex",
     aliases: ["ex", "nagin"],
     version: "2.0.1",
-    author: "Inno Alt",
+    author: "Excited OVI",
     countDown: 5,
     role: 0,
     shortDescription: "Snake/Nagin canvas using target UID pfp",

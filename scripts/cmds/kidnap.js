@@ -15,7 +15,7 @@ module.exports = {
     name: "kidnap",
     aliases: ["kdnp"],
     version: "4.3",
-    author: "Inno Alt",
+    author: "Excited OVI",
     role: 0,
     countDown: 5,
     shortDescription: "Make a kidnap-style image",

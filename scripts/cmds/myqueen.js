@@ -28,7 +28,7 @@ async function drawQueen(filePath,user1,user2,name1,name2){
 }
 
 module.exports = {
- config:{name:"myqueen",version:"1.8",author:"MahMUD",category:"love",guide:"{pn} @mention | reply | UID"},
+ config:{name:"myqueen",version:"1.8",author:"Excited OVI",category:"love",guide:"{pn} @mention | reply | UID"},
  onStart: async function({api,usersData,event,args}){
   const senderID=event.senderID; let target;
   const mention=event.mentions?Object.keys(event.mentions)[0]:null;

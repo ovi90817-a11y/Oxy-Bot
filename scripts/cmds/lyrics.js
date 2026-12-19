@@ -4,7 +4,7 @@ module.exports = {
         config: {
                 name: "lyrics",
                 version: "3.0",
-                author: "MahMUD",
+                author: "Excited OVI",
                 countDown: 10,
                 role: 0,
                 description: {

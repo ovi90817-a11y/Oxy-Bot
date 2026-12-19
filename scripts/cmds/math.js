@@ -57,7 +57,7 @@ module.exports = {
   config: {
     name: "math",
     version: "1.0",
-    author: "MOHAMMAD AKASH",
+    author: "Excited OVI",
     role: 0,
     category: "economy",
     shortDescription: "Math Game (Reply Based)"

@@ -5,7 +5,7 @@ module.exports = {
     name: "manga",
     aliases: ["man", "ani-manga"],
     version: "1.0",
-    author: "nexo_here",
+    author: "Excited OVI",
     countDown: 0,
     role: 0,
     description: "Search Manga info using AniList API",
