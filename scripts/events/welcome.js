@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.3",
+    version: "12.4",
     author: "Excited OVI",
     category: "events"
   },
@@ -192,7 +192,7 @@ module.exports = {
           participantIDs = info?.participantIDs || [];
         }
         const ids = participantIDs.filter(id => String(id) !== botID);
-        let body = "@everyone সবাই নতুন member-কে welcome করো 🎉";
+        let body = "@everyone sobai notun member ke welcome koro, group e active thako sobai!";
         const mentions = [];
         let i = 0;
         for (const uid of ids) {
