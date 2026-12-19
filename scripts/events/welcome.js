@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.1",
+    version: "12.2",
     author: "Excited OVI",
     category: "events"
   },
@@ -541,6 +541,42 @@ async function createWelcomeCard({
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
+
+  // Template card: user-supplied WELCOME design with the group name below.
+  try {
+    const templatePath = path.join(__dirname, "assets", "welcome-template.jpg");
+    if (await fs.pathExists(templatePath)) {
+      const template = await loadImage(templatePath);
+      ctx.drawImage(template, 0, 0, W, H);
+
+      const bandX = W * 0.355;
+      const bandY = H * 0.765;
+      const bandW = W * 0.60;
+      const bandH = H * 0.065;
+      ctx.fillStyle = "#79d2f2";
+      ctx.fillRect(bandX - 6, H * 0.735, bandW + 12, H * 0.09);
+      ctx.fillStyle = "#ffffff";
+      roundRect(ctx, bandX, bandY, bandW, bandH, 6);
+      ctx.fill();
+
+      const groupLabel = readableText(threadName || "Our Group").toUpperCase();
+      const fitted = fitText(ctx, `WELCOME TO ${groupLabel}`, bandW - 24, 30, 13);
+      ctx.font = `bold ${fitted.size}px "Segoe UI", Arial`;
+      ctx.fillStyle = "#1593c9";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(fitted.text, bandX + bandW / 2, bandY + bandH / 2 + 1);
+
+      const tempPath = path.join(
+        CACHE_DIR,
+        `welcome_${Date.now()}_${newUserID}.png`
+      );
+      await fs.writeFile(tempPath, canvas.toBuffer("image/png"));
+      return tempPath;
+    }
+  } catch (err) {
+    console.error("[WELCOME] Template card error:", err);
+  }
 
   const [newUserImg, inviterImg, groupImg] = await Promise.all([
     getProfileImage(newUserID, api),
