@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.9",
+    version: "13.0",
     author: "Excited OVI",
     category: "events"
   },
@@ -49,6 +49,7 @@ module.exports = {
     event,
     api,
     usersData,
+    globalData,
     getLang
   }) => {
     if (global.botStopped) return;
@@ -184,7 +185,15 @@ module.exports = {
     }
 
     // Mention everyone once so the whole group welcomes the new member(s).
-    if (welcomedAny) {
+    // Owner can turn this off/on with -mention off / -mention on.
+    let everyoneMentionOn = true;
+    try {
+      if (globalData) {
+        const saved = await globalData.get("welcomeEveryoneMention", "data", true);
+        if (typeof saved === "boolean") everyoneMentionOn = saved;
+      }
+    } catch (_) {}
+    if (welcomedAny && everyoneMentionOn) {
       try {
         let participantIDs = event.participantIDs || [];
         if (!participantIDs.length && api.getThreadInfo) {
