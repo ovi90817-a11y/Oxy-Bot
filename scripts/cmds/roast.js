@@ -1,0 +1,4 @@
+const lines=["তুমি এত slow, কচ্ছপও তোমাকে overtake করে হাসে 🐢","তোমার বুদ্ধি দেখে Google-ও search করা বন্ধ করে দিয়েছে 😂","তুমি group-এ আসলেই WiFi signal পালিয়ে যায় 📶","তোমার style দেখে আয়নাও চোখ বন্ধ করে থাকে 🪞","তুমি এত অলস, alarm clock তোমাকে দেখে নিজেই ঘুমিয়ে পড়ে ⏰","তোমার কথা শুনলে mute button নিজে থেকে চাপ পড়ে যায় 🔇","তুমি selfie তুললে camera-ও filter খুঁজতে থাকে 📸","তোমার ভাগ্য এত খারাপ, lottery কিনলে lottery-ই বন্ধ হয়ে যায় 🎟️"];
+module.exports={config:{name:"roast",version:"1.0",author:"Excited OVI",countDown:3,role:0,category:"fun",description:{en:"Funny roast"},guide:{en:"{pn} @member"}},
+onStart:async({event,message})=>{const m=event.mentions||{};const id=Object.keys(m)[0];const name=id?m[id]:"তুমি";
+ await message.reply(`🔥 ${name}, ${lines[Math.floor(Math.random()*lines.length)]}`);}};
