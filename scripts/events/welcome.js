@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.2",
+    version: "12.3",
     author: "Excited OVI",
     category: "events"
   },
@@ -548,6 +548,59 @@ async function createWelcomeCard({
     if (await fs.pathExists(templatePath)) {
       const template = await loadImage(templatePath);
       ctx.drawImage(template, 0, 0, W, H);
+
+      // Top corners: group pic + name on the left, bot owner pic + name on the right.
+      const OWNER_ID = "61596098282639";
+      const [groupImgTop, ownerImgTop] = await Promise.all([
+        getGroupImage(threadID, api),
+        getProfileImage(OWNER_ID, api)
+      ]);
+      const drawTopPill = (x, img, smallLabel, label, alignRight) => {
+        const pillW = 440;
+        const pillH = 64;
+        const pillY = 16;
+        ctx.fillStyle = "rgba(255,255,255,0.90)";
+        roundRect(ctx, x, pillY, pillW, pillH, 32);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(21,147,201,0.55)";
+        ctx.lineWidth = 2;
+        roundRect(ctx, x, pillY, pillW, pillH, 32);
+        ctx.stroke();
+
+        const avatarCX = alignRight ? x + pillW - 38 : x + 38;
+        const avatarCY = pillY + pillH / 2;
+        if (img) {
+          drawCircleAvatar(ctx, img, avatarCX, avatarCY, 26);
+        } else {
+          ctx.fillStyle = "#1593c9";
+          ctx.beginPath();
+          ctx.arc(avatarCX, avatarCY, 26, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = 'bold 24px "Segoe UI", Arial';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label.charAt(0).toUpperCase(), avatarCX, avatarCY + 1);
+        }
+        ctx.strokeStyle = "#1593c9";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(avatarCX, avatarCY, 26, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const textX = alignRight ? x + pillW - 76 : x + 76;
+        ctx.textAlign = alignRight ? "right" : "left";
+        ctx.textBaseline = "middle";
+        ctx.font = 'bold 11px "Segoe UI", Arial';
+        ctx.fillStyle = "#5aa9cf";
+        ctx.fillText(smallLabel, textX, pillY + 19);
+        const fittedName = fitText(ctx, label, pillW - 100, 25, 14);
+        ctx.font = `bold ${fittedName.size}px "Segoe UI", Arial`;
+        ctx.fillStyle = "#0b6fa8";
+        ctx.fillText(fittedName.text, textX, pillY + 43);
+      };
+      drawTopPill(16, groupImgTop, "GROUP", readableText(threadName || "Our Group"), false);
+      drawTopPill(W - 456, ownerImgTop, "BOT OWNER", "Excited OVI", true);
 
       const bandX = W * 0.355;
       const bandY = H * 0.765;
