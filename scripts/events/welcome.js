@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.4",
+    version: "12.5",
     author: "Excited OVI",
     category: "events"
   },
@@ -542,10 +542,22 @@ async function createWelcomeCard({
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
-  // Template card: user-supplied WELCOME design with the group name below.
+  // Template cards: user-supplied WELCOME designs (assets/welcome-template*.jpg/png)
+  // rotate randomly with the built-in pink card, so every design comes up.
+  // Add more same-style template images to assets/ and they join the rotation.
   try {
-    const templatePath = path.join(__dirname, "assets", "welcome-template.jpg");
-    if (await fs.pathExists(templatePath)) {
+    const assetsDir = path.join(__dirname, "assets");
+    let templateFiles = [];
+    if (await fs.pathExists(assetsDir)) {
+      templateFiles = (await fs.readdir(assetsDir))
+        .filter(name => /^welcome-template.*\.(jpg|jpeg|png)$/i.test(name))
+        .sort();
+    }
+    const useTemplate = templateFiles.length &&
+      Math.random() < templateFiles.length / (templateFiles.length + 1);
+    if (useTemplate) {
+      const picked = templateFiles[Math.floor(Math.random() * templateFiles.length)];
+      const templatePath = path.join(assetsDir, picked);
       const template = await loadImage(templatePath);
       ctx.drawImage(template, 0, 0, W, H);
 
