@@ -1,7 +1,7 @@
 exports.config = {
   name: "fork",
   version: "1.0.0",
-  author: "EryXenX",
+  author: "Excited OVI",
   countDown: 0,
   role: 0,
   shortDescription: "Fork Link",

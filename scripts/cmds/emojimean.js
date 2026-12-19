@@ -16,7 +16,7 @@ module.exports = {
 		name: "emojimean",
 		aliases: ["em", "emojimeaning"],
 		version: "1.5",
-		author: "NTKhang",
+		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
 		description: {

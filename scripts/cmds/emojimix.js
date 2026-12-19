@@ -7,7 +7,7 @@ module.exports = {
     name: "emojimix",
     aliases: ["mix"],
     version: "1.0.1",
-    author: "Shaon Ahmed",
+    author: "Excited OVI",
     role: 0,
     shortDescription: {
       en: "Mix two emojis"

@@ -44,7 +44,7 @@ function drawCard(ch, filePath) {
 }
 
 module.exports = {
- config:{ name:"freefire", aliases:["ffqz","ffgame","ffquiz","ff"], version:"1.8", author:"MahMUD", countDown:10, role:0,
+ config:{ name:"freefire", aliases:["ffqz","ffgame","ffquiz","ff"], version:"1.8", author:"Excited OVI", countDown:10, role:0,
   description:{bn:"ফ্রি ফায়ার ক্যারেক্টার দেখে নাম অনুমান করার খেলা",en:"Guess the Free Fire character name by looking at the image",vi:"Đoán tên nhân vật Free Fire"},
   category:"game", guide:{bn:"   {pn}: গেমটি শুরু করতে লিখুন",en:"   {pn}: Type to start the game",vi:"   {pn}: Nhập để bắt đầu"} },
  langs:{

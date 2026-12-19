@@ -9,7 +9,7 @@ module.exports = {
     name: "edit2",
     aliases: ["nanobanana"],
     version: "2.0.0",
-    author: "EryXenX",
+    author: "Excited OVI",
     countDown: 30,
     role: 0,
     shortDescription: "Edit or generate image using Nano Banana 2",

@@ -7,7 +7,7 @@ module.exports = {
     name: "ffinfo",
     aliases: ["freefireinfo", "ffstats"],
     version: "2.4.0",
-    author: "EryXenX",
+    author: "Excited OVI",
     role: 0,
     premium: false,
     description: "Show complete Free Fire player info with styled output",
@@ -114,7 +114,7 @@ ${sig ? sig.replace(/\[B]|\[C]|\[ff[0-9a-f]+]/gi, "") : "None"}
 🎁 Reward: ${enumName(credit.rewardState, "REWARD_STATE_")}
 📆 Period End: ${fmtDate(credit.periodicSummaryEndTime)}
 
-✨ Powered by EryXenX
+✨ Powered by Excited OVI
 `;
 
       await api.editMessage(msg, wait.messageID);

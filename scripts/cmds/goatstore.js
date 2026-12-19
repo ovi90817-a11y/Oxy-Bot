@@ -13,7 +13,7 @@ module.exports = {
     name: "goatstore",
     aliases: ["gs", "cmdstore", "commandstore"],
     version: "21.0.0",
-    author: "rX",
+    author: "Excited OVI",
     role: 2,
     countDown: 15,
     shortDescription: "GoatBot Store — Search, AutoUpdate, Install, Upload, AutoSync",

@@ -1,7 +1,7 @@
 exports.config = {
   name: "group_refresh",
   version: "1.2",
-  author: "MOHAMMAD AKASH",
+  author: "Excited OVI",
   countDown: 0,
   role: 2,
   shortDescription: "Group refresh frog pattern",

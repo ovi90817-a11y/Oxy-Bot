@@ -309,7 +309,7 @@ module.exports = {
     name: "fbcover",
     aliases: ["cover"],
     version: "1.1",
-    author: "MOHAMMAD AKASH",
+    author: "Excited OVI",
     countDown: 10,
     role: 0,
     shortDescription: "Facebook cover generate",
@@ -323,7 +323,7 @@ module.exports = {
 
     if (!input) {
       return api.sendMessage(
-        `⚠ Wrong format!\n\n📌 Usage:\nfbcover v1 - Name - Title - Address - Email - Phone - Color\n\n✅ Example:\nfbcover v2 - Mohammad Akash - Developer - Dhaka - akash@mail.com - 01700000000 - red\n\n🎨 Colors: white, red, blue, green, black, orange, purple, pink, yellow, cyan`,
+        `⚠ Wrong format!\n\n📌 Usage:\nfbcover v1 - Name - Title - Address - Email - Phone - Color\n\n✅ Example:\nfbcover v2 - Excited OVI - Developer - Dhaka - ovi@mail.com - 01700000000 - red\n\n🎨 Colors: white, red, blue, green, black, orange, purple, pink, yellow, cyan`,
         event.threadID, event.messageID
       );
     }
