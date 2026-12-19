@@ -1,0 +1,67 @@
+// Owner mentions a member and writes a name -> bot sets that member's
+// nickname in the format: ⎯͢⎯  𝐍𝐚 ፝֟፝𝐦𝐞🎀
+// Examples: "@Aurora Rae Riya"   or   "-setnick @Aurora Rae Riya"
+const OWNER_ID = "61596098282639";
+const BOT_ID = "61597787847467";
+
+async function run(ctx) {
+  const { event, api, message } = ctx;
+  const { threadID, senderID } = event;
+  if (global.botStopped) return;
+  if (String(senderID) !== OWNER_ID) return;
+
+  const mentions = event.mentions || {};
+  const targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);
+  if (!targetID) return;
+
+  let text = String(event.body || "");
+  text = text.replace(/^-setnick\b/i, " ");
+  for (const name of Object.values(mentions)) {
+    text = text.split("@" + name).join(" ").split(name).join(" ");
+  }
+  const nickName = text.trim().replace(/\s+/g, " ");
+  if (!nickName || /^welcome$/i.test(nickName)) return;
+
+  global.__setNickSeen ??= new Set();
+  const key = `${threadID}:${event.messageID || ""}`;
+  if (event.messageID) {
+    if (global.__setNickSeen.has(key)) return;
+    global.__setNickSeen.add(key);
+    if (global.__setNickSeen.size > 500) global.__setNickSeen.clear();
+  }
+
+  const { formatNickname } = require("../events/welcome.js");
+  const formatted = formatNickname(nickName);
+  try {
+    await api.changeNickname(formatted, threadID, String(targetID));
+    await message.reply(`✅ Nickname set: ${formatted}`);
+  } catch (err) {
+    console.error("[SETNICK] Error:", err);
+    await message.reply("❌ Nickname set করা যায়নি।");
+  }
+}
+
+module.exports = {
+  config: {
+    name: "setnick",
+    version: "1.0",
+    author: "Excited OVI",
+    countDown: 3,
+    role: 2,
+    category: "admin",
+    description: { en: "Mention a member and write a name to set their nickname (owner only)" },
+    guide: { en: "Chat e lekho: @member Name\nOr {pn} @member Name" }
+  },
+
+  onStart: async (ctx) => {
+    if (ctx.event.isGroup === false) return;
+    await run(ctx);
+  },
+
+  onChat: async (ctx) => {
+    const { event } = ctx;
+    if (event.isGroup === false) return;
+    if (!event.mentions || !Object.keys(event.mentions).length) return;
+    await run(ctx);
+  }
+};
