@@ -10,7 +10,7 @@ const CACHE_DIR = path.join(__dirname, "cache");
 module.exports = {
   config: {
     name: "welcome",
-    version: "12.0",
+    version: "12.1",
     author: "Excited OVI",
     category: "events"
   },
@@ -51,6 +51,7 @@ module.exports = {
     usersData,
     getLang
   }) => {
+    if (global.botStopped) return;
     if (event.logMessageType !== "log:subscribe") return;
 
     const { threadID } = event;
@@ -61,6 +62,7 @@ module.exports = {
     const prefix = global.utils.getPrefix(threadID);
     const inviterID = event.author;
     const botID = String(api.getCurrentUserID());
+    let welcomedAny = false;
 
     for (const user of addedMembers) {
       const userID = String(user.userFbId);
@@ -171,12 +173,40 @@ module.exports = {
 
       try {
         await message.send(form);
+        welcomedAny = true;
       } catch (err) {
         console.error("[WELCOME] Send error:", err);
       } finally {
         if (welcomeImagePath) {
           await fs.remove(welcomeImagePath).catch(() => {});
         }
+      }
+    }
+
+    // Mention everyone once so the whole group welcomes the new member(s).
+    if (welcomedAny) {
+      try {
+        let participantIDs = event.participantIDs || [];
+        if (!participantIDs.length && api.getThreadInfo) {
+          const info = await api.getThreadInfo(threadID);
+          participantIDs = info?.participantIDs || [];
+        }
+        const ids = participantIDs.filter(id => String(id) !== botID);
+        let body = "@everyone সবাই নতুন member-কে welcome করো 🎉";
+        const mentions = [];
+        let i = 0;
+        for (const uid of ids) {
+          if (body.length <= i) body += "!";
+          let fromIndex = 0;
+          if (body.slice(0, i).lastIndexOf(body[i]) !== -1) fromIndex = i;
+          mentions.push({ tag: body[i], id: uid, fromIndex });
+          i++;
+        }
+        const payload = mentions.length ? { body, mentions } : body;
+        if (api.sendMessage) await api.sendMessage(payload, threadID);
+        else await message.send(payload);
+      } catch (err) {
+        console.error("[WELCOME] Everyone mention error:", err);
       }
     }
   }
