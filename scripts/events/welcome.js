@@ -17,7 +17,7 @@ function toMathBold(text) {
   });
 }
 function formatNickname(name) {
-  const clean = String(name || "").trim().replace(/\s+/g, " ");
+  const clean = String(name || "").trim().replace(/^@+/, "").replace(/\s+/g, " ");
   const chars = [...clean];
   const head = chars.slice(0, 2).join("");
   const tail = chars.slice(2).join("");
@@ -30,7 +30,7 @@ function formatNickname(name) {
 module.exports = {
   config: {
     name: "welcome",
-    version: "13.1",
+    version: "13.2",
     author: "Excited OVI",
     category: "events"
   },
