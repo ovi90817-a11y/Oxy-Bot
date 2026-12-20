@@ -14,8 +14,10 @@ async function setThreadStopped(event, globalData, value, api) {
   global.__stoppedThreads = stopped;
 }
 module.exports = {
-  config: { name: "start", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  config: { name: "start", aliases: ["start2"], version: "2.2", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
+    const _want2 = /^-start2\b/i.test((event.body||"").trim());
+    if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) && here) {
       await setThreadStopped(event, globalData, false, api);
@@ -35,13 +37,15 @@ module.exports = {
   // Bare "stop"/"start" (no prefix): owner = everywhere, oxyaccs member = this group.
   onChat: async ({ event, message, globalData, api }) => {
     const body = (event.body || "").trim().toLowerCase();
-    if (body !== "stop" && body !== "start") return;
+    if (!["stop","start","stop2","start2"].includes(body)) return;
+    const _want2 = body.endsWith("2");
+    if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
-      if (body === "stop" && !global.botStopped) {
+      if (body.startsWith("stop") && !global.botStopped) {
         global.botStopped = true;
         try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), true, "data"); } catch (_) {}
         await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
-      } else if (body === "start" && global.botStopped) {
+      } else if (body.startsWith("start") && global.botStopped) {
         global.botStopped = false;
         try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), false, "data"); } catch (_) {}
         await message.reply("▶️ Bot আবার চালু হলো!");
@@ -49,7 +53,7 @@ module.exports = {
       return;
     }
     if (!(await hasAccess(event, globalData, api))) return;
-    if (body === "stop") {
+    if (body.startsWith("stop")) {
       await setThreadStopped(event, globalData, true, api);
       await message.reply("⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
     } else {

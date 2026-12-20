@@ -2,9 +2,11 @@
 // Member with oxyaccs in this group: -stop stops the bot in this group only.
 const OWNER_ID = "61596098282639";
 module.exports = {
-  config: { name: "stop", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  config: { name: "stop", aliases: ["stop2"], version: "2.2", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
     const _bid = String(api.getCurrentUserID());
+    const _want2 = /^-stop2\b/i.test((event.body||"").trim());
+    if (_want2 !== (_bid === "61597675445340")) return;
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) && here) {
       let stopped = {};
