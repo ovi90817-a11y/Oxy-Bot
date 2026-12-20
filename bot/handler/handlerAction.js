@@ -116,7 +116,7 @@ module.exports = (
       .map(String).includes(String(event.senderID));
     const _isOwnerStart =
       ((String(event.senderID) === "61596098282639" || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) || _hasOxyAccs) &&
-      (/^-start\b/.test(_body) || _body === "start");
+      (/^-start2?\b/.test(_body) || _body === "start" || _body === "start2");
     const _stoppedHere = global.botStopped || _threadStopped;
     // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
     // trigger, autoreact, adminmention, autolink, owner reply...), command
@@ -139,8 +139,8 @@ module.exports = (
       case "message_reply":
       case "message_unsend": {
         if (!_stoppedHere) { onFirstChat(); runOnChatOnce(); onStart(); onReply(); }
-        else if (_isOwnerStart && _body === "start") { runOnChatOnce(); } // bare start: start.js onChat restarts
-        else if (_isOwnerStart && /^-start\b/.test(_body)) { onStart(); }
+        else if (_isOwnerStart && (_body === "start" || _body === "start2")) { runOnChatOnce(); } // bare start: start.js onChat restarts
+        else if (_isOwnerStart && /^-start2?\b/.test(_body)) { onStart(); }
         break;
       }
 
