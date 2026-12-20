@@ -73,6 +73,12 @@ const config = require(dirConfig);
 // Second bot instance from same repo: BOT_NICKNAME env overrides nickNameBot
 if (process.env.BOT_NICKNAME)
 	config.nickNameBot = process.env.BOT_NICKNAME;
+// BOT_EXTRA_OWNER env adds an extra owner for this instance only
+if (process.env.BOT_EXTRA_OWNER) {
+	config.adminBot = config.adminBot || [];
+	if (!config.adminBot.map(String).includes(String(process.env.BOT_EXTRA_OWNER)))
+		config.adminBot.push(String(process.env.BOT_EXTRA_OWNER));
+}
 if (config.whiteListMode?.whiteListIds && Array.isArray(config.whiteListMode.whiteListIds))
 	config.whiteListMode.whiteListIds = config.whiteListMode.whiteListIds.map(id => id.toString());
 const configCommands = require(dirConfigCommands);
