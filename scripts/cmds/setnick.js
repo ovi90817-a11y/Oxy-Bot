@@ -10,7 +10,7 @@ async function run(ctx) {
   if (global.botStopped) return;
   if (String(senderID) !== OWNER_ID) {
     let access = global.__oxyAccess || {};
-    try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+    try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
     if (!(access[String(threadID)] || []).map(String).includes(String(senderID))) return;
   }
 

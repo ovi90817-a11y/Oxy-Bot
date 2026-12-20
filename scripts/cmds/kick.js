@@ -1,7 +1,7 @@
 
-async function hasOxyAccs(event, globalData) {
+async function hasOxyAccs(event, globalData, api) {
   let access = global.__oxyAccess || {};
-  try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+  try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
   return (access[String(event.threadID)] || []).map(String).includes(String(event.senderID));
 }
 
@@ -47,7 +47,7 @@ module.exports = {
 	onStart: async function ({ message, event, args, threadsData, api, getLang, globalData }) {
 		const _adminIDs0 = await threadsData.get(event.threadID, "adminIDs");
 		const _isOwner = String(event.senderID) === "61596098282639";
-		if (!_isOwner && !_adminIDs0.map(String).includes(String(event.senderID)) && !(await hasOxyAccs(event, globalData)))
+		if (!_isOwner && !_adminIDs0.map(String).includes(String(event.senderID)) && !(await hasOxyAccs(event, globalData, api)))
 			return message.reply("⛔ Kick শুধু admin বা oxyaccs পাওয়া member করতে পারবে।");
 		let adminIDs = await threadsData.get(event.threadID, "adminIDs");
 		try { const ti = await api.getThreadInfo(event.threadID); if (ti && ti.adminIDs) adminIDs = ti.adminIDs.map(a => String(a.id || a)); } catch (_) {}

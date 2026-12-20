@@ -2,11 +2,14 @@
 // -oxyaccs @member   (grant)   -oxyaccs remove @member   -oxyaccs list
 const OWNER_ID = "61596098282639";
 module.exports = {
-  config: { name: "oxyaccs", aliases: ["oxyaccess"], version: "1.2", author: "Excited OVI",
+  config: { name: "oxyaccs", aliases: ["oxyaccess"], version: "1.3", author: "Excited OVI",
     countDown: 3, role: 2, category: "admin",
     description: { en: "Give a member bot on/off access in this group (owner only)" },
     guide: { en: "{pn} @member | {pn} remove @member | {pn} list" } },
-  onStart: async ({ event, message, args, globalData }) => {
+  onStart: async ({ event, message, args, globalData, api }) => {
+    const _botID = String(api.getCurrentUserID());
+    const _mentionedBots = Object.keys(event.mentions || {}).map(String).filter(id => ["61597787847467","61597675445340"].includes(id));
+    if (_mentionedBots.length && !_mentionedBots.includes(_botID)) return;
     if (String(event.senderID) !== OWNER_ID) return;
     // Remote: -oxyaccs <groupID> <userID>  |  -oxyaccs remove <groupID> <userID>
     const nums = (args || []).filter(a => /^\d{6,}$/.test(String(a)));
@@ -14,12 +17,12 @@ module.exports = {
     const threadID = remote ? String(nums[0]) : String(event.threadID);
     const remoteUserID = remote ? String(nums[1]) : null;
     let access = {};
-    try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+    try { access = await globalData.get("oxyAccess_" + _botID, "data", {}) || {}; } catch (_) {}
     access[threadID] = access[threadID] || [];
-    const save = async () => { try { await globalData.get("oxyAccess", "data", {}); await globalData.set("oxyAccess", access, "data"); } catch (_) {} };
+    const save = async () => { try { await globalData.get("oxyAccess_" + _botID, "data", {}); await globalData.set("oxyAccess_" + _botID, access, "data"); } catch (_) {} };
     global.__oxyAccess = access;
     const mentions = event.mentions || {};
-    const targetID = remoteUserID || Object.keys(mentions)[0];
+    const targetID = remoteUserID || Object.keys(mentions).find(id => !["61597787847467","61597675445340"].includes(String(id)));
     const mode = String(args?.[0] || "").toLowerCase();
     if (mode === "list") {
       if (!access[threadID].length) return message.reply("এই group-এ কাউকে oxyaccs দেওয়া হয়নি।");

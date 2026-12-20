@@ -5,14 +5,14 @@ module.exports = {
     countDown: 3, role: 2, category: "admin",
     description: { en: "Start bot in a group by threadID, from anywhere (owner only)" },
     guide: { en: "{pn} <threadID>" } },
-  onStart: async ({ event, message, args, globalData }) => {
+  onStart: async ({ event, message, args, globalData, api }) => { const _k="botStoppedThreads_"+String(api.getCurrentUserID());
     if (String(event.senderID) !== OWNER_ID) return;
     const arg = String(args?.[0] || "");
     if (!/^\d{6,}$/.test(arg)) return message.reply("এভাবে লিখো: -startgroup <group-এর threadID>");
     let stopped = {};
-    try { stopped = await globalData.get("botStoppedThreads", "data", {}) || {}; } catch (_) {}
+    try { stopped = await globalData.get(_k, "data", {}) || {}; } catch (_) {}
     delete stopped[String(arg)];
-    try { await globalData.get("botStoppedThreads", "data", {}); await globalData.set("botStoppedThreads", stopped, "data"); } catch (_) {}
+    try { await globalData.get(_k, "data", {}); await globalData.set(_k, stopped, "data"); } catch (_) {}
     global.__stoppedThreads = stopped;
     await message.reply("▶️ ওই group-এ bot আবার চালু হলো!");
   }

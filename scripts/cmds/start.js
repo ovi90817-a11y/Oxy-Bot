@@ -1,39 +1,39 @@
 // Owner: -start starts the bot everywhere.
 // Member with oxyaccs in this group: -start starts the bot in this group only.
 const OWNER_ID = "61596098282639";
-async function hasAccess(event, globalData) {
+async function hasAccess(event, globalData, api) {
   let access = global.__oxyAccess || {};
-  try { access = await globalData.get("oxyAccess", "data", {}) || {}; } catch (_) {}
+  try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
   return (access[String(event.threadID)] || []).map(String).includes(String(event.senderID));
 }
-async function setThreadStopped(event, globalData, value) {
+async function setThreadStopped(event, globalData, value, api) {
   let stopped = {};
-  try { stopped = await globalData.get("botStoppedThreads", "data", {}) || {}; } catch (_) {}
+  try { stopped = await globalData.get("botStoppedThreads_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
   if (value) stopped[String(event.threadID)] = true; else delete stopped[String(event.threadID)];
-  try { await globalData.get("botStoppedThreads", "data", {}); await globalData.set("botStoppedThreads", stopped, "data"); } catch (_) {}
+  try { await globalData.get("botStoppedThreads_" + String(api.getCurrentUserID()), "data", {}); await globalData.set("botStoppedThreads_" + String(api.getCurrentUserID()), stopped, "data"); } catch (_) {}
   global.__stoppedThreads = stopped;
 }
 module.exports = {
   config: { name: "start", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
-  onStart: async ({ event, message, globalData, args }) => {
+  onStart: async ({ event, message, globalData, args, api }) => {
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
     if (String(event.senderID) === OWNER_ID && here) {
-      await setThreadStopped(event, globalData, false);
+      await setThreadStopped(event, globalData, false, api);
       return message.reply("▶️ এই group-এ bot আবার চালু হলো!");
     }
     if (String(event.senderID) === OWNER_ID) {
       global.botStopped = false;
       try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
-      await setThreadStopped(event, globalData, false);
+      await setThreadStopped(event, globalData, false, api);
       return message.reply("▶️ Bot আবার চালু হলো!");
     }
-    if (!(await hasAccess(event, globalData)))
+    if (!(await hasAccess(event, globalData, api)))
       return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
-    await setThreadStopped(event, globalData, false);
+    await setThreadStopped(event, globalData, false, api);
     await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
   },
   // Bare "stop"/"start" (no prefix): owner = everywhere, oxyaccs member = this group.
-  onChat: async ({ event, message, globalData }) => {
+  onChat: async ({ event, message, globalData, api }) => {
     const body = (event.body || "").trim().toLowerCase();
     if (body !== "stop" && body !== "start") return;
     if (String(event.senderID) === OWNER_ID) {
@@ -48,12 +48,12 @@ module.exports = {
       }
       return;
     }
-    if (!(await hasAccess(event, globalData))) return;
+    if (!(await hasAccess(event, globalData, api))) return;
     if (body === "stop") {
-      await setThreadStopped(event, globalData, true);
+      await setThreadStopped(event, globalData, true, api);
       await message.reply("⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
     } else {
-      await setThreadStopped(event, globalData, false);
+      await setThreadStopped(event, globalData, false, api);
       await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
     }
   }
