@@ -103,7 +103,7 @@ module.exports = (
       const _nowSync = Date.now();
       if (globalData && (!global.__botStoppedSyncAt || _nowSync - global.__botStoppedSyncAt > 2000)) {
         global.__botStoppedSyncAt = _nowSync;
-        const _shared = await globalData.get("botStopped", "data", false);
+        const _bid0 = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || ""); const _shared = await globalData.get("botStopped_" + _bid0, "data", false);
         if (typeof _shared === "boolean") global.botStopped = _shared;
         const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || ""); global.__oxyAccess = await globalData.get("oxyAccess_" + _bid, "data", {}) || {};
         global.__stoppedThreads = await globalData.get("botStoppedThreads_" + _bid, "data", {}) || {};
@@ -115,7 +115,7 @@ module.exports = (
     const _hasOxyAccs = ((global.__oxyAccess || {})[String(event.threadID)] || [])
       .map(String).includes(String(event.senderID));
     const _isOwnerStart =
-      (String(event.senderID) === "61596098282639" || _hasOxyAccs) &&
+      ((String(event.senderID) === "61596098282639" || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) || _hasOxyAccs) &&
       (/^-start\b/.test(_body) || _body === "start");
     const _stoppedHere = global.botStopped || _threadStopped;
     // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
