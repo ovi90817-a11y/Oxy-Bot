@@ -105,8 +105,8 @@ module.exports = (
         global.__botStoppedSyncAt = _nowSync;
         const _shared = await globalData.get("botStopped", "data", false);
         if (typeof _shared === "boolean") global.botStopped = _shared;
-        global.__oxyAccess = await globalData.get("oxyAccess", "data", {}) || {};
-        global.__stoppedThreads = await globalData.get("botStoppedThreads", "data", {}) || {};
+        const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || ""); global.__oxyAccess = await globalData.get("oxyAccess_" + _bid, "data", {}) || {};
+        global.__stoppedThreads = await globalData.get("botStoppedThreads_" + _bid, "data", {}) || {};
       }
     } catch (_) {}
 
