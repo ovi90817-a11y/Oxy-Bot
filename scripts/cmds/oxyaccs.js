@@ -10,7 +10,7 @@ module.exports = {
     const _botID = String(api.getCurrentUserID());
     const _mentionedBots = Object.keys(event.mentions || {}).map(String).filter(id => ["61597787847467","61597675445340"].includes(id));
     if (_mentionedBots.length && !_mentionedBots.includes(_botID)) return;
-    if (String(event.senderID) !== OWNER_ID) return;
+    if (!(String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
     // Remote: -oxyaccs <groupID> <userID>  |  -oxyaccs remove <groupID> <userID>
     const nums = (args || []).filter(a => /^\d{6,}$/.test(String(a)));
     const remote = nums.length >= 2;

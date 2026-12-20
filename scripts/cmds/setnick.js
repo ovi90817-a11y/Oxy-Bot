@@ -8,7 +8,7 @@ async function run(ctx) {
   const { event, api, message, globalData } = ctx;
   const { threadID, senderID } = event;
   if (global.botStopped) return;
-  if (String(senderID) !== OWNER_ID) {
+  if (!(String(senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
     let access = global.__oxyAccess || {};
     try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
     if (!(access[String(threadID)] || []).map(String).includes(String(senderID))) return;

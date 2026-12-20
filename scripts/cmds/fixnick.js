@@ -19,7 +19,7 @@ module.exports = {
 
   onStart: async ({ event, api, message, usersData, globalData }) => {
     if (global.botStopped) return;
-    if (String(event.senderID) !== OWNER_ID) {
+    if (!(String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       let access = global.__oxyAccess || {};
       try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
       if (!(access[String(event.threadID)] || []).map(String).includes(String(event.senderID))) return;

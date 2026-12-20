@@ -10,7 +10,7 @@ async function run(ctx) {
   const { event, api, message, usersData, threadsData } = ctx;
   const { threadID, senderID } = event;
   if (global.botStopped) return;
-  if (String(senderID) !== OWNER_ID) return;
+  if (!(String(senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
 
   const mentions = event.mentions || {};
   const targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);

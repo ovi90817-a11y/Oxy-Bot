@@ -16,7 +16,7 @@ module.exports = {
   },
 
   onStart: async ({ event, message, args, globalData }) => {
-    if (String(event.senderID) !== OWNER_ID) {
+    if (!(String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
     }
     const arg = String((args && args[0]) || "").toLowerCase();

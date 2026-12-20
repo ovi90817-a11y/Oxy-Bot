@@ -17,7 +17,7 @@ module.exports = {
 
   onStart: async function ({ message, args, prefix, api, event }) {
     // Owner-only: command list/menu শুধু মালিক Excited OVI দেখতে পারবে।
-    if (String(event.senderID) !== "61596098282639") {
+    if (!((String(event.senderID) === "61596098282639" || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       return message.reply("⛔ এই command শুধু মালিক Excited OVI ব্যবহার করতে পারবে।");
     }
     const allCommands = global.GoatBot.commands;

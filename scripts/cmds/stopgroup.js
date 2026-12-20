@@ -14,7 +14,7 @@ module.exports = {
     description: { en: "Stop bot in a group by threadID, from anywhere (owner only)" },
     guide: { en: "{pn} <threadID> | {pn} list" } },
   onStart: async ({ event, message, args, globalData, api }) => {
-    if (String(event.senderID) !== OWNER_ID) return;
+    if (!(String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
     const arg = String(args?.[0] || "");
     if (arg === "list") {
       let stopped = {};

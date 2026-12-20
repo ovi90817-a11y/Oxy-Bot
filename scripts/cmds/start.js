@@ -17,13 +17,13 @@ module.exports = {
   config: { name: "start", version: "2.1", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
-    if (String(event.senderID) === OWNER_ID && here) {
+    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) && here) {
       await setThreadStopped(event, globalData, false, api);
       return message.reply("▶️ এই group-এ bot আবার চালু হলো!");
     }
-    if (String(event.senderID) === OWNER_ID) {
+    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       global.botStopped = false;
-      try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
+      try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), false, "data"); } catch (_) {}
       await setThreadStopped(event, globalData, false, api);
       return message.reply("▶️ Bot আবার চালু হলো!");
     }
@@ -36,14 +36,14 @@ module.exports = {
   onChat: async ({ event, message, globalData, api }) => {
     const body = (event.body || "").trim().toLowerCase();
     if (body !== "stop" && body !== "start") return;
-    if (String(event.senderID) === OWNER_ID) {
+    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       if (body === "stop" && !global.botStopped) {
         global.botStopped = true;
-        try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
+        try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), true, "data"); } catch (_) {}
         await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
       } else if (body === "start" && global.botStopped) {
         global.botStopped = false;
-        try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", false, "data"); } catch (_) {}
+        try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), false, "data"); } catch (_) {}
         await message.reply("▶️ Bot আবার চালু হলো!");
       }
       return;

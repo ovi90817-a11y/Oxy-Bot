@@ -6,7 +6,7 @@ module.exports = {
   onStart: async ({ event, message, globalData, args, api }) => {
     const _bid = String(api.getCurrentUserID());
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
-    if (String(event.senderID) === OWNER_ID && here) {
+    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) && here) {
       let stopped = {};
       try { stopped = await globalData.get("botStoppedThreads_" + _bid, "data", {}) || {}; } catch (_) {}
       stopped[String(event.threadID)] = true;
@@ -14,9 +14,9 @@ module.exports = {
       global.__stoppedThreads = stopped;
       return message.reply("⏸️ শুধু এই group-এ bot বন্ধ করা হলো। চালু করতে -start here লিখো।");
     }
-    if (String(event.senderID) === OWNER_ID) {
+    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       global.botStopped = true;
-      try { await globalData.get("botStopped", "data", false); await globalData.set("botStopped", true, "data"); } catch (_) {}
+      try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), true, "data"); } catch (_) {}
       return message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
     }
     let access = global.__oxyAccess || {};

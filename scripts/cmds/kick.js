@@ -46,7 +46,7 @@ module.exports = {
 
 	onStart: async function ({ message, event, args, threadsData, api, getLang, globalData }) {
 		const _adminIDs0 = await threadsData.get(event.threadID, "adminIDs");
-		const _isOwner = String(event.senderID) === "61596098282639";
+		const _isOwner = (String(event.senderID) === "61596098282639" || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)));
 		if (!_isOwner && !_adminIDs0.map(String).includes(String(event.senderID)) && !(await hasOxyAccs(event, globalData, api)))
 			return message.reply("⛔ Kick শুধু admin বা oxyaccs পাওয়া member করতে পারবে।");
 		let adminIDs = await threadsData.get(event.threadID, "adminIDs");
