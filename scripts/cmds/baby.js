@@ -29,7 +29,9 @@ function cleanNames(text) {
         .replace(/সুমন/g, "Ovi")
         .replace(/সিজু/g, "Ovi")
         .replace(/আকাশ/g, "Ovi")
+        .replace(/(?<![\u0980-\u09FF])শান্ত(?=র|কে|রই|[\s.,!?…]|$)/g, "ওভি")
         .replace(/\b(mim|sumon|sizu|sizuka|akash|mahmud|eryxenx|dipto|aryan|mugdho|xalman|shaon|rakib)\b/gi, "Ovi")
+        .replace(/\b(?:shanto|santo)(?=r\b|ke\b|[\s.,!?…]|$)/gi, "Ovi")
         .replace(/01836298139/g, "01930177797");
 }
 
