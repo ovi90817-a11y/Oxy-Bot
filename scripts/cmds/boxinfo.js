@@ -43,7 +43,7 @@ Fᴇᴍᴀʟᴇ    : ${female}
 Aᴅᴍɪɴs    : ${info.adminIDs.length}
 Mᴇssᴀɢᴇs  : ${info.messageCount}
 
-— ᴀʜᴍᴇᴅ Sᴜᴍᴏɴ 亗`;
+— Excited OVI`;
 
     const send = () =>
       api.sendMessage(
