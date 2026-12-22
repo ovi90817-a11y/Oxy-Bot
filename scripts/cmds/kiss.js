@@ -240,6 +240,39 @@ function drawOldTemplate(ctx, img1, user1, img2, user2, badgeText, variant) {
   ctx.restore();
 }
 
+// User-supplied kiss template (scripts/cmds/assets/image/kiss-template.jpg)
+function drawKissTemplate(ctx, template, img1, user1, img2, user2, variant) {
+  const W = 1200, H = 800;
+  // soft background
+  const g = ctx.createLinearGradient(0, 0, W, H);
+  if (variant === 2) { g.addColorStop(0, "#f3e8ee"); g.addColorStop(1, "#e3d5e8"); }
+  else { g.addColorStop(0, "#fdf2f4"); g.addColorStop(1, "#e8eef5"); }
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  drawFlower(ctx, 730, 70, 34, "#c48aa0");
+  drawFlower(ctx, 1145, 735, 38, "#c48aa0");
+  // template image, left, cover-cropped with white frame
+  const tx = 36, ty = 36, tw = 640, th = H - 72;
+  ctx.save();
+  ctx.shadowColor = "rgba(60,40,50,0.35)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(tx - 10, ty - 10, tw + 20, th + 20);
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(tx, ty, tw, th); ctx.clip();
+  const s = Math.max(tw / template.width, th / template.height);
+  ctx.drawImage(template, tx + (tw - template.width * s) / 2, ty + (th - template.height * s) / 2, template.width * s, template.height * s);
+  ctx.restore();
+  // two profile photo frames, right
+  drawPhotoFrame(ctx, img1, user1.name, 938, 205, 400, 300, -0.02);
+  drawPhotoFrame(ctx, img2, user2.name, 938, 585, 400, 300, 0.02);
+  // heart badge between template and photos
+  drawHeartShape(ctx, 712, 400, 120, "#ff2e63");
+  ctx.save();
+  ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "bold 32px Arial, sans-serif";
+  ctx.fillText("KISS", 712, 398);
+  ctx.restore();
+}
+
 async function makeKissImage(api, usersData, user1, user2, outputPath, variant) {
   const [img1, img2] = await Promise.all([
     loadAvatar(api, usersData, user1.id, user1),
@@ -247,7 +280,10 @@ async function makeKissImage(api, usersData, user1, user2, outputPath, variant) 
   ]);
   const canvas = createCanvas(1200, 800);
   const ctx = canvas.getContext("2d");
-  drawOldTemplate(ctx, img1, user1, img2, user2, "KISS", variant);
+  let template = null;
+  try { template = await loadImage(path.join(__dirname, "assets", "image", "kiss-template.jpg")); } catch {}
+  if (template) drawKissTemplate(ctx, template, img1, user1, img2, user2, variant);
+  else drawOldTemplate(ctx, img1, user1, img2, user2, "KISS", variant);
   fs.writeFileSync(outputPath, canvas.toBuffer("image/png"));
 }
 
@@ -266,7 +302,7 @@ module.exports = {
         config: {
                 name: "kiss",
                 aliases: ["চুমা", "কিস"],
-                version: "5.9",
+                version: "6.0",
                 author: "Excited OVI",
                 countDown: 5,
                 role: 0,
