@@ -91,7 +91,7 @@ async function resolveUser(api, usersData, event, id, fallbackName) {
 module.exports = {
   config: {
     name: "hug",
-    version: "1.2.0",
+    version: "1.2.1",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
@@ -148,10 +148,10 @@ module.exports = {
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         ctx.font = "180px Arial"; ctx.textAlign = "center"; ctx.fillText("🫂", W / 2, H * 0.62);
       }
-      const r = Math.round(W * 0.09);
-      // sender on left girl head, mentioned on right boy head
-      drawCircleAvatar(ctx, avatar1, user1.name, W * 0.35, H * 0.20, r, "#ff2e63");
-      drawCircleAvatar(ctx, avatar2, user2.name, W * 0.55, H * 0.18, r, "#ff2e63");
+      const r = Math.round(W * 0.11);
+      // sender on white-shirt body (left), mentioned on black-shirt body (right)
+      drawCircleAvatar(ctx, avatar1, user1.name, W * 0.32, H * 0.55, r, "#ff2e63");
+      drawCircleAvatar(ctx, avatar2, user2.name, W * 0.65, H * 0.60, r, "#ff2e63");
 
       fs.writeFileSync(outputPath, canvas.toBuffer("image/png"));
       return message.reply(
