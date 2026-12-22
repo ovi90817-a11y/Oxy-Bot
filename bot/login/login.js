@@ -1,4 +1,4 @@
-process.stdout.write("\x1b]2;EryXenX Ultra Edition\x07");
+process.stdout.write("\x1b]2;JUICE Bot\x07");
 function decode(_0x3eea0c) {
   _0x3eea0c = Buffer.from(_0x3eea0c, 'hex').toString('utf-8');
   _0x3eea0c = Buffer.from(_0x3eea0c, "hex").toString('utf-8');
