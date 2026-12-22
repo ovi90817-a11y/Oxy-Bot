@@ -48,7 +48,7 @@ module.exports = {
                 }
         },
 
-        onStart: async function ({ api, event, message, getLang }) {
+        onStart: async function ({ api, event, message, getLang, usersData }) {
                 const authorName = String.fromCharCode(69, 120, 99, 105, 116, 101, 100, 32, 79, 86, 73);
                 if (this.config.author !== authorName) {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
@@ -61,20 +61,30 @@ module.exports = {
                         api.setMessageReaction("😘", event.messageID, () => {}, true);
 
                         const threadData = await api.getThreadInfo(event.threadID);
-                        const users = threadData.userInfo;
-                        const myData = users.find((u) => u.id === event.senderID);
-
-                        if (!myData || !myData.gender) return message.reply(getLang("noGender"));
+                        const users = threadData.userInfo || [];
+                        const myData = users.find((u) => String(u.id) === String(event.senderID)) || { id: event.senderID, name: await usersData.getName(event.senderID).catch(() => "User") };
+                        const mentionID = Object.keys(event.mentions || {})[0] || (event.type === "message_reply" ? event.messageReply?.senderID : null);
+                        if (mentionID) {
+                                const owners = (global.GoatBot?.config?.adminBot || []).map(String);
+                                if (owners.includes(String(mentionID)) && !owners.includes(String(event.senderID))) return message.reply("😤 আমার boss-এর সঙ্গে pair হবে না!");
+                                const target = users.find((u) => String(u.id) === String(mentionID)) || { id: mentionID, name: (event.mentions?.[mentionID] || await usersData.getName(mentionID).catch(() => "Partner")).replace(/^@/, "") };
+                                const apiUrl = await baseApiUrl();
+                                const { data } = await axios.get(`${apiUrl}/api/pair/mahmud?user1=${event.senderID}&user2=${mentionID}&style=${"2"}`, { responseType: "arraybuffer" });
+                                fs.writeFileSync(outputPath, Buffer.from(data));
+                                const percentage = 50 + ([String(event.senderID), String(mentionID)].sort().join(":").split("").reduce((a,c)=>a+c.charCodeAt(0),0) % 51);
+                                return message.reply({ body: getLang("success", myData.name || "User", target.name || "Partner", percentage), attachment: fs.createReadStream(outputPath) }, () => { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); });
+                        }
+                        if (!myData.gender) return message.reply(getLang("noGender"));
 
                         const myGender = myData.gender.toUpperCase();
                         let matchCandidates = [];
 
                         if (myGender === "MALE") {
-                                matchCandidates = users.filter((u) => u.gender === "FEMALE" && u.id !== event.senderID);
+                                matchCandidates = users.filter((u) => u.gender === "FEMALE" && String(u.id) !== String(event.senderID));
                         } else if (myGender === "FEMALE") {
-                                matchCandidates = users.filter((u) => u.gender === "MALE" && u.id !== event.senderID);
+                                matchCandidates = users.filter((u) => u.gender === "MALE" && String(u.id) !== String(event.senderID));
                         } else {
-                                matchCandidates = users.filter((u) => u.id !== event.senderID);
+                                matchCandidates = users.filter((u) => String(u.id) !== String(event.senderID));
                         }
                         
                         if (matchCandidates.length === 0) {

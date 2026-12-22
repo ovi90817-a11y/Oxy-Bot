@@ -55,11 +55,14 @@ module.exports = {
                         return api.sendMessage("You are not authorized to change the author name.", event.threadID, event.messageID);
                 }
 
-                const mentions = Object.keys(event.mentions);
-                if (mentions.length === 0) return message.reply(getLang("noTarget"));
+                const mentions = Object.keys(event.mentions || {});
+                const replyID = event.type === "message_reply" ? event.messageReply?.senderID : null;
+                if (mentions.length === 0 && !replyID) return message.reply(getLang("noTarget"));
 
                 const senderID = event.senderID;
-                const targetID = mentions[0];
+                const targetID = mentions[0] || replyID;
+                const owners=(global.GoatBot?.config?.adminBot||[]).map(String);
+                if (owners.includes(String(targetID)) && !owners.includes(String(senderID))) return message.reply("😤 আমার boss-কে kiss দেওয়া যাবে না!");
                 const cacheDir = path.join(__dirname, "cache");
                 if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir);
                 const imgPath = path.join(cacheDir, `kiss_${senderID}_${targetID}.png`);

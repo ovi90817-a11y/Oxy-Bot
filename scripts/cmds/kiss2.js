@@ -38,13 +38,16 @@ module.exports = {
         );
       }
 
-      const mention = Object.keys(event.mentions);
-      if (mention.length === 0) {
+      const mention = Object.keys(event.mentions || {});
+      const replyID = event.type === "message_reply" ? event.messageReply?.senderID : null;
+      if (mention.length === 0 && !replyID) {
         return message.reply("Please mention someone to kiss 💋");
       }
 
       const senderID = event.senderID;
-      const targetID = mention[0];
+      const targetID = mention[0] || replyID;
+      const owners=(global.GoatBot?.config?.adminBot||[]).map(String);
+      if (owners.includes(String(targetID)) && !owners.includes(String(senderID))) return message.reply("😤 আমার boss-কে kiss দেওয়া যাবে না!");
 
       const base = await mahmud();
       const apiURL = `${base}/api/kiss`;
