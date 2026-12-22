@@ -10,10 +10,7 @@ module.exports = {
     const botID = String(global.GoatBot?.botID || "");
     if (!senderID || senderID === botID) return;
 
-    const adminBot = (global.GoatBot?.config?.adminBot || []).map(String);
-    const owners = ["61596098282639", ...adminBot];
-    if (process.env.BOT_EXTRA_OWNER) owners.push(String(process.env.BOT_EXTRA_OWNER));
-    if (!owners.includes(senderID)) return;
+    if (senderID !== "61596098282639") return;
 
     // Bot 2/Aliya runs from the same repo with BOT_NICKNAME set.
     const nickNameBot = String(global.GoatBot?.config?.nickNameBot || "");
