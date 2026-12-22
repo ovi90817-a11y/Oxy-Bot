@@ -84,7 +84,7 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 
 <div align="center">
 
-### Excited OVI • سُمون
+### Excited OVI
 
 **Excited OVI**
 
@@ -95,8 +95,8 @@ Watch the full setup and usage tutorial on YouTube by clicking the thumbnail bel
 | Information | Details |
 |---|---|
 | 👑 Name | Excited OVI |
-| 🎯 Nickname | Excited OVI / Prime |
-| 📍 Hometown | Mymensingh, Bangladesh |
+| 🎯 Nickname | OVI |
+| 📍 Location | Khulna, Bangladesh |
 | 🤖 Project | 𝗝υɪ𝘊𝘌 Bot |
 | 👑 Role | Owner / Developer |
 
