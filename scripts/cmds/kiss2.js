@@ -284,10 +284,10 @@ function drawKissTemplate(ctx, template, img1, user1, img2, user2, variant, W, H
   const s = Math.max(W / template.width, H / template.height);
   ctx.drawImage(template, (W - template.width * s) / 2, (H - template.height * s) / 2, template.width * s, template.height * s);
   if (variant === 2) { ctx.fillStyle = "rgba(255,120,170,0.10)"; ctx.fillRect(0, 0, W, H); }
-  const r = Math.round(W * 0.115);
-  // sender on left black-haired boy head, mentioned on right grey-haired girl head
-  drawCircleAvatar(ctx, img1, user1.name, W * 0.18, H * 0.35, r, variant === 2 ? "#ff5b9e" : "#ff2e63");
-  drawCircleAvatar(ctx, img2, user2.name, W * 0.62, H * 0.22, r, variant === 2 ? "#ff5b9e" : "#ff2e63");
+  const r = Math.round(W * 0.095);
+  // kiss2 template: sender lower middle, mentioned right (user's green circle positions)
+  drawCircleAvatar(ctx, img1, user1.name, W * 0.47, H * 0.84, r, "#ff5b9e");
+  drawCircleAvatar(ctx, img2, user2.name, W * 0.75, H * 0.50, r, "#ff5b9e");
 }
 
 async function makeKissImage(api, usersData, user1, user2, outputPath, variant) {
@@ -296,7 +296,7 @@ async function makeKissImage(api, usersData, user1, user2, outputPath, variant) 
     loadAvatar(api, usersData, user2.id, user2)
   ]);
   let template = null;
-  try { template = await loadImage(path.join(__dirname, "assets", "image", "kiss-template.jpg")); } catch {}
+  try { template = await loadImage(path.join(__dirname, "assets", "image", "kiss2-template.jpg")); } catch {}
   const W = template ? 1080 : 1200;
   const H = template ? Math.round(1080 * template.height / template.width) : 800;
   const canvas = createCanvas(W, H);
@@ -321,7 +321,7 @@ module.exports = {
   config: {
     name: "kiss2",
     aliases: ["k2"],
-    version: "2.1",
+    version: "2.2",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
