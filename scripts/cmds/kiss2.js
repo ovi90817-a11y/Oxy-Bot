@@ -240,37 +240,54 @@ function drawOldTemplate(ctx, img1, user1, img2, user2, badgeText, variant) {
   ctx.restore();
 }
 
-// User-supplied kiss template (scripts/cmds/assets/image/kiss-template.jpg)
-function drawKissTemplate(ctx, template, img1, user1, img2, user2, variant) {
-  const W = 1200, H = 800;
-  // soft background
-  const g = ctx.createLinearGradient(0, 0, W, H);
-  if (variant === 2) { g.addColorStop(0, "#f3e8ee"); g.addColorStop(1, "#e3d5e8"); }
-  else { g.addColorStop(0, "#fdf2f4"); g.addColorStop(1, "#e8eef5"); }
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  drawFlower(ctx, 730, 70, 34, "#c48aa0");
-  drawFlower(ctx, 1145, 735, 38, "#c48aa0");
-  // template image, left, cover-cropped with white frame
-  const tx = 36, ty = 36, tw = 640, th = H - 72;
+// User-supplied kiss template full frame; circular profile pics on the two heads, name below each circle.
+function drawCircleAvatar(ctx, img, name, cx, cy, r, ringColor) {
   ctx.save();
-  ctx.shadowColor = "rgba(60,40,50,0.35)"; ctx.shadowBlur = 22; ctx.shadowOffsetY = 8;
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(tx - 10, ty - 10, tw + 20, th + 20);
+  ctx.shadowColor = "rgba(0,0,0,0.35)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+  ctx.beginPath(); ctx.arc(cx, cy, r + 7, 0, Math.PI * 2);
+  ctx.fillStyle = "#ffffff"; ctx.fill();
   ctx.restore();
   ctx.save();
-  ctx.beginPath(); ctx.rect(tx, ty, tw, th); ctx.clip();
-  const s = Math.max(tw / template.width, th / template.height);
-  ctx.drawImage(template, tx + (tw - template.width * s) / 2, ty + (th - template.height * s) / 2, template.width * s, template.height * s);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+  if (img) {
+    const s = Math.max((r * 2) / img.width, (r * 2) / img.height);
+    ctx.drawImage(img, cx - (img.width * s) / 2, cy - (img.height * s) / 2, img.width * s, img.height * s);
+  } else {
+    const colors = ["#e91e63", "#9c27b0", "#3f51b5", "#009688", "#ff5722", "#795548"];
+    let hash = 0; for (const c of String(name || "?")) hash = (hash * 31 + c.charCodeAt(0)) >>> 0;
+    ctx.fillStyle = colors[hash % colors.length];
+    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    ctx.fillStyle = "#fff"; ctx.font = `bold ${Math.round(r * 0.95)}px Arial, sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(((name || "?").trim().charAt(0) || "?").toUpperCase(), cx, cy + 4);
+  }
   ctx.restore();
-  // two profile photo frames, right
-  drawPhotoFrame(ctx, img1, user1.name, 938, 205, 400, 300, -0.02);
-  drawPhotoFrame(ctx, img2, user2.name, 938, 585, 400, 300, 0.02);
-  // heart badge between template and photos
-  drawHeartShape(ctx, 712, 400, 120, "#ff2e63");
+  ctx.beginPath(); ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+  ctx.strokeStyle = ringColor; ctx.lineWidth = 6; ctx.stroke();
+  // name pill below the circle
+  const label = fitName(ctx, name, r * 2.5, 38);
+  ctx.font = "bold 38px Arial, sans-serif";
+  const tw = ctx.measureText(label).width;
+  const pw = tw + 44, ph = 58, px = cx - pw / 2, py = cy + r + 18;
   ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.30)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 29); else ctx.rect(px, py, pw, ph);
+  ctx.fillStyle = "rgba(20,20,25,0.82)"; ctx.fill();
+  ctx.restore();
   ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "bold 32px Arial, sans-serif";
-  ctx.fillText("KISS", 712, 398);
-  ctx.restore();
+  ctx.fillText(label, cx, py + ph / 2 + 2);
+}
+
+function drawKissTemplate(ctx, template, img1, user1, img2, user2, variant, W, H) {
+  // template image full frame (cover, same aspect as canvas so no crop in practice)
+  const s = Math.max(W / template.width, H / template.height);
+  ctx.drawImage(template, (W - template.width * s) / 2, (H - template.height * s) / 2, template.width * s, template.height * s);
+  if (variant === 2) { ctx.fillStyle = "rgba(255,120,170,0.10)"; ctx.fillRect(0, 0, W, H); }
+  const r = Math.round(W * 0.115);
+  // sender on left black-haired boy head, mentioned on right grey-haired girl head
+  drawCircleAvatar(ctx, img1, user1.name, W * 0.18, H * 0.35, r, variant === 2 ? "#ff5b9e" : "#ff2e63");
+  drawCircleAvatar(ctx, img2, user2.name, W * 0.62, H * 0.22, r, variant === 2 ? "#ff5b9e" : "#ff2e63");
 }
 
 async function makeKissImage(api, usersData, user1, user2, outputPath, variant) {
@@ -278,11 +295,13 @@ async function makeKissImage(api, usersData, user1, user2, outputPath, variant) 
     loadAvatar(api, usersData, user1.id, user1),
     loadAvatar(api, usersData, user2.id, user2)
   ]);
-  const canvas = createCanvas(1200, 800);
-  const ctx = canvas.getContext("2d");
   let template = null;
   try { template = await loadImage(path.join(__dirname, "assets", "image", "kiss-template.jpg")); } catch {}
-  if (template) drawKissTemplate(ctx, template, img1, user1, img2, user2, variant);
+  const W = template ? 1080 : 1200;
+  const H = template ? Math.round(1080 * template.height / template.width) : 800;
+  const canvas = createCanvas(W, H);
+  const ctx = canvas.getContext("2d");
+  if (template) drawKissTemplate(ctx, template, img1, user1, img2, user2, variant, W, H);
   else drawOldTemplate(ctx, img1, user1, img2, user2, "KISS", variant);
   fs.writeFileSync(outputPath, canvas.toBuffer("image/png"));
 }
@@ -302,7 +321,7 @@ module.exports = {
   config: {
     name: "kiss2",
     aliases: ["k2"],
-    version: "2.0",
+    version: "2.1",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
