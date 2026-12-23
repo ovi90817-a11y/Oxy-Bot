@@ -1,4 +1,8 @@
 const createFuncMessage = global.utils.message;
+const _withTimeout = (promise, ms, fallback) => Promise.race([
+  Promise.resolve(promise).catch(() => fallback),
+  new Promise(res => setTimeout(() => res(fallback), ms))
+]);
 const handlerCheckDB = require("./handlerCheckData.js");
 
 module.exports = (
@@ -55,8 +59,23 @@ module.exports = (
     )
       return;
 
+    // Reply = mention: replying to someone's message with a command
+    // (e.g. reply + "-pair") targets that person, same as mentioning
+    // them. Applies to every command that reads event.mentions.
+    try {
+      const _replyID = event.messageReply?.senderID;
+      const _isCmd = /^-/.test((event.body || "").trim());
+      if (_isCmd && _replyID && String(_replyID) !== String(event.senderID)
+        && !_selfIDs.has(String(_replyID))
+        && !Object.keys(event.mentions || {}).length) {
+        let _rname = event.messageReply?.senderName || "";
+        if (!_rname && usersData?.getName) _rname = await _withTimeout(usersData.getName(_replyID), 1500, "");
+        event.mentions = { [String(_replyID)]: _rname || "User" };
+      }
+    } catch (_) {}
+
     const message = createFuncMessage(api, event);
-    await handlerCheckDB(usersData, threadsData, event);
+    await _withTimeout(handlerCheckDB(usersData, threadsData, event), 3000, undefined);
 
     const handlerChat = await handlerEvents(event, message);
     if (!handlerChat) return;
@@ -103,10 +122,15 @@ module.exports = (
       const _nowSync = Date.now();
       if (globalData && (!global.__botStoppedSyncAt || _nowSync - global.__botStoppedSyncAt > 2000)) {
         global.__botStoppedSyncAt = _nowSync;
-        const _bid0 = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || ""); const _shared = await globalData.get("botStopped_" + _bid0, "data", false);
-        if (typeof _shared === "boolean") global.botStopped = _shared;
-        const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || ""); global.__oxyAccess = await globalData.get("oxyAccess_" + _bid, "data", {}) || {};
-        global.__stoppedThreads = await globalData.get("botStoppedThreads_" + _bid, "data", {}) || {};
+        const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || "");
+        const [_shared, _acc, _st] = await Promise.all([
+          _withTimeout(globalData.get("botStopped_" + _bid, "data", false), 2000, undefined),
+          _withTimeout(globalData.get("oxyAccess_" + _bid, "data", {}), 2000, global.__oxyAccess || {}),
+          _withTimeout(globalData.get("botStoppedThreads_" + _bid, "data", {}), 2000, global.__stoppedThreads || {})
+        ]);
+        if (typeof _shared === "boolean" && Date.now() - (global.__botStoppedLocalAt || 0) > 10000) global.botStopped = _shared;
+        global.__oxyAccess = _acc || {};
+        global.__stoppedThreads = _st || {};
       }
     } catch (_) {}
 
