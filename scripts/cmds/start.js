@@ -1,38 +1,135 @@
 // Owner: -start starts the bot everywhere.
 // Member with oxyaccs in this group: -start starts the bot in this group only.
 const OWNER_ID = "61596098282639";
+
+// Every await below is timeout-bounded: a hung DB/send must never leave
+// -start silent (that is exactly what happened after -stop: the DB save
+// hung, so the reply was never reached).
+function callTimeout(fn, ms, fallback) {
+  let timer;
+  return Promise.race([
+    Promise.resolve().then(fn).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+const isOwner = (event) => String(event.senderID) === OWNER_ID
+  || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER));
+
+// Reply that always tries: direct send (known success/failure), one retry
+// without reply-to if the first attempt fails or times out.
+async function replyAlways(event, message, api, text) {
+  if (api && typeof api.sendMessage === "function") {
+    const ok = await callTimeout(async () => {
+      await api.sendMessage(text, event.threadID, undefined, event.messageID);
+      return true;
+    }, 12000, false);
+    if (ok) return true;
+    return callTimeout(async () => {
+      await api.sendMessage(text, event.threadID);
+      return true;
+    }, 12000, false);
+  }
+  return callTimeout(async () => { await message.reply(text); return true; }, 12000, false);
+}
+
 async function hasAccess(event, globalData, api) {
   let access = global.__oxyAccess || {};
-  try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
+  const fromDb = await callTimeout(
+    () => globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}),
+    3000, null);
+  if (fromDb && typeof fromDb === "object") access = fromDb;
   return (access[String(event.threadID)] || []).map(String).includes(String(event.senderID));
 }
-async function setThreadStopped(event, globalData, value, api) {
-  let stopped = {};
-  try { stopped = await globalData.get("botStoppedThreads_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
-  if (value) stopped[String(event.threadID)] = true; else delete stopped[String(event.threadID)];
-  try { await globalData.get("botStoppedThreads_" + String(api.getCurrentUserID()), "data", {}); await globalData.set("botStoppedThreads_" + String(api.getCurrentUserID()), stopped, "data"); } catch (_) {}
-  global.__stoppedThreads = stopped;
+
+// Persist the global stopped flag. Local state is set immediately by the
+// caller; this only writes the DB copy (for other instances/restarts).
+// On failure it retries in the background, unless a newer start/stop
+// superseded this one, so a stale retry can never flip the state back.
+async function persistGlobalStopped(globalData, api, value) {
+  const token = (global.__botStoppedPersistToken = (global.__botStoppedPersistToken || 0) + 1);
+  const key = "botStopped_" + String(api.getCurrentUserID());
+  const attempt = () => callTimeout(async () => {
+    if (globalData.existsSync && !globalData.existsSync(key))
+      await globalData.create(key, { data: value });
+    else
+      await globalData.set(key, value, "data");
+    return true;
+  }, 3000, false);
+  if (await attempt()) return true;
+  let tries = 0;
+  const retry = () => {
+    if (global.__botStoppedPersistToken !== token || ++tries > 10) return;
+    attempt().then(ok => {
+      if (!ok && global.__botStoppedPersistToken === token) {
+        const t = setTimeout(retry, 10000);
+        if (t.unref) t.unref();
+      }
+    }).catch(() => {});
+  };
+  const t = setTimeout(retry, 5000);
+  if (t.unref) t.unref();
+  return false;
 }
+
+function setGlobalStopped(value) {
+  global.botStopped = value;
+  global.__botStoppedLocalAt = Date.now();
+  global.__botStoppedLocalValue = value;
+}
+
+async function setThreadStopped(event, globalData, value, api) {
+  const key = "botStoppedThreads_" + String(api.getCurrentUserID());
+  const fromDb = await callTimeout(() => globalData.get(key, "data", {}), 2000, null);
+  const stopped = (fromDb && typeof fromDb === "object" && !Array.isArray(fromDb))
+    ? fromDb
+    : { ...(global.__stoppedThreads || {}) };
+  if (value) stopped[String(event.threadID)] = true; else delete stopped[String(event.threadID)];
+  global.__stoppedThreads = stopped;
+  global.__stoppedThreadsLocalAt = Date.now();
+  const token = (global.__stoppedThreadsPersistToken = (global.__stoppedThreadsPersistToken || 0) + 1);
+  const attempt = () => callTimeout(async () => {
+    await globalData.get(key, "data", {});
+    await globalData.set(key, global.__stoppedThreads, "data");
+    return true;
+  }, 3000, false);
+  if (await attempt()) return true;
+  let tries = 0;
+  const retry = () => {
+    if (global.__stoppedThreadsPersistToken !== token || ++tries > 10) return;
+    attempt().then(ok => {
+      if (!ok && global.__stoppedThreadsPersistToken === token) {
+        const t = setTimeout(retry, 10000);
+        if (t.unref) t.unref();
+      }
+    }).catch(() => {});
+  };
+  const t = setTimeout(retry, 5000);
+  if (t.unref) t.unref();
+  return false;
+}
+
 module.exports = {
-  config: { name: "start", aliases: ["start2"], version: "2.2", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  config: { name: "start", aliases: ["start2"], version: "2.3", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
     const _want2 = /^-start2\b/i.test((event.body||"").trim());
     if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
     const here = ["here","group","ei"].includes(String(args?.[0]||"").toLowerCase());
-    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) && here) {
+    if (isOwner(event) && here) {
       await setThreadStopped(event, globalData, false, api);
-      return message.reply("▶️ এই group-এ bot আবার চালু হলো!");
+      return replyAlways(event, message, api, "▶️ এই group-এ bot আবার চালু হলো!");
     }
-    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
-      global.botStopped = false; global.__botStoppedLocalAt = Date.now();
-      try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:false}); else await globalData.set(_k,false,"data"); } catch (_) {}
-      await setThreadStopped(event, globalData, false, api);
-      return message.reply("▶️ Bot আবার চালু হলো!");
+    if (isOwner(event)) {
+      setGlobalStopped(false);
+      await Promise.all([
+        persistGlobalStopped(globalData, api, false),
+        setThreadStopped(event, globalData, false, api)
+      ]);
+      return replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
     }
     if (!(await hasAccess(event, globalData, api)))
-      return message.reply("⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
+      return replyAlways(event, message, api, "⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
     await setThreadStopped(event, globalData, false, api);
-    await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
+    await replyAlways(event, message, api, "▶️ এই group-এ bot আবার চালু হলো!");
   },
   // Bare "stop"/"start" (no prefix): owner = everywhere, oxyaccs member = this group.
   onChat: async ({ event, message, globalData, api }) => {
@@ -40,25 +137,30 @@ module.exports = {
     if (!["stop","start","stop2","start2"].includes(body)) return;
     const _want2 = body.endsWith("2");
     if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
-    if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
-      if (body.startsWith("stop") && !global.botStopped) {
-        global.botStopped = true; global.__botStoppedLocalAt = Date.now();
-        try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:true}); else await globalData.set(_k,true,"data"); } catch (_) {}
-        await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
-      } else if (body.startsWith("start") && global.botStopped) {
-        global.botStopped = false; global.__botStoppedLocalAt = Date.now();
-        try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:false}); else await globalData.set(_k,false,"data"); } catch (_) {}
-        await message.reply("▶️ Bot আবার চালু হলো!");
+    if (isOwner(event)) {
+      if (body.startsWith("stop")) {
+        setGlobalStopped(true);
+        await persistGlobalStopped(globalData, api, true);
+        await replyAlways(event, message, api, "আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
+      } else {
+        // Bare "start" always restarts AND always replies, even if the
+        // bot was only stopped in this thread or already running.
+        setGlobalStopped(false);
+        await Promise.all([
+          persistGlobalStopped(globalData, api, false),
+          setThreadStopped(event, globalData, false, api)
+        ]);
+        await replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
       }
       return;
     }
     if (!(await hasAccess(event, globalData, api))) return;
     if (body.startsWith("stop")) {
       await setThreadStopped(event, globalData, true, api);
-      await message.reply("⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
+      await replyAlways(event, message, api, "⏸️ এই group-এ bot বন্ধ করা হলো। চালু করতে -start লিখো।");
     } else {
       await setThreadStopped(event, globalData, false, api);
-      await message.reply("▶️ এই group-এ bot আবার চালু হলো!");
+      await replyAlways(event, message, api, "▶️ এই group-এ bot আবার চালু হলো!");
     }
   }
 };
