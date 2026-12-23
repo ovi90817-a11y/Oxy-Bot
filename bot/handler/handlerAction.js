@@ -132,17 +132,31 @@ module.exports = (
         if (typeof _shared === "boolean" && Date.now() - (global.__botStoppedLocalAt || 0) > 10000) global.botStopped = _shared;
         global.__oxyAccess = _acc || {};
         global.__stoppedThreads = _st || {};
-        if (_banned && typeof _banned === "object" && !Array.isArray(_banned)) global.__bannedUsers = _banned;
+        if (_banned && typeof _banned === "object" && !Array.isArray(_banned)) {
+          // Preserve the "Sorry, tell my owner." once-per-ban flag if the
+          // DB copy has not caught up with a reply already sent here.
+          const _sorrySent = global.__juiceBanSorrySent;
+          if (_sorrySent) {
+            for (const [_id, _entry] of Object.entries(_banned)) {
+              if (_entry && typeof _entry === "object"
+                && _sorrySent.has(`${_id}:${_entry.at || "legacy"}`))
+                _entry.sorrySent = true;
+            }
+          }
+          global.__bannedUsers = _banned;
+        }
       }
     } catch (_) {}
 
     // 🚫 Owner ignore-ban (-ban): a banned person has no relationship
     // with the bot — nothing they say is acted on, everywhere, until the
-    // owner runs -unban. Their messages only get the exact reply
-    // "Sorry, tell my owner."; their reactions/events are silently
-    // ignored. Other people's commands mentioning/replying to a banned
-    // person are also ignored (no pair/kiss/etc. with them); the owner
-    // is never ignored.
+    // owner runs -unban. Only their FIRST message in a ban period gets
+    // the exact reply "Sorry, tell my owner." — after that, silence for
+    // the rest of the ban. Unban + re-ban starts a new period (new ban
+    // timestamp), so the reply is given once again. Their
+    // reactions/events are silently ignored. Other people's commands
+    // mentioning/replying to a banned person are also ignored (no
+    // pair/kiss/etc. with them); the owner is never ignored.
     const _bannedUsers = global.__bannedUsers || {};
     const _isOwnerActor = String(_actorID || "") === "61596098282639"
       || (process.env.BOT_EXTRA_OWNER && String(_actorID || "") === String(process.env.BOT_EXTRA_OWNER));
@@ -150,24 +164,40 @@ module.exports = (
       const _isBannedMessage = event.type === "message"
         || event.type === "message_reply"
         || (!event.type && !!event.body);
-      if (_isBannedMessage && event.threadID) {
-        // One reply per message, even if it is redelivered.
-        const _seen = (global.__juiceBanReplySeen ??= new Map());
-        const _nowBan = Date.now();
-        const _key = `${event.threadID}:${event.messageID || _nowBan}`;
-        if (!event.messageID || !_seen.has(_key)) {
-          if (event.messageID) _seen.set(_key, _nowBan);
-          if (_seen.size > 1000) {
-            for (const [k, t] of _seen) {
-              if (_nowBan - t >= 10 * 60 * 1000 || _seen.size > 1000) _seen.delete(k);
-              if (_seen.size <= 1000) break;
-            }
-          }
+      const _banEntry = _bannedUsers[String(_actorID)];
+      const _sorrySent = (global.__juiceBanSorrySent ??= new Set());
+      const _sorryKey = `${_actorID}:${_banEntry?.at || "legacy"}`;
+      if (_isBannedMessage && event.threadID
+        && !_banEntry?.sorrySent && !_sorrySent.has(_sorryKey)) {
+        // Claim the one reply before sending so concurrent/redelivered
+        // messages cannot each trigger it.
+        _sorrySent.add(_sorryKey);
+        if (_banEntry && typeof _banEntry === "object") _banEntry.sorrySent = true;
+        let _sent = false;
+        let _sendTimer;
+        try {
+          _sent = await Promise.race([
+            Promise.resolve(api.sendMessage("Sorry, tell my owner.", event.threadID, event.messageID))
+              .then(() => true).catch(() => false),
+            new Promise(res => { _sendTimer = setTimeout(() => res(false), 15000); })
+          ]);
+        } catch (_) { _sent = false; }
+        clearTimeout(_sendTimer);
+        if (_sent) {
+          // Persist the flag on the ban entry so a restart/deploy does
+          // not make the bot say it a second time in this ban period.
           try {
-            await _withTimeout(
-              api.sendMessage("Sorry, tell my owner.", event.threadID, event.messageID),
-              15000, undefined);
+            if (globalData) {
+              const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || "");
+              await _withTimeout(globalData.get("botBannedUsers_" + _bid, "data", {}), 5000, null);
+              await _withTimeout(globalData.set("botBannedUsers_" + _bid, global.__bannedUsers, "data"), 8000, null);
+            }
           } catch (_) {}
+        } else {
+          // Send failed: release the claim so their next message can
+          // still get the one reply.
+          _sorrySent.delete(_sorryKey);
+          if (_banEntry && typeof _banEntry === "object") delete _banEntry.sorrySent;
         }
       }
       return;
