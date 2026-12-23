@@ -1,8 +1,9 @@
 // Owner-only ignore-ban: -ban @mention / reply / uid
 // Banned person has no relationship with the bot anymore: nothing they
 // say is acted on, in every group and inbox, until the owner runs
-// -unban. Their messages only get the exact reply
-// "Sorry, tell my owner." Persisted in globalData
+// -unban. Only their first message in a ban period gets the exact
+// reply "Sorry, tell my owner." — after that, silence until unban.
+// Persisted in globalData
 // under botBannedUsers_<botID> so it survives restarts/deploys.
 // (-ban list shows the list; -ban unban @mention also lifts a ban.)
 const OWNER_ID = "61596098282639";
@@ -40,6 +41,15 @@ async function saveBanned(globalData, botID, banned) {
   } catch (_) { return false; }
 }
 
+// Forget that the one "Sorry, tell my owner." reply was already sent,
+// so a later re-ban starts a fresh period and gets it once again.
+function clearSorrySent(targetID) {
+  const sent = global.__juiceBanSorrySent;
+  if (!sent) return;
+  for (const key of [...sent])
+    if (key.startsWith(String(targetID) + ":")) sent.delete(key);
+}
+
 function pickTarget(event, args, startAt = 0) {
   const mentions = Object.keys(event.mentions || {});
   if (mentions.length) return mentions[0];
@@ -52,12 +62,12 @@ function pickTarget(event, args, startAt = 0) {
 module.exports = {
   config: {
     name: "ban",
-    version: "2.1",
+    version: "2.2",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
     category: "admin",
-    description: { en: "Ban a person: bot only replies 'Sorry, tell my owner.' (owner only)" },
+    description: { en: "Ban a person: bot replies 'Sorry, tell my owner.' only once, then stays silent (owner only)" },
     guide: { en: "{pn} @mention | reply | uid\n{pn} list\n{pn} unban @mention" }
   },
 
@@ -90,6 +100,7 @@ module.exports = {
       if (!banned[targetID]) return message.reply("⚠️ এই ব্যক্তি ban করা নেই।");
       const name = banned[targetID]?.name || targetID;
       delete banned[targetID];
+      clearSorrySent(targetID);
       const saved = await saveBanned(globalData, botID, banned);
       return message.reply(`✅ ${name} কে unban করা হয়েছে। এখন bot আবার তার কথার উত্তর দেবে।`
         + (saved ? "" : "\n⚠️ কিন্তু save হয়নি, restart হলে আবার ban হয়ে যেতে পারে।"));
@@ -105,9 +116,10 @@ module.exports = {
       name = await withTimeout(usersData.getName(targetID), 4000, "") || "";
     name = String(name || targetID).trim() || targetID;
 
+    clearSorrySent(targetID);
     banned[targetID] = { name, at: Date.now() };
     const saved = await saveBanned(globalData, botID, banned);
-    return message.reply(`🚫 ${name} ban করা হয়েছে।\nএখন থেকে সে কিছু বললেই bot শুধু বলবে: Sorry, tell my owner.\nতার সাথে bot-এর কোনো সম্পর্ক থাকবে না।`
+    return message.reply(`🚫 ${name} ban করা হয়েছে।\nসে প্রথমবার কিছু বললে bot একবার শুধু বলবে: Sorry, tell my owner.\nতারপর unban না করা পর্যন্ত bot চুপ থাকবে, তার সাথে কোনো সম্পর্ক থাকবে না।`
       + (saved ? "" : "\n⚠️ কিন্তু save হয়নি, restart হলে ban উঠে যেতে পারে।"));
   }
 };

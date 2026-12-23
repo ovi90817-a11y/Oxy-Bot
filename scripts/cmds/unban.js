@@ -21,7 +21,7 @@ function isOwner(senderID) {
 module.exports = {
   config: {
     name: "unban",
-    version: "2.0",
+    version: "2.1",
     author: "Excited OVI",
     countDown: 3,
     role: 2,
@@ -53,6 +53,12 @@ module.exports = {
     if (banned[targetID]) {
       delete banned[targetID];
       lifted = true;
+    }
+    // Reset the once-per-ban "Sorry, tell my owner." reply, so if the
+    // person is banned again later it is said once in the new period.
+    if (global.__juiceBanSorrySent) {
+      for (const key of [...global.__juiceBanSorrySent])
+        if (key.startsWith(targetID + ":")) global.__juiceBanSorrySent.delete(key);
     }
     global.__bannedUsers = banned;
     let saved = true;
