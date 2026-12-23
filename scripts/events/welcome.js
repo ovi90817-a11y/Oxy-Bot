@@ -25,7 +25,7 @@ function formatNickname(name) {
 module.exports = {
   config: {
     name: "welcome",
-    version: "13.4",
+    version: "13.5",
     author: "Excited OVI",
     category: "events"
   },
@@ -80,6 +80,17 @@ module.exports = {
     const botID = String(api.getCurrentUserID());
     let welcomedAny = false;
 
+    // This group's own -nickformat if set, otherwise the default format.
+    let groupNickFormat = null;
+    let applyNickFormat = null;
+    try {
+      const nickformat = require("../cmds/nickformat.js");
+      applyNickFormat = nickformat.applyNickFormat;
+      groupNickFormat = await nickformat.getGroupNickFormat(globalData, botID, threadID);
+    } catch (err) {
+      console.error("[WELCOME] Nickformat error:", err);
+    }
+
     for (const user of addedMembers) {
       const userID = String(user.userFbId);
 
@@ -113,10 +124,15 @@ module.exports = {
         continue;
       }
 
-      // NORMAL MEMBER: set nickname in the owner's format.
+      // NORMAL MEMBER: set nickname in the group's format if it has
+      // one (-nickformat), otherwise the owner's default format.
       const userName = user.fullName || "New Member";
       try {
-        await api.changeNickname(formatNickname(userName), threadID, userID);
+        await api.changeNickname(
+          groupNickFormat && applyNickFormat
+            ? applyNickFormat(groupNickFormat, userName)
+            : formatNickname(userName),
+          threadID, userID);
       } catch (err) {
         console.error("[WELCOME] Nickname error:", err);
       }
