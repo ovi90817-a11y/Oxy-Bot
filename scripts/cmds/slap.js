@@ -37,10 +37,46 @@ function drawAvatarOrInitial(ctx, img, name, x, y, size) {
   ctx.restore();
 }
 
+
+// New user template (assets/image/slap-template.jpg, 671x673): sender slaps
+// from the right, target gets slapped on the left. No gender swap.
+// Spots = exact pink-circle centre/size from the user screenshot.
+const SLAP_SPOTS = {
+  target: { x: 0.2004, y: 0.5468, r: 0.0738 }, // left, gets slapped
+  sender: { x: 0.5820, y: 0.1842, r: 0.0738 }  // right, slaps
+};
+function fitName(ctx, name, maxWidth, fontSize) {
+  let text = String(name || "User");
+  ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+  while (text.length > 3 && ctx.measureText(text).width > maxWidth) text = text.slice(0, -2).trim();
+  if (text !== String(name || "User")) text += "…";
+  return text;
+}
+function drawSlapSpot(ctx, W, H, spot, img, name) {
+  const cx = spot.x * W, cy = spot.y * H, r = spot.r * W;
+  drawAvatarOrInitial(ctx, img, name, cx - r, cy - r, r * 2);
+  ctx.beginPath(); ctx.arc(cx, cy, r + 2, 0, Math.PI * 2);
+  ctx.strokeStyle = "#141414"; ctx.lineWidth = 4; ctx.stroke();
+  // plain black bold name below the circle, white outline for the line art
+  const fontSize = Math.round(W * 0.040);
+  const text = fitName(ctx, name, r * 2.6, fontSize);
+  ctx.save();
+  ctx.font = `bold ${fontSize}px Arial, sans-serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.lineJoin = "round";
+  const tw = ctx.measureText(text).width;
+  const tx = Math.min(Math.max(cx, tw / 2 + 6), W - tw / 2 - 6);
+  const ty = cy + r + Math.round(W * 0.008);
+  ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(5, Math.round(fontSize * 0.16));
+  ctx.strokeText(text, tx, ty);
+  ctx.fillStyle = "#111111";
+  ctx.fillText(text, tx, ty);
+  ctx.restore();
+}
+
 module.exports = {
   config: {
     name: "slap",
-    version: "4.1",
+    version: "4.2",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
@@ -68,11 +104,9 @@ module.exports = {
     const tmpDir = path.join(__dirname, 'tmp');
     if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir);
 
-    const templateUrl = "https://i.postimg.cc/pdX3tmTt/xalmanx211.png";
     const loadTemplate = async () => {
       try {
-        const { data } = await axios.get(templateUrl, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
-        return await withTimeout(loadImage(Buffer.from(data)), 5000);
+        return await withTimeout(loadImage(path.join(__dirname, "assets", "image", "slap-template.jpg")), 5000);
       } catch { return null; }
     };
     const [template, img1, img2] = await Promise.all([
@@ -82,16 +116,19 @@ module.exports = {
     ]);
     if (!template) return message.reply(`👋 ${name1} slapped ${name2}! thassssshshhhhh!`);
 
-    const canvas = createCanvas(template.width, template.height);
-    const ctx = canvas.getContext("2d");
-
-    ctx.drawImage(template, 0, 0);
-
-    drawAvatarOrInitial(ctx, img1, name1, 165, 230, 90);
-    drawAvatarOrInitial(ctx, img2, name2, 235, 500, 110);
-
     const filePath = path.join(tmpDir, `slap_${uid1}_${uid2}.png`);
-    fs.writeFileSync(filePath, canvas.toBuffer("image/png"));
+    try {
+      const W = 1080;
+      const H = Math.round(W * template.height / template.width);
+      const canvas = createCanvas(W, H);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(template, 0, 0, W, H);
+      drawSlapSpot(ctx, W, H, SLAP_SPOTS.sender, img1, name1);
+      drawSlapSpot(ctx, W, H, SLAP_SPOTS.target, img2, name2);
+      fs.writeFileSync(filePath, canvas.toBuffer("image/png"));
+    } catch {
+      return message.reply(`👋 ${name1} slapped ${name2}! thassssshshhhhh!`);
+    }
 
     message.reply({
       body: `👋 ${name1} slapped ${name2}! thassssshshhhhh!`,
