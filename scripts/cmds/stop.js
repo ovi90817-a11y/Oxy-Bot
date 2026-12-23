@@ -17,8 +17,8 @@ module.exports = {
       return message.reply("⏸️ শুধু এই group-এ bot বন্ধ করা হলো। চালু করতে -start here লিখো।");
     }
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
-      global.botStopped = true;
-      try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), true, "data"); } catch (_) {}
+      global.botStopped = true; global.__botStoppedLocalAt = Date.now();
+      try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:true}); else await globalData.set(_k,true,"data"); } catch (_) {}
       return message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
     }
     let access = global.__oxyAccess || {};

@@ -24,8 +24,8 @@ module.exports = {
       return message.reply("▶️ এই group-এ bot আবার চালু হলো!");
     }
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
-      global.botStopped = false;
-      try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), false, "data"); } catch (_) {}
+      global.botStopped = false; global.__botStoppedLocalAt = Date.now();
+      try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:false}); else await globalData.set(_k,false,"data"); } catch (_) {}
       await setThreadStopped(event, globalData, false, api);
       return message.reply("▶️ Bot আবার চালু হলো!");
     }
@@ -42,12 +42,12 @@ module.exports = {
     if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
     if ((String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       if (body.startsWith("stop") && !global.botStopped) {
-        global.botStopped = true;
-        try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), true, "data"); } catch (_) {}
+        global.botStopped = true; global.__botStoppedLocalAt = Date.now();
+        try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:true}); else await globalData.set(_k,true,"data"); } catch (_) {}
         await message.reply("আমাকে বলতে দাও Ovi, ওরা বেশি বলছে 😤");
       } else if (body.startsWith("start") && global.botStopped) {
-        global.botStopped = false;
-        try { await globalData.get("botStopped_" + String(api.getCurrentUserID()), "data", false); await globalData.set("botStopped_" + String(api.getCurrentUserID()), false, "data"); } catch (_) {}
+        global.botStopped = false; global.__botStoppedLocalAt = Date.now();
+        try { const _k="botStopped_"+String(api.getCurrentUserID()); if(!globalData.existsSync?.(_k)) await globalData.create(_k,{data:false}); else await globalData.set(_k,false,"data"); } catch (_) {}
         await message.reply("▶️ Bot আবার চালু হলো!");
       }
       return;
