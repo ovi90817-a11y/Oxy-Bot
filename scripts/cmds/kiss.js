@@ -4,6 +4,16 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
+// Never let a slow Facebook CDN / API call hang the command forever
+// (bot reacted but never replied). Every external await is timed.
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((res) => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 const SILHOUETTE = ["143086968-2856368904622192", "silhouette", "default_profile", "profile_pic_default"];
 function isBlankSilhouette(url) { return !url || SILHOUETTE.some((s) => String(url).toLowerCase().includes(s)); }
 
@@ -13,14 +23,14 @@ async function realAvatar(api, usersData, id, threadUser) {
   if (!isBlankSilhouette(tUrl)) return tUrl;
   // 2) api.getUserInfo thumbSrc (same method as fixed slap.js)
   try {
-    const info = await api.getUserInfo(id);
+    const info = await withTimeout(api.getUserInfo(id), 6000);
     const u = info?.[id] || info;
     const url = u?.thumbSrc || u?.thumbSrcBig || u?.profilePictureUrl || u?.profilePicture?.uri;
     if (!isBlankSilhouette(url)) return url;
   } catch {}
   // 3) usersData avatar, excluding the blank silhouette
   try {
-    const url = await usersData.getAvatarUrl(id);
+    const url = await withTimeout(usersData.getAvatarUrl(id), 6000);
     if (!isBlankSilhouette(url)) return url;
   } catch {}
   return null;
@@ -29,10 +39,9 @@ async function realAvatar(api, usersData, id, threadUser) {
 async function loadAvatar(api, usersData, id, threadUser) {
   const url = await realAvatar(api, usersData, id, threadUser);
   if (!url) return null;
-  try { return await loadImage(url); } catch {}
   try {
-    const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 15000, headers: { "User-Agent": "Mozilla/5.0" } });
-    return await loadImage(Buffer.from(data));
+    const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
+    return await withTimeout(loadImage(Buffer.from(data)), 5000);
   } catch { return null; }
 }
 
@@ -296,7 +305,7 @@ async function makeKissImage(api, usersData, user1, user2, outputPath, variant) 
     loadAvatar(api, usersData, user2.id, user2)
   ]);
   let template = null;
-  try { template = await loadImage(path.join(__dirname, "assets", "image", "kiss-template.jpg")); } catch {}
+  try { template = await withTimeout(loadImage(path.join(__dirname, "assets", "image", "kiss-template.jpg")), 5000); } catch {}
   const W = template ? 1080 : 1200;
   const H = template ? Math.round(1080 * template.height / template.width) : 800;
   const canvas = createCanvas(W, H);
@@ -326,14 +335,14 @@ function orderByGender(user1, user2, firstGender) {
 async function resolveUser(api, usersData, event, id, fallbackName) {
   let threadUser = null;
   try {
-    const threadData = await api.getThreadInfo(event.threadID);
+    const threadData = await withTimeout(api.getThreadInfo(event.threadID), 10000, { userInfo: [] }) || { userInfo: [] };
     threadUser = (threadData.userInfo || []).find((u) => String(u.id) === String(id)) || null;
   } catch {}
-  const name = threadUser?.name || fallbackName || await usersData.getName(id).catch(() => null) || "User";
+  const name = threadUser?.name || fallbackName || await withTimeout(usersData.getName(id), 5000, null) || "User";
   let gender = threadUser?.gender || null;
   if (!gender) {
     try {
-      const info = await api.getUserInfo(id);
+      const info = await withTimeout(api.getUserInfo(id), 6000);
       gender = (info?.[id] || info)?.gender || null;
     } catch {}
   }
@@ -344,7 +353,7 @@ module.exports = {
         config: {
                 name: "kiss",
                 aliases: ["চুমা", "কিস"],
-                version: "6.2",
+                version: "6.3",
                 author: "Excited OVI",
                 countDown: 5,
                 role: 0,
@@ -407,7 +416,15 @@ module.exports = {
                                 resolveUser(api, usersData, event, targetID, event.mentions?.[targetID])
                         ]);
                         const [imgUser1, imgUser2] = orderByGender(user1, user2, "MALE"); // boy side first
-      await makeKissImage(api, usersData, imgUser1, imgUser2, imgPath, 1);
+      let imageOk = true;
+                        try {
+                        await withTimeout(makeKissImage(api, usersData, imgUser1, imgUser2, imgPath, 1), 25000, null);
+                        if (!fs.existsSync(imgPath)) imageOk = false;
+                        } catch (e) { console.error("Kiss image error:", e); imageOk = false; }
+                        if (!imageOk) {
+                                api.setMessageReaction("✅", event.messageID, () => {}, true);
+                                return message.reply(getLang("success"));
+                        }
                         return message.reply({
                                 body: getLang("success"),
                                 attachment: fs.createReadStream(imgPath)

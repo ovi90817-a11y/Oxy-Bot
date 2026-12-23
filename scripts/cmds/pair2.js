@@ -4,6 +4,16 @@ const axios = require("axios");
 const fs = require("fs-extra");
 const path = require("path");
 
+// Never let a slow Facebook CDN / API call hang the command forever
+// (bot reacted but never replied). Every external await is timed.
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((res) => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 const SILHOUETTE = ["143086968-2856368904622192", "silhouette", "default_profile", "profile_pic_default"];
 function isBlankSilhouette(url) { return !url || SILHOUETTE.some((s) => String(url).toLowerCase().includes(s)); }
 
@@ -13,14 +23,14 @@ async function realAvatar(api, usersData, id, threadUser) {
   if (!isBlankSilhouette(tUrl)) return tUrl;
   // 2) api.getUserInfo thumbSrc (same method as fixed slap.js)
   try {
-    const info = await api.getUserInfo(id);
+    const info = await withTimeout(api.getUserInfo(id), 6000);
     const u = info?.[id] || info;
     const url = u?.thumbSrc || u?.thumbSrcBig || u?.profilePictureUrl || u?.profilePicture?.uri;
     if (!isBlankSilhouette(url)) return url;
   } catch {}
   // 3) usersData avatar, excluding the blank silhouette
   try {
-    const url = await usersData.getAvatarUrl(id);
+    const url = await withTimeout(usersData.getAvatarUrl(id), 6000);
     if (!isBlankSilhouette(url)) return url;
   } catch {}
   return null;
@@ -29,10 +39,9 @@ async function realAvatar(api, usersData, id, threadUser) {
 async function loadAvatar(api, usersData, id, threadUser) {
   const url = await realAvatar(api, usersData, id, threadUser);
   if (!url) return null;
-  try { return await loadImage(url); } catch {}
   try {
-    const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 15000, headers: { "User-Agent": "Mozilla/5.0" } });
-    return await loadImage(Buffer.from(data));
+    const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
+    return await withTimeout(loadImage(Buffer.from(data)), 5000);
   } catch { return null; }
 }
 
@@ -272,7 +281,7 @@ async function makePairImage(api, usersData, userA, userB, percentage, outputPat
 module.exports = {
         config: {
                 name: "pair2",
-                version: "6.0",
+                version: "6.1",
                 author: "Excited OVI",
                 countDown: 10,
                 role: 0,
@@ -322,16 +331,16 @@ module.exports = {
                 try {
                         api.setMessageReaction("😘", event.messageID, () => {}, true);
 
-                        const threadData = await api.getThreadInfo(event.threadID);
+                        const threadData = await withTimeout(api.getThreadInfo(event.threadID), 10000, { userInfo: [] }) || { userInfo: [] };
                         const users = threadData.userInfo || [];
-                        const myData = users.find((u) => String(u.id) === String(event.senderID)) || { id: event.senderID, name: await usersData.getName(event.senderID).catch(() => "User") };
+                        const myData = users.find((u) => String(u.id) === String(event.senderID)) || { id: event.senderID, name: await withTimeout(usersData.getName(event.senderID), 5000, "User") };
                         const mentionID = Object.keys(event.mentions || {})[0] || (event.messageReply?.senderID || null);
 
                         let target, percentage;
                         if (mentionID) {
                                 const owners = (global.GoatBot?.config?.adminBot || []).map(String);
                                 if (owners.includes(String(mentionID)) && !owners.includes(String(event.senderID))) return message.reply("😤 আমার boss-এর সঙ্গে pair হবে না!");
-                                target = users.find((u) => String(u.id) === String(mentionID)) || { id: mentionID, name: (event.mentions?.[mentionID] || await usersData.getName(mentionID).catch(() => "Partner")).replace(/^@/, "") };
+                                target = users.find((u) => String(u.id) === String(mentionID)) || { id: mentionID, name: (event.mentions?.[mentionID] || await withTimeout(usersData.getName(mentionID), 5000, "Partner")).replace(/^@/, "") };
                                 percentage = 50 + ([String(event.senderID), String(mentionID)].sort().join(":").split("").reduce((a, c) => a + c.charCodeAt(0), 0) % 51);
                         } else {
                                 if (!myData.gender) return message.reply(getLang("noGender"));
@@ -348,10 +357,18 @@ module.exports = {
                                 percentage = Math.floor(Math.random() * 100) + 1;
                         }
 
-                        await makePairImage(api, usersData,
+                        let imageOk = true;
+                        try {
+                        await withTimeout(makePairImage(api, usersData,
                                 { id: event.senderID, name: myData.name || "User", thumbSrc: myData.thumbSrc, gender: myData.gender },
                                 { id: target.id, name: target.name || "Partner", thumbSrc: target.thumbSrc, gender: target.gender },
-                                percentage, outputPath, 2);
+                                percentage, outputPath, 2), 25000, null);
+                        if (!fs.existsSync(outputPath)) imageOk = false;
+                        } catch (e) { console.error("Pair image error:", e); imageOk = false; }
+                        if (!imageOk) {
+                                api.setMessageReaction("✅", event.messageID, () => {}, true);
+                                return message.reply(getLang("success", myData.name || "User", target.name || "Partner", percentage));
+                        }
 
                         return message.reply({
                                 body: getLang("success", myData.name || "User", target.name || "Partner", percentage),

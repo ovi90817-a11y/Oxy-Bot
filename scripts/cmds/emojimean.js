@@ -2,6 +2,25 @@ const axios = require("axios");
 const cheerio = require("cheerio");
 const Canvas = require("canvas");
 const fs = require("fs-extra");
+
+// Never let a slow Facebook CDN / API call hang the command forever
+// (bot reacted but never replied). Every external await is timed.
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((res) => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
+// Download first with a hard timeout; node-canvas loadImage(url)
+// has no timeout and can hang forever on a slow/blocked CDN.
+async function loadImageTimed(url) {
+	const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
+	const img = await withTimeout(Canvas.loadImage(Buffer.from(data)), 5000);
+	if (!img) throw new Error("image load timed out");
+	return img;
+}
 const langsSupported = [
 	'sq', 'ar', 'az', 'bn', 'bs', 'bg', 'my', 'zh-hans',
 	'zh-hant', 'hr', 'cs', 'da', 'nl', 'en', 'et', 'fil',
@@ -15,7 +34,7 @@ module.exports = {
 	config: {
 		name: "emojimean",
 		aliases: ["em", "emojimeaning"],
-		version: "1.5",
+		version: "1.6",
 		author: "Excited OVI",
 		countDown: 5,
 		role: 0,
@@ -63,7 +82,7 @@ module.exports = {
 			return message.reply(getLang("missingEmoji"));
 		let myLang = "en";
 		try {
-			const threadData = threadsData ? await threadsData.get(event.threadID) : null;
+			const threadData = threadsData ? await withTimeout(threadsData.get(event.threadID), 5000, null) : null;
 			myLang = (threadData && threadData.data && threadData.data.lang) || (global.GoatBot && global.GoatBot.config && global.GoatBot.config.language) || "en";
 		} catch (e) { /* keep default */ }
 		myLang = langsSupported.includes(myLang) ? myLang : "en";
@@ -132,14 +151,14 @@ module.exports = {
 			let imageLoaded;
 			const url = `https://www.emojiall.com/${el.url}`;
 			try {
-				imageLoaded = await Canvas.loadImage(url);
+				imageLoaded = await loadImageTimed(url);
 				// https://www.emojiall.com/en/svg-to-png/openmoji-black/640/1F97A.png
 				// https://www.emojiall.com/images/svg/openmoji-black/1F97A.svg
 			}
 			catch (e) {
 				try {
 					const splitUrl = url.split("/");
-					imageLoaded = await Canvas.loadImage(`https://www.emojiall.com/images/svg/${splitUrl[splitUrl.length - 2]}/${splitUrl[splitUrl.length - 1].replace(".png", ".svg")}`);
+					imageLoaded = await loadImageTimed(`https://www.emojiall.com/images/svg/${splitUrl[splitUrl.length - 2]}/${splitUrl[splitUrl.length - 1].replace(".png", ".svg")}`);
 				}
 				catch (e) {
 					imageLoaded = null;

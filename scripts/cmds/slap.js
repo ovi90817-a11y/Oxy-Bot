@@ -3,14 +3,33 @@ const fs = require('fs-extra');
 const path = require('path');
 const axios = require('axios');
 
+// Never let a slow Facebook CDN / API call hang the command forever
+// (bot reacted but never replied). Every external await is timed.
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((res) => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
 
 
 async function realAvatar(api, usersData, id) {
-  try { const info = await api.getUserInfo(id); const u = info?.[id] || info; const url = u?.thumbSrc || u?.thumbSrcBig || u?.profilePictureUrl || u?.profilePicture?.uri; if (url) return url; } catch {}
-  try { const url = await usersData.getAvatarUrl(id); if (url && !url.includes("143086968-2856368904622192")) return url; } catch {}
+  try { const info = await withTimeout(api.getUserInfo(id), 6000); const u = info?.[id] || info; const url = u?.thumbSrc || u?.thumbSrcBig || u?.profilePictureUrl || u?.profilePicture?.uri; if (url) return url; } catch {}
+  try { const url = await withTimeout(usersData.getAvatarUrl(id), 6000); if (url && !url.includes("143086968-2856368904622192")) return url; } catch {}
   return null;
 }
-async function loadAvatar(api, usersData, id) { const url = await realAvatar(api, usersData, id); if (!url) return null; try { return await loadImage(url); } catch { return null; } }
+async function loadAvatar(api, usersData, id) {
+  const url = await realAvatar(api, usersData, id);
+  if (!url) return null;
+  // Download first with a hard timeout; node-canvas loadImage(url)
+  // has no timeout and can hang forever on a slow/blocked CDN.
+  try {
+    const { data } = await axios.get(url, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
+    return await withTimeout(loadImage(Buffer.from(data)), 5000);
+  } catch { return null; }
+}
 function drawAvatarOrInitial(ctx, img, name, x, y, size) {
   ctx.save(); ctx.beginPath(); ctx.arc(x+size/2,y+size/2,size/2,0,Math.PI*2); ctx.closePath(); ctx.clip();
   if (img) { const s=Math.max(size/img.width,size/img.height); ctx.drawImage(img,x+(size-img.width*s)/2,y+(size-img.height*s)/2,img.width*s,img.height*s); }
@@ -21,7 +40,7 @@ function drawAvatarOrInitial(ctx, img, name, x, y, size) {
 module.exports = {
   config: {
     name: "slap",
-    version: "4.0",
+    version: "4.1",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
@@ -39,22 +58,29 @@ module.exports = {
 
     const uid1 = event.senderID;
     const mentions = Object.keys(event.mentions || {});
-    const uid2 = mentions[0] || (event.type === "message_reply" ? event.messageReply?.senderID : null);
+    const uid2 = mentions[0] || (event.messageReply?.senderID || null);
     if (!uid2) return message.reply(getLang("noTag"));
 
     const owners=(global.GoatBot?.config?.adminBot||[]).map(String);
     if (owners.includes(String(uid2)) && !owners.includes(String(uid1))) return message.reply("😤 আমার boss-কে slap দেওয়া যাবে না!");
-    const name1 = await usersData.getName(uid1).catch(()=>null) || "User";
-    const name2 = (event.mentions?.[uid2] || await usersData.getName(uid2).catch(()=>null) || "User").replace(/^@/,"");
+    const name1 = await withTimeout(usersData.getName(uid1), 5000, null) || "User";
+    const name2 = (event.mentions?.[uid2] || await withTimeout(usersData.getName(uid2), 5000, null) || "User").replace(/^@/,"");
     const tmpDir = path.join(__dirname, 'tmp');
     if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir);
 
     const templateUrl = "https://i.postimg.cc/pdX3tmTt/xalmanx211.png";
+    const loadTemplate = async () => {
+      try {
+        const { data } = await axios.get(templateUrl, { responseType: "arraybuffer", timeout: 8000, headers: { "User-Agent": "Mozilla/5.0" } });
+        return await withTimeout(loadImage(Buffer.from(data)), 5000);
+      } catch { return null; }
+    };
     const [template, img1, img2] = await Promise.all([
-      loadImage(templateUrl),
+      loadTemplate(),
       loadAvatar(api, usersData, uid1),
       loadAvatar(api, usersData, uid2)
     ]);
+    if (!template) return message.reply(`👋 ${name1} slapped ${name2}! thassssshshhhhh!`);
 
     const canvas = createCanvas(template.width, template.height);
     const ctx = canvas.getContext("2d");
