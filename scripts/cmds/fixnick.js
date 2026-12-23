@@ -1,5 +1,6 @@
 // Owner-only: -fixnick sets every group member's nickname to the
-// current format ⎯͢⎯  𝐍𝐚𝐦𝐞🎀 (no @), using each member's real name.
+// group's own -nickformat if one is set, otherwise the default
+// ⎯͢⎯  𝐍𝐚𝐦𝐞🎀 (no @), using each member's real name.
 // Fixes nicknames set before the @ was removed. Skips the bot and owner.
 const OWNER_ID = "61596098282639";
 const BOT_ID = "61597787847467";
@@ -8,7 +9,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 module.exports = {
   config: {
     name: "fixnick",
-    version: "1.2",
+    version: "1.3",
     author: "Excited OVI",
     countDown: 10,
     role: 0,
@@ -26,7 +27,8 @@ module.exports = {
     }
     if (event.isGroup === false) return;
 
-    const { formatNickname } = require("../events/welcome.js");
+    const { applyNickFormat, getGroupNickFormat } = require("./nickformat.js");
+    const groupFormat = await getGroupNickFormat(globalData, String(api.getCurrentUserID()), event.threadID);
     const info = await api.getThreadInfo(event.threadID);
     const ids = (info.participantIDs || [])
       .map(String)
@@ -51,7 +53,7 @@ module.exports = {
         }
         if (!name) name = await usersData.getName(id);
         if (!name) { failed++; continue; }
-        await api.changeNickname(formatNickname(name), event.threadID, id);
+        await api.changeNickname(applyNickFormat(groupFormat, name), event.threadID, id);
         done++;
       } catch (err) {
         console.error("[FIXNICK] Error:", err);
