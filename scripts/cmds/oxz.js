@@ -177,7 +177,8 @@ async function renderOxz(template, left, right, tpl) {
 module.exports = {
   config: {
     name: "oxz",
-    version: "1.7",
+    aliases: ["oxz1", "oxz2", "oxz3", "oxz4", "oxz5", "oxz6"],
+    version: "1.8",
     author: "Excited OVI",
     countDown: 5,
     role: 2,
@@ -208,7 +209,8 @@ module.exports = {
         resolveUser(api, usersData, event, one),
         resolveUser(api, usersData, event, two, event.mentions?.[two])
       ]);
-      const tpl = TEMPLATES[nextTemplateIndex()];
+      const picked = String(event.body || "").trim().match(/^-oxz([1-6])\b/i);
+      const tpl = picked ? TEMPLATES[Number(picked[1]) - 1] : TEMPLATES[nextTemplateIndex()];
       const [leftUser, rightUser] = orderByGender(user1, user2, tpl.leftGender);
       const [leftImg, rightImg] = await Promise.all([
         loadAvatar(api, usersData, leftUser.id, leftUser),

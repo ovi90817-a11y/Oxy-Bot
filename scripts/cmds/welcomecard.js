@@ -6,16 +6,34 @@ const fs = require("fs-extra");
 const OWNER_ID = "61596098282639";
 const BOT_ID = "61597787847467";
 
-async function run(ctx) {
+function withTimeout(promise, ms, fallback) {
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => setTimeout(() => res(fallback), ms))
+  ]);
+}
+
+async function run(ctx, opts = {}) {
   const { event, api, message, usersData, threadsData } = ctx;
   const { threadID, senderID } = event;
   if (global.botStopped) return;
   if (!(String(senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
 
   const mentions = event.mentions || {};
-  const targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);
-  if (!targetID) return;
-  const targetName = mentions[targetID] || "New Member";
+  let targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);
+  if (!targetID && event.messageReply?.senderID && String(event.messageReply.senderID) !== BOT_ID)
+    targetID = String(event.messageReply.senderID);
+  if (!targetID) {
+    // Bare "-welcome": never stay silent, tell owner how to trigger.
+    if (opts.fromCommand) {
+      try { await withTimeout(message.reply("কাকে welcome করব? তাকে mention বা reply করে -welcome দাও 🎉"), 8000, null); } catch (_) {}
+    }
+    return;
+  }
+  let targetName = mentions[targetID] || null;
+  if (!targetName && usersData?.getName)
+    targetName = await withTimeout(usersData.getName(targetID), 5000, null);
+  targetName = targetName || "New Member";
 
   // Dedupe: never send two cards for the same message.
   global.__welcomeCardSeen ??= new Set();
@@ -28,23 +46,23 @@ async function run(ctx) {
 
   let threadName = "Our Group";
   try {
-    const threadData = threadsData ? await threadsData.get(threadID) : null;
+    const threadData = threadsData ? await withTimeout(threadsData.get(threadID), 5000, null) : null;
     if (threadData?.threadName) threadName = threadData.threadName;
     else if (api.getThreadInfo) {
-      const info = await api.getThreadInfo(threadID);
+      const info = await withTimeout(api.getThreadInfo(threadID), 8000, null);
       if (info?.name) threadName = info.name;
     }
   } catch (_) { /* keep default */ }
 
   let adminName = "Excited Ovi";
   try {
-    if (usersData?.getName) adminName = await usersData.getName(senderID);
+    if (usersData?.getName) adminName = (await withTimeout(usersData.getName(senderID), 5000, null)) || adminName;
   } catch (_) { /* keep default */ }
 
   let cardPath = null;
   try {
     const { createWelcomeCard } = require("../events/welcome.js");
-    cardPath = await createWelcomeCard({
+    cardPath = await withTimeout(createWelcomeCard({
       userName: targetName,
       threadName,
       memberCount: event.participantIDs?.length || 0,
@@ -53,11 +71,19 @@ async function run(ctx) {
       inviterID: String(senderID),
       threadID,
       api
-    });
+    }), 25000, null);
   } catch (err) {
     console.error("[WELCOMECARD] Card error:", err);
   }
-  if (!cardPath) return;
+  if (!cardPath) {
+    // Card failed/timed out: text welcome instead of silence.
+    try {
+      await withTimeout(api.sendMessage
+        ? api.sendMessage({ body: `Welcome ${targetName}! 🎉`, mentions: [{ tag: targetName, id: String(targetID) }] }, threadID)
+        : message.send(`Welcome ${targetName}! 🎉`), 8000, null);
+    } catch (_) {}
+    return;
+  }
 
   const body = `Welcome ${targetName}! 🎉`;
   const form = {
@@ -66,8 +92,8 @@ async function run(ctx) {
     attachment: fs.createReadStream(cardPath)
   };
   try {
-    if (api.sendMessage) await api.sendMessage(form, threadID);
-    else await message.send(form);
+    if (api.sendMessage) await withTimeout(api.sendMessage(form, threadID), 15000, null);
+    else await withTimeout(message.send(form), 15000, null);
   } catch (err) {
     console.error("[WELCOMECARD] Send error:", err);
   } finally {
@@ -78,7 +104,8 @@ async function run(ctx) {
 module.exports = {
   config: {
     name: "welcomecard",
-    version: "1.0",
+    aliases: ["welcome"],
+    version: "1.1",
     author: "Excited OVI",
     countDown: 5,
     role: 2,
@@ -89,7 +116,7 @@ module.exports = {
 
   onStart: async (ctx) => {
     if (ctx.event.isGroup === false) return;
-    await run(ctx);
+    await run(ctx, { fromCommand: true });
   },
 
   onChat: async (ctx) => {
