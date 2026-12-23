@@ -106,6 +106,22 @@ async function renderNtg(template, avatar1, name1, avatar2, name2) {
   return canvas.toBuffer("image/png");
 }
 
+
+// Boy always on the boy side, girl on the girl side (when gender is known
+// from the thread/profile). Unknown or same gender: keep sender/target order.
+function orderByGender(user1, user2, firstGender) {
+  const g = (u) => {
+    const v = String(u?.gender ?? "").trim().toUpperCase();
+    if (v === "MALE" || v === "M" || v === "2") return "MALE";
+    if (v === "FEMALE" || v === "F" || v === "1") return "FEMALE";
+    return "";
+  };
+  const g1 = g(user1), g2 = g(user2);
+  const pair = [g1, g2].sort().join("/");
+  if (pair !== "FEMALE/MALE") return [user1, user2];
+  return g1 === firstGender ? [user1, user2] : [user2, user1];
+}
+
 async function resolveUser(api, usersData, event, id, fallbackName) {
   let threadUser = null;
   try {
@@ -113,13 +129,20 @@ async function resolveUser(api, usersData, event, id, fallbackName) {
     threadUser = (threadData.userInfo || []).find((u) => String(u.id) === String(id)) || null;
   } catch {}
   const name = threadUser?.name || fallbackName || await usersData.getName(id).catch(() => null) || "User";
-  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc };
+  let gender = threadUser?.gender || null;
+  if (!gender) {
+    try {
+      const info = await api.getUserInfo(id);
+      gender = (info?.[id] || info)?.gender || null;
+    } catch {}
+  }
+  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc, gender };
 }
 
 module.exports = {
   config: {
     name: "ntg",
-    version: "1.0",
+    version: "1.1",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
@@ -155,13 +178,14 @@ module.exports = {
         resolveUser(api, usersData, event, one),
         resolveUser(api, usersData, event, two, event.mentions?.[two])
       ]);
+      const [imgUser1, imgUser2] = orderByGender(user1, user2, "MALE"); // ntg: boy left, girl right
       const [avatar1, avatar2] = await Promise.all([
-        loadAvatar(api, usersData, user1.id, user1),
-        loadAvatar(api, usersData, user2.id, user2)
+        loadAvatar(api, usersData, imgUser1.id, imgUser1),
+        loadAvatar(api, usersData, imgUser2.id, imgUser2)
       ]);
       let template = null;
       try { template = await loadImage(path.join(__dirname, "assets", "image", "ntg-template.jpg")); } catch {}
-      fs.writeFileSync(outputPath, await renderNtg(template, avatar1, user1.name, avatar2, user2.name));
+      fs.writeFileSync(outputPath, await renderNtg(template, avatar1, imgUser1.name, avatar2, imgUser2.name));
       return message.reply(
         { body: `💞 ${user1.name} ❤️ ${user2.name}`, attachment: fs.createReadStream(outputPath) },
         () => { if (fs.existsSync(outputPath)) fs.unlinkSync(outputPath); }

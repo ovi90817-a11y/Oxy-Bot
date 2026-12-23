@@ -240,7 +240,24 @@ function drawOldTemplate(ctx, img1, user1, img2, user2, badgeText, variant) {
   ctx.restore();
 }
 
-async function makePairImage(api, usersData, user1, user2, percentage, outputPath, variant = 1) {
+
+// Boy always on the boy side, girl on the girl side (when gender is known
+// from the thread/profile). Unknown or same gender: keep sender/target order.
+function orderByGender(user1, user2, firstGender) {
+  const g = (u) => {
+    const v = String(u?.gender ?? "").trim().toUpperCase();
+    if (v === "MALE" || v === "M" || v === "2") return "MALE";
+    if (v === "FEMALE" || v === "F" || v === "1") return "FEMALE";
+    return "";
+  };
+  const g1 = g(user1), g2 = g(user2);
+  const pair = [g1, g2].sort().join("/");
+  if (pair !== "FEMALE/MALE") return [user1, user2];
+  return g1 === firstGender ? [user1, user2] : [user2, user1];
+}
+
+async function makePairImage(api, usersData, userA, userB, percentage, outputPath, variant = 1) {
+  const [user1, user2] = orderByGender(userA, userB, "MALE"); // pair2: boy top frame, girl bottom
   const [img1, img2] = await Promise.all([
     loadAvatar(api, usersData, user1.id, user1),
     loadAvatar(api, usersData, user2.id, user2)
@@ -255,7 +272,7 @@ async function makePairImage(api, usersData, user1, user2, percentage, outputPat
 module.exports = {
         config: {
                 name: "pair2",
-                version: "5.9",
+                version: "6.0",
                 author: "Excited OVI",
                 countDown: 10,
                 role: 0,
@@ -308,7 +325,7 @@ module.exports = {
                         const threadData = await api.getThreadInfo(event.threadID);
                         const users = threadData.userInfo || [];
                         const myData = users.find((u) => String(u.id) === String(event.senderID)) || { id: event.senderID, name: await usersData.getName(event.senderID).catch(() => "User") };
-                        const mentionID = Object.keys(event.mentions || {})[0] || (event.type === "message_reply" ? event.messageReply?.senderID : null);
+                        const mentionID = Object.keys(event.mentions || {})[0] || (event.messageReply?.senderID || null);
 
                         let target, percentage;
                         if (mentionID) {
@@ -332,8 +349,8 @@ module.exports = {
                         }
 
                         await makePairImage(api, usersData,
-                                { id: event.senderID, name: myData.name || "User", thumbSrc: myData.thumbSrc },
-                                { id: target.id, name: target.name || "Partner", thumbSrc: target.thumbSrc },
+                                { id: event.senderID, name: myData.name || "User", thumbSrc: myData.thumbSrc, gender: myData.gender },
+                                { id: target.id, name: target.name || "Partner", thumbSrc: target.thumbSrc, gender: target.gender },
                                 percentage, outputPath, 2);
 
                         return message.reply({

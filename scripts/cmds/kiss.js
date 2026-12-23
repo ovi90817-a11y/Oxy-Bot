@@ -307,6 +307,22 @@ async function makeKissImage(api, usersData, user1, user2, outputPath, variant) 
 }
 
 
+
+// Boy always on the boy side, girl on the girl side (when gender is known
+// from the thread/profile). Unknown or same gender: keep sender/target order.
+function orderByGender(user1, user2, firstGender) {
+  const g = (u) => {
+    const v = String(u?.gender ?? "").trim().toUpperCase();
+    if (v === "MALE" || v === "M" || v === "2") return "MALE";
+    if (v === "FEMALE" || v === "F" || v === "1") return "FEMALE";
+    return "";
+  };
+  const g1 = g(user1), g2 = g(user2);
+  const pair = [g1, g2].sort().join("/");
+  if (pair !== "FEMALE/MALE") return [user1, user2];
+  return g1 === firstGender ? [user1, user2] : [user2, user1];
+}
+
 async function resolveUser(api, usersData, event, id, fallbackName) {
   let threadUser = null;
   try {
@@ -314,14 +330,21 @@ async function resolveUser(api, usersData, event, id, fallbackName) {
     threadUser = (threadData.userInfo || []).find((u) => String(u.id) === String(id)) || null;
   } catch {}
   const name = threadUser?.name || fallbackName || await usersData.getName(id).catch(() => null) || "User";
-  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc };
+  let gender = threadUser?.gender || null;
+  if (!gender) {
+    try {
+      const info = await api.getUserInfo(id);
+      gender = (info?.[id] || info)?.gender || null;
+    } catch {}
+  }
+  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc, gender };
 }
 
 module.exports = {
         config: {
                 name: "kiss",
                 aliases: ["চুমা", "কিস"],
-                version: "6.1",
+                version: "6.2",
                 author: "Excited OVI",
                 countDown: 5,
                 role: 0,
@@ -366,7 +389,7 @@ module.exports = {
                 }
 
                 const mentions = Object.keys(event.mentions || {});
-                const replyID = event.type === "message_reply" ? event.messageReply?.senderID : null;
+                const replyID = event.messageReply?.senderID || null;
                 if (mentions.length === 0 && !replyID) return message.reply(getLang("noTarget"));
 
                 const senderID = event.senderID;
@@ -383,7 +406,8 @@ module.exports = {
                                 resolveUser(api, usersData, event, senderID),
                                 resolveUser(api, usersData, event, targetID, event.mentions?.[targetID])
                         ]);
-                        await makeKissImage(api, usersData, user1, user2, imgPath, 1);
+                        const [imgUser1, imgUser2] = orderByGender(user1, user2, "MALE"); // boy side first
+      await makeKissImage(api, usersData, imgUser1, imgUser2, imgPath, 1);
                         return message.reply({
                                 body: getLang("success"),
                                 attachment: fs.createReadStream(imgPath)

@@ -78,6 +78,22 @@ function drawCircleAvatar(ctx, img, name, cx, cy, r, ringColor) {
   ctx.fillText(label, cx, py + ph / 2 + 2);
 }
 
+
+// Boy always on the boy side, girl on the girl side (when gender is known
+// from the thread/profile). Unknown or same gender: keep sender/target order.
+function orderByGender(user1, user2, firstGender) {
+  const g = (u) => {
+    const v = String(u?.gender ?? "").trim().toUpperCase();
+    if (v === "MALE" || v === "M" || v === "2") return "MALE";
+    if (v === "FEMALE" || v === "F" || v === "1") return "FEMALE";
+    return "";
+  };
+  const g1 = g(user1), g2 = g(user2);
+  const pair = [g1, g2].sort().join("/");
+  if (pair !== "FEMALE/MALE") return [user1, user2];
+  return g1 === firstGender ? [user1, user2] : [user2, user1];
+}
+
 async function resolveUser(api, usersData, event, id, fallbackName) {
   let threadUser = null;
   try {
@@ -85,13 +101,20 @@ async function resolveUser(api, usersData, event, id, fallbackName) {
     threadUser = (threadData.userInfo || []).find((u) => String(u.id) === String(id)) || null;
   } catch {}
   const name = threadUser?.name || fallbackName || await usersData.getName(id).catch(() => null) || "User";
-  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc };
+  let gender = threadUser?.gender || null;
+  if (!gender) {
+    try {
+      const info = await api.getUserInfo(id);
+      gender = (info?.[id] || info)?.gender || null;
+    } catch {}
+  }
+  return { id, name: String(name).replace(/^@/, ""), thumbSrc: threadUser?.thumbSrc, gender };
 }
 
 module.exports = {
   config: {
     name: "hug",
-    version: "1.2.1",
+    version: "1.3",
     author: "Excited OVI",
     countDown: 5,
     role: 0,
@@ -114,7 +137,7 @@ module.exports = {
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];
-    else if (event.type === "message_reply") two = event.messageReply.senderID;
+    else if (event.messageReply?.senderID) two = event.messageReply.senderID;
     else return message.reply("কাউকে mention বা reply করে hug দাও 🫂");
 
     const owners = (global.GoatBot?.config?.adminBot || []).map(String);
@@ -127,9 +150,10 @@ module.exports = {
         resolveUser(api, usersData, event, one),
         resolveUser(api, usersData, event, two, event.mentions?.[two])
       ]);
+      const [imgUser1, imgUser2] = orderByGender(user1, user2, "FEMALE"); // hug: girl left, boy right
       const [avatar1, avatar2] = await Promise.all([
-        loadAvatar(api, usersData, user1.id, user1),
-        loadAvatar(api, usersData, user2.id, user2)
+        loadAvatar(api, usersData, imgUser1.id, imgUser1),
+        loadAvatar(api, usersData, imgUser2.id, imgUser2)
       ]);
 
       let template = null;
@@ -149,9 +173,9 @@ module.exports = {
         ctx.font = "180px Arial"; ctx.textAlign = "center"; ctx.fillText("🫂", W / 2, H * 0.62);
       }
       const r = Math.round(W * 0.11);
-      // sender on white-shirt body (left), mentioned on black-shirt body (right)
-      drawCircleAvatar(ctx, avatar1, user1.name, W * 0.32, H * 0.55, r, "#ff2e63");
-      drawCircleAvatar(ctx, avatar2, user2.name, W * 0.65, H * 0.60, r, "#ff2e63");
+      // girl on white-shirt body (left), boy on black-shirt body (right); unknown gender keeps sender/target
+      drawCircleAvatar(ctx, avatar1, imgUser1.name, W * 0.32, H * 0.55, r, "#ff2e63");
+      drawCircleAvatar(ctx, avatar2, imgUser2.name, W * 0.65, H * 0.60, r, "#ff2e63");
 
       fs.writeFileSync(outputPath, canvas.toBuffer("image/png"));
       return message.reply(
