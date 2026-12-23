@@ -177,10 +177,10 @@ async function renderOxz(template, left, right, tpl) {
 module.exports = {
   config: {
     name: "oxz",
-    version: "1.6",
+    version: "1.7",
     author: "Excited OVI",
     countDown: 5,
-    role: 0,
+    role: 2,
     longDescription: "{p}oxz @mention someone (or reply) - couple picture, 6 designs rotate 1,2,3,4,5,6",
     category: "funny",
     guide: "{p}oxz @mention / reply করে দাও 💞",
@@ -191,7 +191,9 @@ module.exports = {
   onStart: async function ({ api, message, event, usersData }) {
     const dAuth = Buffer.from("RXhjaXRlZCBPVkk=", "base64").toString("utf8");
     if (module.exports.config.author !== dAuth) return message.reply("⚠️ Command author mismatch.");
-    const one = event.senderID;
+        const one = event.senderID;
+    const ownerIds = (global.GoatBot?.config?.adminBot || []).map(String);
+    if (!ownerIds.includes(String(one))) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];
