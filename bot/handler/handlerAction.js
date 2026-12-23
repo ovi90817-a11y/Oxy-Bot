@@ -129,9 +129,18 @@ module.exports = (
           _withTimeout(globalData.get("botStoppedThreads_" + _bid, "data", {}), 2000, global.__stoppedThreads || {}),
           _withTimeout(globalData.get("botBannedUsers_" + _bid, "data", {}), 2000, global.__bannedUsers || {})
         ]);
-        if (typeof _shared === "boolean" && Date.now() - (global.__botStoppedLocalAt || 0) > 10000) global.botStopped = _shared;
+        // A fresh local start/stop wins over a stale DB copy until its
+        // persist (with background retries) has had time to land —
+        // otherwise -start could silently flip back to stopped ~10s
+        // later when the DB write had hung or failed.
+        const _localAge = Date.now() - (global.__botStoppedLocalAt || 0);
+        if (typeof _shared === "boolean"
+          && !(_localAge < 120000 && typeof global.__botStoppedLocalValue === "boolean"
+            && _shared !== global.__botStoppedLocalValue))
+          global.botStopped = _shared;
         global.__oxyAccess = _acc || {};
-        global.__stoppedThreads = _st || {};
+        if (!(Date.now() - (global.__stoppedThreadsLocalAt || 0) < 120000))
+          global.__stoppedThreads = _st || {};
         if (_banned && typeof _banned === "object" && !Array.isArray(_banned)) {
           // Preserve the "Sorry, tell my owner." once-per-ban flag if the
           // DB copy has not caught up with a reply already sent here.
@@ -230,7 +239,9 @@ module.exports = (
       return;
     }
 
-    if (!_stoppedHere || _isOwnerStart) onAnyEvent();
+    // Guarded: a throwing onAnyEvent handler must never block the
+    // owner's -start dispatch below.
+    if (!_stoppedHere || _isOwnerStart) { try { onAnyEvent(); } catch (_) {} }
 
     switch (event.type) {
       case "message":

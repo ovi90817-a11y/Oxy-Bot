@@ -1,6 +1,15 @@
 const fs = require("fs-extra");
 const path = require("path");
 const nullAndUndefined = [undefined, null];
+// Timeout-bounded call: a hung DB/thread-info lookup must never block
+// command dispatch forever (e.g. owner's -start after -stop).
+function callTimeout(fn, ms, fallback) {
+	let timer;
+	return Promise.race([
+		Promise.resolve().then(fn).catch(() => fallback),
+		new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+	]).finally(() => clearTimeout(timer));
+}
 // const { config } = global.GoatBot;
 // const { utils } = global;
 
@@ -160,7 +169,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 		let userData = global.db.allUserData.find(u => u.userID == senderID);
 
 		if (!userData && !isNaN(senderID))
-			userData = await usersData.create(senderID);
+			userData = await callTimeout(() => usersData.create(senderID), 5000, null);
 
 		// E2EE threads aren't queryable via getThreadInfo/Graph API — that's
 		// what was hanging command processing forever. Skip DB thread
@@ -176,18 +185,24 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 			if (!threadData && !isNaN(threadID)) {
 				if (global.temp.createThreadDataError.includes(threadID))
 					return;
-				threadData = await threadsData.create(threadID);
+				threadData = await callTimeout(() => threadsData.create(threadID), 5000, null);
 				global.db.receivedTheFirstMessage[threadID] = true;
 			}
-			else {
+			else if (threadData) {
 				if (
 					autoRefreshThreadInfoFirstTime === true
 					&& !global.db.receivedTheFirstMessage[threadID]
 				) {
 					global.db.receivedTheFirstMessage[threadID] = true;
-					await threadsData.refreshInfo(threadID);
+					await callTimeout(() => threadsData.refreshInfo(threadID), 5000, null);
 				}
 			}
+			// Safe defaults if creation timed out/failed, so dispatch
+			// (especially owner's -start) still goes through.
+			if (!threadData)
+				threadData = { settings: {}, data: {}, adminIDs: [], members: [], banned: { status: false } };
+			if (!userData)
+				userData = { userID: senderID, name: "", exp: 0, money: 0, banned: { status: false }, settings: {}, data: {} };
 		}
 
 		if (typeof threadData.settings.hideNotiMessage == "object")
@@ -381,7 +396,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 						analytics[commandName] = 0;
 					analytics[commandName]++;
 					await globalData.set("analytics", analytics, "data");
-				})();
+				})().catch(() => {});
 
 				createMessageSyntaxError(commandName);
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/cmds/${langCode}.js`, prefix, command);
