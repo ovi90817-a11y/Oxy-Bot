@@ -123,16 +123,60 @@ module.exports = (
       if (globalData && (!global.__botStoppedSyncAt || _nowSync - global.__botStoppedSyncAt > 2000)) {
         global.__botStoppedSyncAt = _nowSync;
         const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || "");
-        const [_shared, _acc, _st] = await Promise.all([
+        const [_shared, _acc, _st, _banned] = await Promise.all([
           _withTimeout(globalData.get("botStopped_" + _bid, "data", false), 2000, undefined),
           _withTimeout(globalData.get("oxyAccess_" + _bid, "data", {}), 2000, global.__oxyAccess || {}),
-          _withTimeout(globalData.get("botStoppedThreads_" + _bid, "data", {}), 2000, global.__stoppedThreads || {})
+          _withTimeout(globalData.get("botStoppedThreads_" + _bid, "data", {}), 2000, global.__stoppedThreads || {}),
+          _withTimeout(globalData.get("botBannedUsers_" + _bid, "data", {}), 2000, global.__bannedUsers || {})
         ]);
         if (typeof _shared === "boolean" && Date.now() - (global.__botStoppedLocalAt || 0) > 10000) global.botStopped = _shared;
         global.__oxyAccess = _acc || {};
         global.__stoppedThreads = _st || {};
+        if (_banned && typeof _banned === "object" && !Array.isArray(_banned)) global.__bannedUsers = _banned;
       }
     } catch (_) {}
+
+    // 🚫 Owner ignore-ban (-ban): a banned person has no relationship
+    // with the bot — nothing they say is acted on, everywhere, until the
+    // owner runs -unban. Their messages only get the exact reply
+    // "Sorry, tell my owner."; their reactions/events are silently
+    // ignored. Other people's commands mentioning/replying to a banned
+    // person are also ignored (no pair/kiss/etc. with them); the owner
+    // is never ignored.
+    const _bannedUsers = global.__bannedUsers || {};
+    const _isOwnerActor = String(_actorID || "") === "61596098282639"
+      || (process.env.BOT_EXTRA_OWNER && String(_actorID || "") === String(process.env.BOT_EXTRA_OWNER));
+    if (!_isOwnerActor && _actorID && _bannedUsers[String(_actorID)]) {
+      const _isBannedMessage = event.type === "message"
+        || event.type === "message_reply"
+        || (!event.type && !!event.body);
+      if (_isBannedMessage && event.threadID) {
+        // One reply per message, even if it is redelivered.
+        const _seen = (global.__juiceBanReplySeen ??= new Map());
+        const _nowBan = Date.now();
+        const _key = `${event.threadID}:${event.messageID || _nowBan}`;
+        if (!event.messageID || !_seen.has(_key)) {
+          if (event.messageID) _seen.set(_key, _nowBan);
+          if (_seen.size > 1000) {
+            for (const [k, t] of _seen) {
+              if (_nowBan - t >= 10 * 60 * 1000 || _seen.size > 1000) _seen.delete(k);
+              if (_seen.size <= 1000) break;
+            }
+          }
+          try {
+            await _withTimeout(
+              api.sendMessage("Sorry, tell my owner.", event.threadID, event.messageID),
+              15000, undefined);
+          } catch (_) {}
+        }
+      }
+      return;
+    }
+    if (!_isOwnerActor && /^-/.test((event.body || "").trim())) {
+      const _targets = Object.keys(event.mentions || {}).map(String);
+      if (event.messageReply?.senderID) _targets.push(String(event.messageReply.senderID));
+      if (_targets.some(id => _bannedUsers[id])) return;
+    }
 
     const _body = (event.body || "").trim().toLowerCase();
     const _threadStopped = !!(global.__stoppedThreads || {})[String(event.threadID)];
