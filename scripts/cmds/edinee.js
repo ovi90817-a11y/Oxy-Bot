@@ -176,8 +176,8 @@ module.exports = {
     version: "1.0",
     author: "Excited OVI",
     countDown: 5,
-    role: 2,
-    longDescription: "{p}edinee @mention someone (or reply) - cat couple picture (owner only)",
+    role: 0,
+    longDescription: "{p}edinee @mention someone (or reply) - cat couple picture",
     category: "funny",
     guide: "{p}edinee @mention / reply করে দাও 💞",
     usePrefix: true,
@@ -188,8 +188,6 @@ module.exports = {
     const dAuth = Buffer.from("RXhjaXRlZCBPVkk=", "base64").toString("utf8");
     if (module.exports.config.author !== dAuth) return message.reply("⚠️ Command author mismatch.");
         const one = event.senderID;
-    const ownerIds = (global.GoatBot?.config?.adminBot || []).map(String);
-    if (!ownerIds.includes(String(one))) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];
