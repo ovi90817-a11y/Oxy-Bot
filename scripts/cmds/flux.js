@@ -26,7 +26,7 @@ async function generateImage(prompt) {
       const seed = Math.floor(Math.random() * 1000000);
       const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(prompt)}?width=${a.width}&height=${a.height}&model=${a.model}&nologo=true&seed=${seed}&referrer=juice-bot`;
       const res = await axios.get(url, {
-        responseType: "arraybuffer", timeout: 60000, maxRedirects: 5,
+        responseType: "arraybuffer", timeout: 30000, maxRedirects: 5,
         headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120 Safari/537.36", "Referer": "https://pollinations.ai/" },
         validateStatus: s => s >= 200 && s < 300
       });
@@ -47,8 +47,13 @@ async function sendImage(message, prompt, body, prefix) {
   fs.mkdirSync(dir, { recursive: true });
   const filePath = path.join(dir, `${prefix}_${Date.now()}_${Math.floor(Math.random()*9999)}.jpg`);
   fs.writeFileSync(filePath, buf);
+  // Cleanup even if the send callback never fires (failed upload),
+  // otherwise cache fills with orphaned images on Render's small disk.
+  const cleanup = () => { try { fs.unlinkSync(filePath); } catch (e) {} };
+  const t = setTimeout(cleanup, 5 * 60 * 1000);
+  if (t.unref) t.unref();
   return message.reply({ body, attachment: fs.createReadStream(filePath) },
-    () => { try { fs.unlinkSync(filePath); } catch (e) {} });
+    () => { clearTimeout(t); cleanup(); });
 }
 
 module.exports = {

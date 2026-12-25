@@ -5,6 +5,13 @@
 const OWNER_ID = "61596098282639";
 const BOT_ID = "61597787847467";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
 
 module.exports = {
   config: {
@@ -22,17 +29,24 @@ module.exports = {
     if (global.botStopped) return;
     if (!(String(event.senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER)))) {
       let access = global.__oxyAccess || {};
-      try { access = await globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}) || {}; } catch (_) {}
+      access = await withTimeout(globalData.get("oxyAccess_" + String(api.getCurrentUserID()), "data", {}), 5000, access) || {};
       if (!(access[String(event.threadID)] || []).map(String).includes(String(event.senderID))) return;
     }
     if (event.isGroup === false) return;
 
     const { applyNickFormat, getGroupNickFormat } = require("./nickformat.js");
     const groupFormat = await getGroupNickFormat(globalData, String(api.getCurrentUserID()), event.threadID);
-    const info = await api.getThreadInfo(event.threadID);
-    const ids = (info.participantIDs || [])
+    const info = await withTimeout(api.getThreadInfo(event.threadID), 15000, null);
+    if (!info || !Array.isArray(info.participantIDs))
+      return message.reply("⚠️ Group-er member list paoa jay ni, tai nickname set kora jay ni.");
+    const currentBotID = String(api.getCurrentUserID());
+    const ids = info.participantIDs
       .map(String)
-      .filter(id => id !== BOT_ID && id !== OWNER_ID);
+      // Skip the CURRENT bot account too: filtering only the old bot ID
+      // made -fixnick rename the bot itself (seen 2026-12-25 09:51,
+      // own-nickname set followed by "Couldn't send.").
+      .filter(id => id !== BOT_ID && id !== currentBotID && id !== OWNER_ID
+        && !(process.env.BOT_EXTRA_OWNER && id === String(process.env.BOT_EXTRA_OWNER)));
 
     await message.reply(`⏳ ${ids.length} jon-er nickname thik korchi...`);
 
@@ -40,26 +54,33 @@ module.exports = {
     for (const u of info.userInfo || []) {
       if (u && u.id && u.name) nameMap[String(u.id)] = u.name;
     }
-    let done = 0, failed = 0;
-    for (const id of ids) {
-      if (global.botStopped) break;
+    let done = 0, failed = 0, consecutiveFailed = 0;
+    for (let i = 0; i < ids.length; i++) {
+      const id = ids[i];
+      if (global.botStopped) { failed += ids.length - i; break; }
+      // Bot not admin / session blocked: every change fails. Stop after
+      // 5 in a row instead of hammering Facebook for the whole group,
+      // which is exactly the burst that triggers checkpoints.
+      if (consecutiveFailed >= 5) { failed += ids.length - i; break; }
       try {
         let name = nameMap[id];
         if (!name) {
-          try {
-            const ui = await api.getUserInfo(id);
-            name = ui?.[id]?.name || ui?.name;
-          } catch (e) {}
+          const ui = await withTimeout(api.getUserInfo(id), 8000, null);
+          name = ui?.[id]?.name || ui?.name;
         }
-        if (!name) name = await usersData.getName(id);
-        if (!name) { failed++; continue; }
-        await api.changeNickname(applyNickFormat(groupFormat, name), event.threadID, id);
-        done++;
+        if (!name && usersData?.getName)
+          name = await withTimeout(usersData.getName(id), 5000, null);
+        if (!name) { failed++; consecutiveFailed++; continue; }
+        const ok = await withTimeout(
+          Promise.resolve(api.changeNickname(applyNickFormat(groupFormat, name), event.threadID, id)).then(() => true),
+          15000, false);
+        if (ok === true) { done++; consecutiveFailed = 0; }
+        else { failed++; consecutiveFailed++; }
       } catch (err) {
         console.error("[FIXNICK] Error:", err);
-        failed++;
+        failed++; consecutiveFailed++;
       }
-      await sleep(1500);
+      if (i < ids.length - 1) await sleep(2000);
     }
 
     await message.reply(

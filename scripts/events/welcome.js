@@ -4,6 +4,13 @@ const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs-extra");
 const path = require("path");
 const axios = require("axios");
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
 
 const CACHE_DIR = path.join(__dirname, "cache");
 
@@ -71,7 +78,10 @@ module.exports = {
     if (event.logMessageType !== "log:subscribe") return;
 
     const { threadID } = event;
-    const threadData = await threadsData.get(threadID);
+    const threadData = await withTimeout(threadsData.get(threadID), 8000, null)
+      || { threadName: null, settings: {}, data: {} };
+    threadData.settings = threadData.settings || {};
+    threadData.data = threadData.data || {};
     const addedMembers = event.logMessageData?.addedParticipants || [];
 
     const threadName = threadData.threadName || "Our Group";
@@ -97,15 +107,9 @@ module.exports = {
       // BOT ADDED
       if (userID === botID) {
         if (nickNameBot) {
-          try {
-            await api.changeNickname(
-              nickNameBot,
-              threadID,
-              botID
-            );
-          } catch (err) {
-            console.error("[WELCOME] Nickname error:", err);
-          }
+          await withTimeout(
+            Promise.resolve(api.changeNickname(nickNameBot, threadID, botID)).then(() => true),
+            15000, false);
         }
 
         const botName = nickNameBot || "Excited OVI Bot";
@@ -127,14 +131,15 @@ module.exports = {
       // NORMAL MEMBER: set nickname in the group's format if it has
       // one (-nickformat), otherwise the owner's default format.
       const userName = user.fullName || "New Member";
-      try {
-        await api.changeNickname(
+      // Never rename the owner / extra owner when they (re)join.
+      const _isOwnerJoin = userID === "61596098282639"
+        || (process.env.BOT_EXTRA_OWNER && userID === String(process.env.BOT_EXTRA_OWNER));
+      if (!_isOwnerJoin) {
+        await withTimeout(Promise.resolve(api.changeNickname(
           groupNickFormat && applyNickFormat
             ? applyNickFormat(groupNickFormat, userName)
             : formatNickname(userName),
-          threadID, userID);
-      } catch (err) {
-        console.error("[WELCOME] Nickname error:", err);
+          threadID, userID)).then(() => true), 15000, false);
       }
 
       if (!threadData.settings?.sendWelcomeMessage) continue;
@@ -225,7 +230,7 @@ module.exports = {
     let everyoneMentionOn = true;
     try {
       if (globalData) {
-        const saved = await globalData.get("welcomeEveryoneMention", "data", true);
+        const saved = await withTimeout(globalData.get("welcomeEveryoneMention", "data", true), 5000, true);
         if (typeof saved === "boolean") everyoneMentionOn = saved;
       }
     } catch (_) {}
@@ -233,7 +238,7 @@ module.exports = {
       try {
         let participantIDs = event.participantIDs || [];
         if (!participantIDs.length && api.getThreadInfo) {
-          const info = await api.getThreadInfo(threadID);
+          const info = await withTimeout(api.getThreadInfo(threadID), 15000, null);
           participantIDs = info?.participantIDs || [];
         }
         const ids = participantIDs.filter(id => String(id) !== botID);
@@ -248,7 +253,8 @@ module.exports = {
           i++;
         }
         const payload = mentions.length ? { body, mentions } : body;
-        if (api.sendMessage) await api.sendMessage(payload, threadID);
+        if (api.sendMessage)
+          await withTimeout(Promise.resolve(api.sendMessage(payload, threadID)).then(() => true), 20000, false);
         else await message.send(payload);
       } catch (err) {
         console.error("[WELCOME] Everyone mention error:", err);

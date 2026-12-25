@@ -18,11 +18,13 @@ function getType(obj) {
 }
 
 function getRole(threadData, senderID) {
-	const adminBot = global.GoatBot.config.adminBot || [];
+	// IDs arrive as strings from MQTT but as numbers from some DB/API
+	// paths; a strict includes() then silently demoted owners/admins.
+	const adminBot = (global.GoatBot.config.adminBot || []).map(String);
 	if (!senderID)
 		return 0;
-	const adminBox = threadData ? threadData.adminIDs || [] : [];
-	return adminBot.includes(senderID) ? 2 : adminBox.includes(senderID) ? 1 : 0;
+	const adminBox = (threadData ? threadData.adminIDs || [] : []).map(a => String(a?.id ?? a));
+	return adminBot.includes(String(senderID)) ? 2 : adminBox.includes(String(senderID)) ? 1 : 0;
 }
 
 function getText(type, reason, time, targetID, lang) {
@@ -52,9 +54,11 @@ function getRoleConfig(utils, command, isGroup, threadData, commandName) {
 		};
 	}
 	else if (typeof command.config.role == "object" && !Array.isArray(command.config.role)) {
-		if (!command.config.role.onStart)
-			command.config.role.onStart = 0;
-		roleConfig = command.config.role;
+		// Clone: assigning the shared config object let one group's
+		// setRole override leak into every other group.
+		roleConfig = { ...command.config.role };
+		if (!roleConfig.onStart)
+			roleConfig.onStart = 0;
 	}
 	else {
 		roleConfig = {
@@ -93,11 +97,28 @@ function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, 
 	}
 
 	// check if only admin bot
+	// Owners (user + extra owner) and group admins always bypass: the old
+	// gate only exempted config.adminBot, so with adminOnly ON a group
+	// admin could not even run -adminonly off to turn it back off, and
+	// everyone else just saw the bot ignore them ("bot off").
+	// -adminonly/-start/-stop always pass the gate for the same reason;
+	// their own role/owner checks still apply inside the command.
+	const _senderStr = String(senderID || "");
+	const _isBotOwner = (adminBot || []).map(String).includes(_senderStr)
+		|| _senderStr === "61596098282639"
+		|| (process.env.BOT_EXTRA_OWNER && _senderStr === String(process.env.BOT_EXTRA_OWNER));
+	const _isGroupAdmin = (threadData.adminIDs || [])
+		.map(a => String(a?.id ?? a)).includes(_senderStr);
+	const _alwaysAllow = ["adminonly", "start", "stop"].includes(commandName);
 	if (
-		config.adminOnly.enable == true
-		&& !adminBot.includes(senderID)
-		&& !config.adminOnly.ignoreCommand.includes(commandName)
+		config.adminOnly?.enable == true
+		&& !_isBotOwner
+		&& !_isGroupAdmin
+		&& !_alwaysAllow
+		&& !(config.adminOnly.ignoreCommand || []).includes(commandName)
 	) {
+		// Log-only: silent blocks looked exactly like "bot off" in logs.
+		try { global.utils.log.info("ADMINONLY", `blocked -${commandName} from ${senderID} in ${threadID}`); } catch (_) {}
 		if (hideNotiMessage.adminOnly == false)
 			message.reply(getText("onlyAdminBot", null, null, null, lang));
 		return true;
@@ -205,6 +226,15 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				userData = { userID: senderID, name: "", exp: 0, money: 0, banned: { status: false }, settings: {}, data: {} };
 		}
 
+		// DB rows created by older versions may miss nested objects;
+		// normalize so one bad row cannot crash dispatch for the thread.
+		threadData.settings = threadData.settings || {};
+		threadData.data = threadData.data || {};
+		threadData.adminIDs = threadData.adminIDs || [];
+		threadData.banned = threadData.banned || { status: false };
+		userData.data = userData.data || {};
+		userData.settings = userData.settings || {};
+		userData.banned = userData.banned || { status: false };
 		if (typeof threadData.settings.hideNotiMessage == "object")
 			hideNotiMessage = threadData.settings.hideNotiMessage;
 
@@ -215,12 +245,22 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 		// never adds latency to the actual reply; skipped for E2EE threads
 		// since markAsRead isn't meaningful there. Respects the existing
 		// `autoseen` on/off toggle (scripts/cmds/autoseen.js).
-		if (!event.isE2EE && event.type !== "typ" && event.type !== "presence" && typeof api.markAsRead === "function") {
+		// Throttled: this fired an HTTP request for EVERY event (reactions,
+		// joins, edits...) in busy groups, feeding Facebook rate limits /
+		// the send circuit breaker. Read receipt at most once per thread
+		// per minute, and only for actual messages.
+		if (!event.isE2EE && (event.type === "message" || event.type === "message_reply") && typeof api.markAsRead === "function") {
 			try {
-				const autoseenPath = path.join(__dirname, "..", "..", "scripts/cmds/cache/autoseen.json");
-				const autoseenOn = !fs.existsSync(autoseenPath) || (fs.readJsonSync(autoseenPath, { throws: false }) || { status: true }).status !== false;
-				if (autoseenOn) {
-					api.markAsRead(threadID).catch(() => {});
+				const _seenAt = (global.__juiceMarkReadAt ??= new Map());
+				const _nowSeen = Date.now();
+				if (_nowSeen - (_seenAt.get(String(threadID)) || 0) > 60000) {
+					_seenAt.set(String(threadID), _nowSeen);
+					if (_seenAt.size > 500) _seenAt.clear();
+					const autoseenPath = path.join(__dirname, "..", "..", "scripts/cmds/cache/autoseen.json");
+					const autoseenOn = !fs.existsSync(autoseenPath) || (fs.readJsonSync(autoseenPath, { throws: false }) || { status: true }).status !== false;
+					if (autoseenOn) {
+						Promise.resolve(api.markAsRead(threadID)).catch(() => {});
+					}
 				}
 			} catch { }
 		}
@@ -228,7 +268,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 		// Same idea as markAsRead above, but for the "delivered" receipt —
 		// a real client sends both automatically. Also fire-and-forget,
 		// also invisible/instant, no user-facing delay either way.
-		if (!event.isE2EE && event.type !== "typ" && event.type !== "presence" && threadID && event.messageID && typeof api.markAsDelivered === "function") {
+		if (!event.isE2EE && (event.type === "message" || event.type === "message_reply") && threadID && event.messageID && typeof api.markAsDelivered === "function") {
 			try {
 				Promise.resolve(api.markAsDelivered(threadID, event.messageID)).catch(() => {});
 			} catch { }
@@ -390,13 +430,23 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 			isUserCallCommand = true;
 			try {
 				// analytics command call
-				(async () => {
-					const analytics = await globalData.get("analytics", "data", {});
-					if (!analytics[commandName])
-						analytics[commandName] = 0;
-					analytics[commandName]++;
-					await globalData.set("analytics", analytics, "data");
-				})().catch(() => {});
+				// Analytics used to do a DB get+set on EVERY command,
+				// racing concurrent commands and loading the DB on the
+				// reply path. Accumulate in memory, flush at most 1/min.
+				(global.__juiceAnalyticsPending ??= {})[commandName] =
+					(global.__juiceAnalyticsPending[commandName] || 0) + 1;
+				if (Date.now() - (global.__juiceAnalyticsFlushAt || 0) > 60000) {
+					global.__juiceAnalyticsFlushAt = Date.now();
+					const _pending = global.__juiceAnalyticsPending;
+					global.__juiceAnalyticsPending = {};
+					(async () => {
+						const analytics = await callTimeout(() => globalData.get("analytics", "data", {}), 5000, null);
+						if (!analytics || typeof analytics !== "object") return;
+						for (const [k, v] of Object.entries(_pending))
+							analytics[k] = (analytics[k] || 0) + v;
+						await callTimeout(() => globalData.set("analytics", analytics, "data"), 8000, null);
+					})().catch(() => {});
+				}
 
 				createMessageSyntaxError(commandName);
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/cmds/${langCode}.js`, prefix, command);
@@ -510,6 +560,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/events/${langCode}.js`, prefix, command);
 
+				if (typeof command.onAnyEvent != "function") continue;
 				if (getType(command.onAnyEvent) == "Function") {
 					const defaultOnAnyEvent = command.onAnyEvent;
 					// convert to AsyncFunction
@@ -564,6 +615,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				const time = getTime("DD/MM/YYYY HH:mm:ss");
 				createMessageSyntaxError(commandName);
 
+				if (typeof command.onFirstChat != "function") continue;
 				if (getType(command.onFirstChat) == "Function") {
 					const defaultOnFirstChat = command.onFirstChat;
 					// convert to AsyncFunction
@@ -782,6 +834,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/events/${langCode}.js`, prefix, command);
 
+				if (typeof command.onEvent != "function") continue;
 				if (getType(command.onEvent) == "Function") {
 					const defaultOnEvent = command.onEvent;
 					// convert to AsyncFunction

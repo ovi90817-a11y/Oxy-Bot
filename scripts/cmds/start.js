@@ -108,6 +108,36 @@ async function setThreadStopped(event, globalData, value, api) {
   return false;
 }
 
+// Owner global -start means bot on everywhere: also clear every
+// per-group stop, otherwise a group stopped with "-stop here" stayed
+// silent after the owner restarted globally ("bot off, reply dey na"
+// in that one group).
+async function clearAllThreadStopped(globalData, api) {
+  global.__stoppedThreads = {};
+  global.__stoppedThreadsLocalAt = Date.now();
+  const token = (global.__stoppedThreadsPersistToken = (global.__stoppedThreadsPersistToken || 0) + 1);
+  const key = "botStoppedThreads_" + String(api.getCurrentUserID());
+  const attempt = () => callTimeout(async () => {
+    await globalData.get(key, "data", {});
+    await globalData.set(key, {}, "data");
+    return true;
+  }, 3000, false);
+  if (await attempt()) return true;
+  let tries = 0;
+  const retry = () => {
+    if (global.__stoppedThreadsPersistToken !== token || ++tries > 10) return;
+    attempt().then(ok => {
+      if (!ok && global.__stoppedThreadsPersistToken === token) {
+        const t = setTimeout(retry, 10000);
+        if (t.unref) t.unref();
+      }
+    }).catch(() => {});
+  };
+  const t = setTimeout(retry, 5000);
+  if (t.unref) t.unref();
+  return false;
+}
+
 module.exports = {
   config: { name: "start", aliases: ["start2"], version: "2.3", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
@@ -122,11 +152,11 @@ module.exports = {
       setGlobalStopped(false);
       await Promise.all([
         persistGlobalStopped(globalData, api, false),
-        setThreadStopped(event, globalData, false, api)
+        clearAllThreadStopped(globalData, api)
       ]);
       return replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
     }
-    if (!(await hasAccess(event, globalData, api)))
+    if (!(await hasAccess(event, globalData, api)) || global.botStopped)
       return replyAlways(event, message, api, "⛔ শুধু মালিক Excited OVI এটা করতে পারবে।");
     await setThreadStopped(event, globalData, false, api);
     await replyAlways(event, message, api, "▶️ এই group-এ bot আবার চালু হলো!");
@@ -148,7 +178,7 @@ module.exports = {
         setGlobalStopped(false);
         await Promise.all([
           persistGlobalStopped(globalData, api, false),
-          setThreadStopped(event, globalData, false, api)
+          clearAllThreadStopped(globalData, api)
         ]);
         await replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
       }

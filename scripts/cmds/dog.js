@@ -2,6 +2,8 @@ const axios = require("axios");
 const { loadImage, createCanvas } = require("canvas");
 const fs = require("fs-extra");
 const path = require("path");
+const _loadImageTimeout = (p, ms = 10000) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error("image load timeout")), ms))]);
+
 
 module.exports = {
     config: {
@@ -38,9 +40,9 @@ module.exports = {
             const avatar1Url = `https://graph.facebook.com/${senderID}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`;
             const avatar2Url = `https://graph.facebook.com/${targetID}/picture?width=512&height=512&access_token=6628568379%7Cc1e620fa708a1d5696fb991c1bde5662`;
 
-            const bgImage = await loadImage(bgUrl);
-            const av1 = await loadImage(avatar1Url);
-            const av2 = await loadImage(avatar2Url);
+            const bgImage = await _loadImageTimeout(loadImage(bgUrl));
+            const av1 = await _loadImageTimeout(loadImage(avatar1Url));
+            const av2 = await _loadImageTimeout(loadImage(avatar2Url));
 
             const canvas = createCanvas(bgImage.width, bgImage.height);
             const ctx = canvas.getContext("2d");

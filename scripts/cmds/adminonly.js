@@ -1,5 +1,4 @@
 const fs = require("fs-extra");
-const { config } = global.GoatBot;
 const { client } = global;
 
 module.exports = {
@@ -63,6 +62,13 @@ module.exports = {
 	},
 
 	onStart: function ({ args, message, getLang }) {
+		// Read the CURRENT config object: the config watcher replaces
+		// global.GoatBot.config on file reload, so a config captured at
+		// require time goes stale — toggles then wrote the stale object
+		// back over newer settings and could appear to do nothing.
+		const config = global.GoatBot.config;
+		config.adminOnly = config.adminOnly || { enable: false, ignoreCommand: [] };
+		config.hideNotiMessage = config.hideNotiMessage || {};
 		let isSetNoti = false;
 		let value;
 		let indexGetVal = 0;
@@ -88,6 +94,15 @@ module.exports = {
 			message.reply(getLang(value ? "turnedOn" : "turnedOff"));
 		}
 
-		fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2));
+		// Persist to config file (survives restart on same disk; a fresh
+		// deploy resets to the repo config, adminOnly default OFF).
+		// In-memory value above already applies immediately either way.
+		try {
+			fs.writeFileSync(client.dirConfig, JSON.stringify(config, null, 2));
+		} catch (err) {
+			console.error("[ADMINONLY] config save failed:", err && err.message ? err.message : err);
+		}
+		console.log("[ADMINONLY] enable=" + config.adminOnly.enable
+			+ " hideNoti=" + config.hideNotiMessage.adminOnly);
 	}
 };

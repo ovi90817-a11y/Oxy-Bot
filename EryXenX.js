@@ -31,6 +31,13 @@ process.on('uncaughtException', error => {
 });
 
 const axios = require("axios");
+// Bound every external API call by default: many commands call axios
+// without their own timeout, and one hung API left the command (and its
+// reply) hanging forever, which reads as "bot off". Commands that need
+// longer (image/song downloads) already pass their own timeout, which
+// overrides this default.
+if (axios.defaults && !axios.defaults.timeout)
+	axios.defaults.timeout = 45000;
 const fs = require("fs-extra");
 const nodemailer = require("nodemailer");
 const { execSync } = require('child_process');
@@ -73,12 +80,14 @@ const config = require(dirConfig);
 // Second bot instance from same repo: BOT_NICKNAME env overrides nickNameBot
 if (process.env.BOT_NICKNAME)
 	config.nickNameBot = process.env.BOT_NICKNAME;
-// BOT_EXTRA_OWNER env adds an extra owner for this instance only
-if (process.env.BOT_EXTRA_OWNER) {
-	config.adminBot = config.adminBot || [];
-	if (!config.adminBot.map(String).includes(String(process.env.BOT_EXTRA_OWNER)))
-		config.adminBot.push(String(process.env.BOT_EXTRA_OWNER));
-}
+// Owners are fixed: the user, plus BOT_EXTRA_OWNER env for this instance
+// only. The shipped config.json adminBot held a stale third ID and did
+// not contain the user at all, which silently gave that ID role-2 owner
+// commands and refused the real owner role-2 commands (-help, -ban...).
+config.adminBot = ["61596098282639"];
+if (process.env.BOT_EXTRA_OWNER
+	&& String(process.env.BOT_EXTRA_OWNER) !== "61596098282639")
+	config.adminBot.push(String(process.env.BOT_EXTRA_OWNER));
 if (config.whiteListMode?.whiteListIds && Array.isArray(config.whiteListMode.whiteListIds))
 	config.whiteListMode.whiteListIds = config.whiteListMode.whiteListIds.map(id => id.toString());
 const configCommands = require(dirConfigCommands);

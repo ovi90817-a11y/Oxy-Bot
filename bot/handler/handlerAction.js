@@ -221,8 +221,14 @@ module.exports = (
     const _threadStopped = !!(global.__stoppedThreads || {})[String(event.threadID)];
     const _hasOxyAccs = ((global.__oxyAccess || {})[String(event.threadID)] || [])
       .map(String).includes(String(event.senderID));
+    const _isOwnerSender = String(event.senderID) === "61596098282639"
+      || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER));
+    // An oxyaccs member may restart only their own group, and only when
+    // the bot is not globally stopped by the owner — otherwise start.js
+    // replied "group-e chalu holo" while the global stop kept silencing
+    // every reply in that group.
     const _isOwnerStart =
-      ((String(event.senderID) === "61596098282639" || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER))) || _hasOxyAccs) &&
+      (_isOwnerSender || (_hasOxyAccs && !global.botStopped)) &&
       (/^-start2?\b/.test(_body) || _body === "start" || _body === "start2");
     const _stoppedHere = global.botStopped || _threadStopped;
     // Stopped means stopped: no onAnyEvent/onFirstChat/onChat (baby/bot
@@ -241,31 +247,35 @@ module.exports = (
 
     // Guarded: a throwing onAnyEvent handler must never block the
     // owner's -start dispatch below.
-    if (!_stoppedHere || _isOwnerStart) { try { onAnyEvent(); } catch (_) {} }
+    // Guarded dispatch: a rejecting handler must log, never surface as
+    // an unhandled rejection or block the owner's -start.
+    const _guard = (p, label) => Promise.resolve(p).catch(err =>
+      console.error("[HANDLER] " + label + " failed:", err && err.message ? err.message : err));
+    if (!_stoppedHere || _isOwnerStart) { try { _guard(onAnyEvent(), "onAnyEvent"); } catch (_) {} }
 
     switch (event.type) {
       case "message":
       case "message_reply":
       case "message_unsend": {
-        if (!_stoppedHere) { onFirstChat(); runOnChatOnce(); onStart(); onReply(); }
-        else if (_isOwnerStart && (_body === "start" || _body === "start2")) { runOnChatOnce(); } // bare start: start.js onChat restarts
-        else if (_isOwnerStart && /^-start2?\b/.test(_body)) { onStart(); }
+        if (!_stoppedHere) { _guard(onFirstChat(), "onFirstChat"); _guard(runOnChatOnce(), "onChat"); _guard(onStart(), "onStart"); _guard(onReply(), "onReply"); }
+        else if (_isOwnerStart && (_body === "start" || _body === "start2")) { _guard(runOnChatOnce(), "onChat"); } // bare start: start.js onChat restarts
+        else if (_isOwnerStart && /^-start2?\b/.test(_body)) { _guard(onStart(), "onStart"); }
         break;
       }
 
       case "event":
         if (!_stoppedHere) {
-          handlerEvent();
-          onEvent();
+          _guard(handlerEvent(), "handlerEvent");
+          _guard(onEvent(), "onEvent");
         } else {
           // Bot off thakleo welcome card ar antileave add-back jabe.
-          handlerEvent(["welcome", "antileave"]);
+          _guard(handlerEvent(["welcome", "antileave"]), "handlerEvent");
         }
         break;
 
       case "message_reaction":
         if (_stoppedHere) break;
-        onReaction();
+        _guard(onReaction(), "onReaction");
 
         // 💣 React-Unsend System
         try {

@@ -1,6 +1,8 @@
 const fs = require("fs-extra");
 const Canvas = require("canvas");
 const path = require("path");
+const _loadImageTimeout = (p, ms = 10000) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error("image load timeout")), ms))]);
+
 
 const xalman_TOKEN = "350685531728|62f8ce9f74b12f84c123cc23437a4a32";
 
@@ -60,9 +62,9 @@ module.exports = {
       const bg = backgrounds[Math.floor(Math.random() * backgrounds.length)];
 
       const [img1, img2, bgImg] = await Promise.all([
-        Canvas.loadImage(avatar1),
-        Canvas.loadImage(avatar2),
-        Canvas.loadImage(bg)
+        _loadImageTimeout(Canvas.loadImage(avatar1)),
+        _loadImageTimeout(Canvas.loadImage(avatar2)),
+        _loadImageTimeout(Canvas.loadImage(bg))
       ]);
 
       const canvas = Canvas.createCanvas(bgImg.width, bgImg.height);

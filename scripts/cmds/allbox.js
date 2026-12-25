@@ -1,4 +1,13 @@
 const moment = require("moment-timezone");
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+const safeSend = (api, msg, threadID) =>
+  Promise.resolve(api.sendMessage(msg, threadID)).catch(() => {});
 
 module.exports = {
   config: {
@@ -17,7 +26,8 @@ module.exports = {
     const { threadID, messageID } = event;
 
     try {
-      const dataThreads = await api.getThreadList(100, null, ["INBOX"]);
+      const dataThreads = await withTimeout(api.getThreadList(100, null, ["INBOX"]), 30000, null);
+      if (!Array.isArray(dataThreads)) return safeSend(api, "Error fetching group list.", threadID);
       const groups = dataThreads.filter(thread => thread.isGroup);
       if (!groups.length) return api.sendMessage("There are currently no groups!", threadID);
 
@@ -37,25 +47,26 @@ module.exports = {
       msg += "Reply to this message with:\n• number or 'join <number>' — join that group\n• <ban | unban | del | out> + number or 'all'";
 
       api.sendMessage(msg, threadID, (err, info) => {
+        if (err || !info || !info.messageID) return;
         global.GoatBot.onReply.set(info.messageID, {
           commandName,
           messageID: info.messageID,
           author: event.senderID,
           groupid,
           groupName,
-          unsendTimeout: setTimeout(() => api.unsendMessage(info.messageID), this.config.countDown * 1000)
+          unsendTimeout: setTimeout(() => { Promise.resolve(api.unsendMessage(info.messageID)).catch(() => {}); }, 60000)
         });
       }, messageID);
 
     } catch (error) {
       console.error(error);
-      api.sendMessage("Error fetching group list.", threadID);
+      safeSend(api, "Error fetching group list.", threadID);
     }
   },
 
-  onReply: async function ({ event, Reply, api }) {
+  onReply: async function ({ event, Reply, api, threadsData }) {
     const { author, groupid, groupName, messageID } = Reply;
-    if (event.senderID !== author) return;
+    if (String(event.senderID) !== String(author)) return;
 
     const args = event.body.trim().toLowerCase().split(/\s+/);
     clearTimeout(Reply.unsendTimeout);
@@ -89,47 +100,47 @@ module.exports = {
     async function processGroup(act, i) {
       const idgr = groupid[i];
       const gName = groupName[i];
-      const Threads = global.GoatBot?.Threads;
-
-      if (act === "join") {
-        try {
-          await api.addUserToGroup(event.senderID, idgr);
-          api.sendMessage(`✅ তোমাকে add করা হয়েছে: ${gName}`, event.threadID);
-        } catch {
-          api.sendMessage(`❌ Add করা যায়নি: ${gName} (হয়তো আগেই আছো, বা group-এ approval লাগবে)`, event.threadID);
+      // Old code used global.GoatBot.Threads / global.data (GoatBot v1
+      // globals that do not exist here), so ban/unban/del crashed and
+      // join-by-number was the only action that could work.
+      try {
+        if (act === "join") {
+          const ok = await withTimeout(
+            Promise.resolve(api.addUserToGroup(event.senderID, idgr)).then(() => true),
+            20000, false);
+          await safeSend(api, ok === true
+            ? `✅ তোমাকে add করা হয়েছে: ${gName}`
+            : `❌ Add করা যায়নি: ${gName} (হয়তো আগেই আছো, বা group-এ approval লাগবে)`, event.threadID);
         }
-      }
-
-      if (act === "ban") {
-        const data = (await Threads.getData(idgr)).data || {};
-        data.banned = 1;
-        data.dateAdded = moment.tz("Asia/Dhaka").format("HH:mm:ss L");
-        await Threads.setData(idgr, { data });
-        global.data.threadBanned.set(idgr, { dateAdded: data.dateAdded });
-        api.sendMessage(`✅ Banned: ${gName}`, event.threadID);
-      }
-
-      if (act === "unban") {
-        const data = (await Threads.getData(idgr)).data || {};
-        data.banned = 0;
-        data.dateAdded = null;
-        await Threads.setData(idgr, { data });
-        global.data.threadBanned.delete(idgr);
-        api.sendMessage(`✅ Unbanned: ${gName}`, event.threadID);
-      }
-
-      if (act === "del") {
-        const data = (await Threads.getData(idgr)).data || {};
-        await Threads.delData(idgr, { data });
-        api.sendMessage(`✅ Data deleted: ${gName}`, event.threadID);
-      }
-
-      if (act === "out") {
-        api.removeUserFromGroup(api.getCurrentUserID(), idgr);
-        api.sendMessage(`✅ Bot removed from: ${gName}`, event.threadID);
+        else if (act === "ban") {
+          await withTimeout(threadsData.set(idgr, {
+            status: true, reason: "allbox",
+            date: moment.tz("Asia/Dhaka").format("DD/MM/YYYY HH:mm:ss")
+          }, "banned"), 10000, null);
+          await safeSend(api, `✅ Banned: ${gName}`, event.threadID);
+        }
+        else if (act === "unban") {
+          await withTimeout(threadsData.set(idgr, { status: false }, "banned"), 10000, null);
+          await safeSend(api, `✅ Unbanned: ${gName}`, event.threadID);
+        }
+        else if (act === "del") {
+          await withTimeout(threadsData.set(idgr, {}, "data"), 10000, null);
+          await safeSend(api, `✅ Data deleted: ${gName}`, event.threadID);
+        }
+        else if (act === "out") {
+          const ok = await withTimeout(
+            Promise.resolve(api.removeUserFromGroup(api.getCurrentUserID(), idgr)).then(() => true),
+            20000, false);
+          await safeSend(api, ok === true
+            ? `✅ Bot removed from: ${gName}`
+            : `❌ Bot remove করা যায়নি: ${gName}`, event.threadID);
+        }
+      } catch (err) {
+        console.error("[ALLBOX]", act, err && err.message ? err.message : err);
+        await safeSend(api, `❌ ${act} করা যায়নি: ${gName}`, event.threadID);
       }
     }
 
-    api.unsendMessage(messageID);
+    Promise.resolve(api.unsendMessage(messageID)).catch(() => {});
   }
 };

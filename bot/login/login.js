@@ -607,6 +607,25 @@ async function startBot(_0x3cad9e) {
         process.exit(1);
       }
       global.GoatBot.fcaApi = _0x4d5048;
+      // Floating-promise guard: ~90 call sites fire api.sendMessage(...)
+      // without await/catch (callback style). When Facebook rejects
+      // ("Couldn't send."), that became an UNHANDLED rejection log.
+      // Attach a no-op catch to the returned promise; awaiters still
+      // see the rejection exactly as before.
+      for (const _m of ["sendMessage", "changeNickname", "removeUserFromGroup",
+        "addUserToGroup", "setMessageReaction", "unsendMessage",
+        "markAsRead", "markAsDelivered"]) {
+        if (typeof _0x4d5048[_m] === "function" && !_0x4d5048[_m].__juiceGuarded) {
+          const _orig = _0x4d5048[_m].bind(_0x4d5048);
+          const _wrapped = function (...args) {
+            const r = _orig(...args);
+            if (r && typeof r.catch === "function") r.catch(() => {});
+            return r;
+          };
+          _wrapped.__juiceGuarded = true;
+          _0x4d5048[_m] = _wrapped;
+        }
+      }
       global.GoatBot.botID = _0x4d5048.getCurrentUserID();
       log.info("LOGIN FACEBOOK", getText("login", 'loginSuccess'));
 
@@ -806,6 +825,39 @@ async function startBot(_0x3cad9e) {
       const {
         restartListenMqtt: _0x1c9406
       } = global.GoatBot.config;
+      // Listener recovery: a generic listen error (incl. "Connection
+      // closed.") used to be logged and forgotten — the process stayed
+      // up, /health stayed ok, but no message was ever received again
+      // ("bot majhe majhe off, reply dey na"). Re-listen once per error
+      // with growing backoff (15s -> 5min cap), reset on any real event.
+      // Never used for login_blocked/checkpoint/not-logged-in: those are
+      // terminal until fresh cookies, and retrying deepens the block.
+      let _relistenTimer = null;
+      let _relistenDelay = 15000;
+      function _cancelRelisten() {
+        if (_relistenTimer) { clearTimeout(_relistenTimer); _relistenTimer = null; }
+      }
+      function _scheduleRelisten(reason) {
+        if (_relistenTimer || global.compulsoryStopLisening) return;
+        const delay = _relistenDelay;
+        _relistenDelay = Math.min(_relistenDelay * 2, 300000);
+        log.warn("LISTEN_MQTT", "Listener error (" + String(reason || "unknown") + ") — re-listening in " + Math.round(delay / 1000) + "s.");
+        _relistenTimer = setTimeout(async () => {
+          _relistenTimer = null;
+          if (global.compulsoryStopLisening) return;
+          try {
+            await stopListening();
+            global.GoatBot.Listening = _0x4d5048.listenMqtt(_0xb703d8());
+            applyHumanizerToApi(_0x4d5048, global.GoatBot.config);
+            applyHumanizerDetectors(_0x4d5048);
+            log.info("LISTEN_MQTT", "Re-listening for messages.");
+          } catch (e) {
+            log.err("LISTEN_MQTT", "Re-listen failed", e && e.message ? e.message : e);
+            _scheduleRelisten("re-listen failed");
+          }
+        }, delay);
+        if (_relistenTimer.unref) _relistenTimer.unref();
+      }
       async function _0x290401(_0x570bf7, _0xb100c2) {
         if (_0x570bf7) {
           global.responseUptimeCurrent = responseUptimeError;
@@ -816,6 +868,7 @@ async function startBot(_0x3cad9e) {
           const _blockReason = _0x570bf7 && _0x570bf7.reason;
           const _blockStr = String((_0x570bf7 && _0x570bf7.error) || _0x570bf7 || "");
           if (_blockReason === "login_blocked" || _blockReason === "checkpoint" || _0x570bf7.type === "account_inactive" || /login_blocked|account_inactive|checkpoint/i.test(_blockStr)) {
+            _cancelRelisten();
             global.statusAccountBot = "can't login";
             log.err("SESSION", "Facebook blocked/invalidated this session (" + (_blockReason || _blockStr) + "). Not restarting — update account.txt with fresh cookies, then restart the bot.");
             if (!_0x54729a) {
@@ -847,6 +900,7 @@ async function startBot(_0x3cad9e) {
           }
           if (_0x570bf7.error == "Not logged in" || _0x570bf7.error == "Not logged in.") {
             const _safeErr2 = _0x570bf7 && typeof _0x570bf7 === 'object' ? { error: _0x570bf7.error || String(_0x570bf7) } : _0x570bf7;
+            _cancelRelisten();
             log.err("NOT LOGGEG IN", getText("login", "notLoggedIn"), _safeErr2);
             global.responseUptimeCurrent = responseUptimeError;
             global.statusAccountBot = "can't login";
@@ -871,6 +925,10 @@ async function startBot(_0x3cad9e) {
             return;
           } else {
             if (_0x570bf7 == "Connection closed." || _0x570bf7 == "Connection closed by user.") {
+              // Silent listener death unless we stopped it ourselves:
+              // recover with backoff instead of staying deaf forever.
+              if (!global.compulsoryStopLisening)
+                _scheduleRelisten(_0x570bf7);
               return;
             } else {
               await handlerWhenListenHasError({
@@ -886,12 +944,15 @@ async function startBot(_0x3cad9e) {
                 'error': _0x570bf7
               });
               const _safeErr = _0x570bf7 && typeof _0x570bf7 === 'object' ? { error: _0x570bf7.error || String(_0x570bf7), type: _0x570bf7.type } : _0x570bf7;
-              return log.err("LISTEN_MQTT", getText('login', "callBackError"), _safeErr);
+              log.err("LISTEN_MQTT", getText('login', "callBackError"), _safeErr);
+              _scheduleRelisten(_safeErr && _safeErr.error ? _safeErr.error : _safeErr);
+              return;
             }
           }
         }
         global.responseUptimeCurrent = responseUptimeSuccess;
         global.statusAccountBot = "good";
+        _relistenDelay = 15000; // healthy event: reset recovery backoff
         const _0x40b7b6 = global.GoatBot.config.logEvents;
         if (_0x54729a == true) {
           _0x54729a = false;
@@ -910,16 +971,16 @@ async function startBot(_0x3cad9e) {
           }
         }
         if (_0xb100c2.messageID && _0xb100c2.type == 'message') {
-          if (storage5Message.includes(_0xb100c2.messageID)) {
-            Object.keys(callbackListenTime).slice(0x0, -0x1).forEach(_0x44788e => {
-              callbackListenTime[_0x44788e] = () => {};
-            });
-          } else {
-            storage5Message.push(_0xb100c2.messageID);
-          }
-          if (storage5Message.length > 0x5) {
+          // MQTT redelivery / reconnect replay delivers the same message
+          // twice; the old code noted the duplicate but still processed
+          // it, so commands ran twice. Drop the duplicate outright.
+          // (Old code also neutered older listener callbacks here, which
+          // could silence the only live listener after a re-listen.)
+          if (storage5Message.includes(_0xb100c2.messageID))
+            return;
+          storage5Message.push(_0xb100c2.messageID);
+          while (storage5Message.length > 200)
             storage5Message.shift();
-          }
         }
         if (_0x40b7b6.disableAll === false && _0x40b7b6[_0xb100c2.type] !== false) {
           const _0x5897ff = [...(_0xb100c2.participantIDs || [])];

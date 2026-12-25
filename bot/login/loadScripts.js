@@ -20,7 +20,12 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
 
 	hackerLog(); // simple hacker-style output
 
-	const aliasesData = await globalData.get('setalias', 'data', []);
+	// Bounded: a hung DB here blocked ALL command loading, so the bot
+	// logged in but never listened/replied.
+	const aliasesData = await Promise.race([
+		Promise.resolve(globalData.get('setalias', 'data', [])).catch(() => []),
+		new Promise(res => setTimeout(() => res([]), 8000))
+	]);
 	if (aliasesData) {
 		for (const data of aliasesData) {
 			const { aliases, commandName } = data;
@@ -81,7 +86,11 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
 						if (!packageAlready.includes(packageName)) {
 							packageAlready.push(packageName);
 
-							if (!existsSync(`${process.cwd()}/node_modules/${packageName}`)) {
+							if (!/^(@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i.test(packageName)) {
+							log.err("LOADED", `Skipping unsafe package name: ${packageName}`);
+							throw new Error(`Unsafe package name ${packageName}`);
+						}
+						if (!existsSync(`${process.cwd()}/node_modules/${packageName}`)) {
 								log.info("LOADED", `Installing missing package: ${packageName}`);
 								try {
 									await exec(`npm install ${packageName}`);
@@ -136,14 +145,22 @@ module.exports = async function (api, threadModel, userModel, dashBoardModel, gl
 						GoatBot.aliases.set(alias, commandName);
 				}
 
-				if (onLoad)
-					await onLoad({ api, threadModel, userModel, dashBoardModel, globalModel, threadsData, usersData, dashBoardData, globalData });
+				if (onLoad) {
+					// One command's hung onLoad must not block every other
+					// command (and the listener) from starting.
+					await Promise.race([
+						Promise.resolve(onLoad({ api, threadModel, userModel, dashBoardModel, globalModel, threadsData, usersData, dashBoardData, globalData })),
+						new Promise((_, rej) => setTimeout(() => rej(new Error(`onLoad timeout: ${file}`)), 15000))
+					]);
+				}
 
 				if (onChat) GoatBot.onChat.push(commandName);
 				if (onFirstChat) GoatBot.onFirstChat.push({ commandName, threadIDsChattedFirstTime: [] });
 				if (onEvent) GoatBot.onEvent.push(commandName);
 				if (onAnyEvent) GoatBot.onAnyEvent.push(commandName);
 
+				if (GoatBot[setMap].has(commandName.toLowerCase()))
+					throw new Error(`duplicate ${text} name "${commandName}" in ${file}`);
 				GoatBot[setMap].set(commandName.toLowerCase(), command);
 				commandLoadSuccess++;
 

@@ -2,6 +2,8 @@ const { createCanvas, loadImage } = require('canvas');
 const fs = require('fs-extra');
 const path = require('path');
 const axios = require('axios');
+const _loadImageTimeout = (p, ms = 10000) => Promise.race([Promise.resolve(p), new Promise((_, rej) => setTimeout(() => rej(new Error("image load timeout")), ms))]);
+
 
 const ACCESS_TOKEN = "350685531728|62f8ce9f74b12f84c123cc23437a4a32";
 
@@ -57,9 +59,9 @@ module.exports = {
       const templateUrl = "https://i.imgur.com/DqvoM04.jpeg";
 
       const [template, img1, img2] = await Promise.all([
-        loadImage(templateUrl),
-        loadImage(avatar1Url),
-        loadImage(avatar2Url)
+        _loadImageTimeout(loadImage(templateUrl)),
+        _loadImageTimeout(loadImage(avatar1Url)),
+        _loadImageTimeout(loadImage(avatar2Url))
       ]);
 
       const canvas = createCanvas(template.width, template.height);

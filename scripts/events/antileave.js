@@ -1,4 +1,11 @@
 const { getTime } = global.utils;
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
 
 module.exports = {
   config: {
@@ -14,8 +21,13 @@ module.exports = {
     const { threadID, logMessageData, author } = event;
     const leftID = logMessageData.leftParticipantFbId;
 
-    if (leftID === author) {
-      const userName = await usersData.getName(leftID);
+    // Bot itself leaving (e.g. owner used -out) must never be added back.
+    let botID = null;
+    try { botID = api.getCurrentUserID(); } catch (_) {}
+    if (leftID && botID && String(leftID) === String(botID)) return;
+
+    if (leftID && String(leftID) === String(author)) {
+      const userName = (await withTimeout(usersData.getName(leftID), 5000, null)) || "Member";
 
       const boldMap = {
         A: "𝗔", B: "𝗕", C: "𝗖", D: "𝗗", E: "𝗘", F: "𝗙", G: "𝗚", H: "𝗛", I: "𝗜", J: "𝗝",
@@ -37,15 +49,15 @@ module.exports = {
 
       let added = false;
       for (let i = 0; i < 3 && !added; i++) {
-        try {
-          await api.addUserToGroup(leftID, threadID);
-          const info = await api.getThreadInfo(threadID);
-          added = (info.participantIDs || []).map(String).includes(String(leftID));
-        } catch (err) {}
-        if (!added) await new Promise(r => setTimeout(r, 2000));
+        await withTimeout(Promise.resolve(api.addUserToGroup(leftID, threadID)).then(() => true), 20000, false);
+        const info = await withTimeout(api.getThreadInfo(threadID), 15000, null);
+        added = !!(info && (info.participantIDs || []).map(String).includes(String(leftID)));
+        if (!added && i < 2) await new Promise(r => setTimeout(r, 3000));
       }
-      if (added) await message.send(form);
-      else await message.send(`😹 ${boldName} tried to leave...\n❌ Add back করা যায়নি। Bot-কে group admin বানাও, তাহলে add দিতে পারবে।`);
+      try {
+        if (added) await message.send(form);
+        else await message.send(`😹 ${boldName} tried to leave...\n❌ Add back করা যায়নি। Bot-কে group admin বানাও, তাহলে add দিতে পারবে।`);
+      } catch (_) {}
     }
   }
 };

@@ -13,7 +13,10 @@ module.exports = {
   onStart: async function ({ message }) { return message.reply("ℹ️ Adminmention auto system চালু আছে। কেউ admin-কে mention দিলে bot নিজে reply দেবে।"); },
 
   onChat: async function ({ event, message }) {
-    const adminIDs = ["61596098282639", "100078049308655", "100090071683807", "100092480994957"].map(String);
+    // Only the owner (+ extra owner) — three stale IDs from the supplied
+    // codebase were also being treated as protected admins.
+    const adminIDs = ["61596098282639", process.env.BOT_EXTRA_OWNER]
+      .filter(Boolean).map(String);
 
     // Skip if sender is admin
     if (adminIDs.includes(String(event.senderID))) return;

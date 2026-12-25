@@ -2,6 +2,16 @@ const moment = require("moment-timezone");
 
 const UNAVAILABLE = "⚠️ এই command এখন কাজ করছে না (Facebook API বদলে গেছে), পরে আবার চেষ্টা করো।";
 
+function withTimeout(promise, ms, fallback = null) {
+  let timer;
+  return Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise(res => { timer = setTimeout(() => res(fallback), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+const httpPostTimeout = (api, url, form) =>
+  withTimeout(Promise.resolve(api.httpPost(url, form)).then(r => r), 20000, null);
+
 function parseJSONSafe(res) {
   try { return typeof res === "string" ? JSON.parse(res) : res; }
   catch (e) { return null; }
@@ -70,7 +80,7 @@ module.exports = {
               refresh_num: 0
             })
           };
-          const res = await api.httpPost("https://www.facebook.com/api/graphql/", form);
+          const res = await httpPostTimeout(api, "https://www.facebook.com/api/graphql/", form);
           const data = parseJSONSafe(res);
           if (!data || data.errors) finalFailed.push(node.name || node.id);
           else finalSuccess.push(node.name || node.id);
@@ -86,7 +96,7 @@ module.exports = {
       if (finalFailed.length)
         resultMsg += `${resultMsg ? "\n" : ""}❌ Failed: ${finalFailed.length} user(s)\n${finalFailed.join("\n")}`;
       if (!resultMsg) resultMsg = "কাউকে process করা যায়নি।";
-      try { if (messageID) api.unsendMessage(messageID); } catch (e) {}
+      if (messageID) Promise.resolve(api.unsendMessage(messageID)).catch(() => {});
       return api.sendMessage(resultMsg, event.threadID);
     } catch (err) {
       console.error("acp onReply fatal:", err.message);
@@ -105,7 +115,7 @@ module.exports = {
         doc_id: "4499164963466303",
         variables: JSON.stringify({ input: { scale: 3 } })
       };
-      const response = await api.httpPost("https://www.facebook.com/api/graphql/", form);
+      const response = await httpPostTimeout(api, "https://www.facebook.com/api/graphql/", form);
       const parsed = parseJSONSafe(response);
       const listRequest = (parsed && parsed.data && parsed.data.viewer &&
         parsed.data.viewer.friending_possibilities &&
@@ -136,7 +146,7 @@ module.exports = {
               listRequest,
               author: event.senderID,
               unsendTimeout: setTimeout(() => {
-                try { api.unsendMessage(info.messageID); } catch (err) {}
+                Promise.resolve(api.unsendMessage(info.messageID)).catch(() => {});
               }, Math.max(countDown, 60) * 1000)
             });
           } catch (err) { console.error("acp onReply register:", err.message); }

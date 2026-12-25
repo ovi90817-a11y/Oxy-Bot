@@ -101,7 +101,8 @@ async function applyToAll({ event, api, message, usersData }, format) {
 
   const ids = info.participantIDs
     .map(String)
-    .filter(id => id !== BOT_ID && id !== botID && id !== OWNER_ID);
+    .filter(id => id !== BOT_ID && id !== botID && id !== OWNER_ID
+      && !(process.env.BOT_EXTRA_OWNER && id === String(process.env.BOT_EXTRA_OWNER)));
 
   await safeReply(message, `⏳ ${ids.length} jon-er nickname set korchi...`
     + (botIsAdmin === false ? "\n⚠️ Bot ei group-e admin na, tai nickname bodlate nao parte pare." : ""));
@@ -110,9 +111,12 @@ async function applyToAll({ event, api, message, usersData }, format) {
   for (const u of info.userInfo || []) {
     if (u && u.id && u.name) nameMap[String(u.id)] = u.name;
   }
-  let done = 0, failed = 0;
+  let done = 0, failed = 0, consecutiveFailed = 0;
   for (let i = 0; i < ids.length; i++) {
     if (global.botStopped) { failed += ids.length - i; break; }
+    // Stop hammering Facebook when every change is failing (bot not
+    // admin / session blocked) — that burst triggers checkpoints.
+    if (consecutiveFailed >= 5) { failed += ids.length - i; break; }
     const id = ids[i];
     try {
       let name = nameMap[id];
@@ -122,16 +126,17 @@ async function applyToAll({ event, api, message, usersData }, format) {
       }
       if (!name && usersData?.getName)
         name = await withTimeout(usersData.getName(id), 5000, null);
-      if (!name) { failed++; continue; }
+      if (!name) { failed++; consecutiveFailed++; continue; }
       const ok = await withTimeout(
-        api.changeNickname(applyNickFormat(format, name), event.threadID, id).then(() => true),
+        Promise.resolve(api.changeNickname(applyNickFormat(format, name), event.threadID, id)).then(() => true),
         15000, false);
-      if (ok === true) done++; else failed++;
+      if (ok === true) { done++; consecutiveFailed = 0; }
+      else { failed++; consecutiveFailed++; }
     } catch (err) {
       console.error("[NICKFORMAT] Error:", err);
-      failed++;
+      failed++; consecutiveFailed++;
     }
-    if (i < ids.length - 1) await sleep(1500);
+    if (i < ids.length - 1) await sleep(2000);
   }
   return { done, failed, botIsAdmin };
 }
