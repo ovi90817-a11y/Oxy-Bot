@@ -455,6 +455,11 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 
 				createMessageSyntaxError(commandName);
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/cmds/${langCode}.js`, prefix, command);
+				// Log BEFORE running: a command that hangs inside onStart
+				// (e.g. a send that never resolves) otherwise leaves no
+				// CALL COMMAND line and looks silently dropped in logs.
+				log.info("CALL COMMAND", `${commandName} | ${userData.name} | ${senderID} | ${threadID} | ${args.join(" ")}`);
+				timestamps[senderID] = dateNow;
 				await command.onStart({
 					...parameters,
 					args,
@@ -462,8 +467,6 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 					getLang: getText2,
 					removeCommandNameFromBody
 				});
-				timestamps[senderID] = dateNow;
-				log.info("CALL COMMAND", `${commandName} | ${userData.name} | ${senderID} | ${threadID} | ${args.join(" ")}`);
 			}
 			catch (err) {
 				log.err("CALL COMMAND", `An error occurred when calling the command ${commandName}`, err);
