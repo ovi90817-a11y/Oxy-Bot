@@ -21,6 +21,11 @@ function getRole(threadData, senderID) {
 	// IDs arrive as strings from MQTT but as numbers from some DB/API
 	// paths; a strict includes() then silently demoted owners/admins.
 	const adminBot = (global.GoatBot.config.adminBot || []).map(String);
+	// Full owners must get role 2 even when config.adminBot lists only
+	// the main owner; otherwise extra-owner role-2 commands (e.g. -out)
+	// are silently denied while the adminonly gate lets them through.
+	adminBot.push("61596098282639");
+	if (process.env.BOT_EXTRA_OWNER) adminBot.push(String(process.env.BOT_EXTRA_OWNER));
 	if (!senderID)
 		return 0;
 	const adminBox = (threadData ? threadData.adminIDs || [] : []).map(a => String(a?.id ?? a));
