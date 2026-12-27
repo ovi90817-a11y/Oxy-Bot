@@ -59,7 +59,7 @@ module.exports = {
 ┃ ✦ Type : Messenger Bot 🤖
 ┃ ✦ Developer : Excited OVI
 ┃ ✦ App : এটা আমার app, download দাও — ওখানে কথা হবে 👇
-┃ https://github.com/oxybbz/rivo-server/releases/latest
+┃ https://rivo-server-r5sl.onrender.com
 ┃
 ╰━━━━━━━━━━━━━━━━━━╯`,
 
