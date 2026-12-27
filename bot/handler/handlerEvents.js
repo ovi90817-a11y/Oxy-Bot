@@ -1,5 +1,6 @@
 const fs = require("fs-extra");
 const path = require("path");
+const personalAccess = require("./personalAccess");
 const nullAndUndefined = [undefined, null];
 // Timeout-bounded call: a hung DB/thread-info lookup must never block
 // command dispatch forever (e.g. owner's -start after -stop).
@@ -88,7 +89,7 @@ function getRoleConfig(utils, command, isGroup, threadData, commandName) {
 	// }
 }
 
-function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, commandName, message, lang) {
+function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, commandName, message, lang, hasPersonalAccess = false) {
 	const config = global.GoatBot.config;
 	const { adminBot, hideNotiMessage } = config;
 
@@ -117,6 +118,7 @@ function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, 
 	const _alwaysAllow = ["adminonly", "start", "stop"].includes(commandName);
 	if (
 		config.adminOnly?.enable == true
+		&& !hasPersonalAccess
 		&& !_isBotOwner
 		&& !_isGroupAdmin
 		&& !_alwaysAllow
@@ -355,8 +357,19 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				}
 			}
 			// ————————————— SET COMMAND NAME ————————————— //
+			const invokedCommandName = commandName;
 			if (command)
 				commandName = command.config.name;
+			// Personal-command grant (-allow): one member, one command,
+			// every group. Checked only when role alone would deny it.
+			let hasPersonalAccess = false;
+			if (command && role < 2 && personalAccess.isPersonalCommand(command)) {
+				let _botID = "default";
+				try { _botID = String(api.getCurrentUserID()); } catch (_) {}
+				const _grants = await callTimeout(() => personalAccess.loadAccess(globalData, _botID), 5000, {});
+				hasPersonalAccess = personalAccess.hasAccess(_grants, senderID, invokedCommandName, commandName);
+				if (hasPersonalAccess) event.__personalAccessGranted = invokedCommandName;
+			}
 			// ——————— FUNCTION REMOVE COMMAND NAME ———————— //
 			function removeCommandNameFromBody(body_, prefix_, commandName_) {
 				if (arguments.length) {
@@ -374,7 +387,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				}
 			}
 			// —————  CHECK BANNED OR ONLY ADMIN BOX  ————— //
-			if (isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, commandName, message, langCode))
+			if (isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, commandName, message, langCode, hasPersonalAccess))
 				return;
 				if (!command) {
 				if (!hideNotiMessage.commandNotFound && (!commandName || commandName.trim() === ""))
@@ -406,7 +419,7 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 			const roleConfig = getRoleConfig(utils, command, isGroup, threadData, commandName);
 			const needRole = roleConfig.onStart;
 
-			if (needRole > role) {
+			if (needRole > role && !hasPersonalAccess) {
 				if (!hideNotiMessage.needRoleToUseCmd) {
 					if (needRole == 1)
 						return await message.reply(utils.getText({ lang: langCode, head: "handlerEvents" }, "onlyAdmin", commandName));
@@ -492,8 +505,19 @@ module.exports = function (api, threadModel, userModel, dashBoardModel, globalMo
 				// —————————————— CHECK PERMISSION —————————————— //
 				const roleConfig = getRoleConfig(utils, command, isGroup, threadData, commandName);
 				const needRole = roleConfig.onChat;
-				if (needRole > role)
-					continue;
+				if (needRole > role) {
+					// Granted member saying "@member welcome" (welcomecard onChat)
+					let _grantedChat = false;
+					if (commandName === "welcomecard" && /welcome|ওয়েলকাম/i.test(body || "") && event.mentions && Object.keys(event.mentions).length) {
+						let _botID = "default";
+						try { _botID = String(api.getCurrentUserID()); } catch (_) {}
+						const _grants = await callTimeout(() => personalAccess.loadAccess(globalData, _botID), 5000, {});
+						_grantedChat = personalAccess.hasAccess(_grants, senderID, "welcome", "welcomecard");
+						if (_grantedChat) event.__personalAccessGranted = "welcome";
+					}
+					if (!_grantedChat)
+						continue;
+				}
 
 				const getText2 = createGetText2(langCode, `${process.cwd()}/languages/cmds/${langCode}.js`, prefix, command);
 				const time = getTime("DD/MM/YYYY HH:mm:ss");
