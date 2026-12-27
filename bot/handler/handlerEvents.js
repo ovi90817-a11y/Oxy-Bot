@@ -135,7 +135,9 @@ function isBannedOrOnlyAdmin(userData, threadData, senderID, threadID, isGroup, 
 	if (isGroup == true) {
 		if (
 			threadData.data.onlyAdminBox === true
-			&& !threadData.adminIDs.includes(senderID)
+			&& !_isBotOwner
+			&& !_alwaysAllow
+			&& !(threadData.adminIDs || []).map(a => String(a?.id ?? a)).includes(_senderStr)
 			&& !(threadData.data.ignoreCommanToOnlyAdminBox || []).includes(commandName)
 		) {
 			// check if only admin box
