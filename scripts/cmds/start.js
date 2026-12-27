@@ -16,20 +16,31 @@ const isOwner = (event) => String(event.senderID) === OWNER_ID
   || (process.env.BOT_EXTRA_OWNER && String(event.senderID) === String(process.env.BOT_EXTRA_OWNER));
 
 // Reply that always tries: direct send (known success/failure), one retry
-// without reply-to if the first attempt fails or times out.
+// without reply-to if the first attempt fails or times out. Each attempt
+// is bounded at 10s, so -start can never hang silent waiting on a send
+// that never resolves. Callback-aware: some fca builds only signal
+// completion through the callback, not the returned promise.
+function sendOnce(api, text, threadID, messageID) {
+  return callTimeout(() => new Promise((resolve) => {
+    let settled = false;
+    const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+    try {
+      const ret = messageID
+        ? api.sendMessage(text, threadID, (err) => done(!err), messageID)
+        : api.sendMessage(text, threadID, (err) => done(!err));
+      if (ret && typeof ret.then === "function")
+        ret.then(() => done(true)).catch(() => done(false));
+      else if (ret !== undefined && typeof ret !== "object")
+        done(true);
+    } catch (_) { done(false); }
+  }), 10000, false);
+}
 async function replyAlways(event, message, api, text) {
   if (api && typeof api.sendMessage === "function") {
-    const ok = await callTimeout(async () => {
-      await api.sendMessage(text, event.threadID, undefined, event.messageID);
-      return true;
-    }, 12000, false);
-    if (ok) return true;
-    return callTimeout(async () => {
-      await api.sendMessage(text, event.threadID);
-      return true;
-    }, 12000, false);
+    if (await sendOnce(api, text, event.threadID, event.messageID)) return true;
+    return sendOnce(api, text, event.threadID, null);
   }
-  return callTimeout(async () => { await message.reply(text); return true; }, 12000, false);
+  return callTimeout(async () => { await message.reply(text); return true; }, 10000, false);
 }
 
 async function hasAccess(event, globalData, api) {
@@ -77,12 +88,13 @@ function setGlobalStopped(value) {
   global.__botStoppedLocalValue = value;
 }
 
-async function setThreadStopped(event, globalData, value, api) {
+// Local state first, DB persist in the background: the reply must never
+// wait on a DB read/write (a hung DB left -start silent). The handler's
+// 2s sync keeps global.__stoppedThreads current, and the persist retry
+// below (token-guarded) lands the DB copy without blocking the reply.
+function setThreadStopped(event, globalData, value, api) {
   const key = "botStoppedThreads_" + String(api.getCurrentUserID());
-  const fromDb = await callTimeout(() => globalData.get(key, "data", {}), 2000, null);
-  const stopped = (fromDb && typeof fromDb === "object" && !Array.isArray(fromDb))
-    ? fromDb
-    : { ...(global.__stoppedThreads || {}) };
+  const stopped = { ...(global.__stoppedThreads || {}) };
   if (value) stopped[String(event.threadID)] = true; else delete stopped[String(event.threadID)];
   global.__stoppedThreads = stopped;
   global.__stoppedThreadsLocalAt = Date.now();
@@ -92,7 +104,6 @@ async function setThreadStopped(event, globalData, value, api) {
     await globalData.set(key, global.__stoppedThreads, "data");
     return true;
   }, 3000, false);
-  if (await attempt()) return true;
   let tries = 0;
   const retry = () => {
     if (global.__stoppedThreadsPersistToken !== token || ++tries > 10) return;
@@ -103,16 +114,19 @@ async function setThreadStopped(event, globalData, value, api) {
       }
     }).catch(() => {});
   };
-  const t = setTimeout(retry, 5000);
-  if (t.unref) t.unref();
-  return false;
+  attempt().then(ok => {
+    if (!ok && global.__stoppedThreadsPersistToken === token) {
+      const t = setTimeout(retry, 5000);
+      if (t.unref) t.unref();
+    }
+  }).catch(() => {});
 }
 
 // Owner global -start means bot on everywhere: also clear every
 // per-group stop, otherwise a group stopped with "-stop here" stayed
 // silent after the owner restarted globally ("bot off, reply dey na"
 // in that one group).
-async function clearAllThreadStopped(globalData, api) {
+function clearAllThreadStopped(globalData, api) {
   global.__stoppedThreads = {};
   global.__stoppedThreadsLocalAt = Date.now();
   const token = (global.__stoppedThreadsPersistToken = (global.__stoppedThreadsPersistToken || 0) + 1);
@@ -122,7 +136,6 @@ async function clearAllThreadStopped(globalData, api) {
     await globalData.set(key, {}, "data");
     return true;
   }, 3000, false);
-  if (await attempt()) return true;
   let tries = 0;
   const retry = () => {
     if (global.__stoppedThreadsPersistToken !== token || ++tries > 10) return;
@@ -133,13 +146,17 @@ async function clearAllThreadStopped(globalData, api) {
       }
     }).catch(() => {});
   };
-  const t = setTimeout(retry, 5000);
-  if (t.unref) t.unref();
-  return false;
+  // Background only — never block the -start reply on this write.
+  attempt().then(ok => {
+    if (!ok && global.__stoppedThreadsPersistToken === token) {
+      const t = setTimeout(retry, 5000);
+      if (t.unref) t.unref();
+    }
+  }).catch(() => {});
 }
 
 module.exports = {
-  config: { name: "start", aliases: ["start2"], version: "2.3", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
+  config: { name: "start", aliases: ["start2"], version: "2.4", author: "Excited OVI", countDown: 3, role: 0, category: "admin", guide: { en: "{pn}" } },
   onStart: async ({ event, message, globalData, args, api }) => {
     const _want2 = /^-start2\b/i.test((event.body||"").trim());
     if (_want2 !== (String(api.getCurrentUserID()) === "61597675445340")) return;
@@ -150,10 +167,10 @@ module.exports = {
     }
     if (isOwner(event)) {
       setGlobalStopped(false);
-      await Promise.all([
-        persistGlobalStopped(globalData, api, false),
-        clearAllThreadStopped(globalData, api)
-      ]);
+      // Persist in the background (token-guarded retries inside); the
+      // reply goes out now, never after a possibly-hung DB write.
+      persistGlobalStopped(globalData, api, false).catch(() => {});
+      clearAllThreadStopped(globalData, api);
       return replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
     }
     if (!(await hasAccess(event, globalData, api)) || global.botStopped)
@@ -176,10 +193,8 @@ module.exports = {
         // Bare "start" always restarts AND always replies, even if the
         // bot was only stopped in this thread or already running.
         setGlobalStopped(false);
-        await Promise.all([
-          persistGlobalStopped(globalData, api, false),
-          clearAllThreadStopped(globalData, api)
-        ]);
+        persistGlobalStopped(globalData, api, false).catch(() => {});
+        clearAllThreadStopped(globalData, api);
         await replyAlways(event, message, api, "▶️ Bot আবার চালু হলো!");
       }
       return;
