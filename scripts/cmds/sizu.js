@@ -58,11 +58,10 @@ module.exports = {
 ┃ ✦ Status : Active ⚡
 ┃ ✦ Type : Messenger Bot 🤖
 ┃ ✦ Developer : Excited OVI
+┃ ✦ App : এটা আমার app, download দাও — ওখানে কথা হবে 👇
+┃ https://github.com/oxybbz/rivo-server/releases/latest
 ┃
-╰━━━━━━━━━━━━━━━━━━╯
-
-📱 এটা আমার app, download দাও — ওখানে কথা হবে 👇
-https://github.com/oxybbz/rivo-server/releases/latest`,
+╰━━━━━━━━━━━━━━━━━━╯`,
 
             error: "❌ 𝗝υɪ𝘊𝘌 video could not be sent."
         }
