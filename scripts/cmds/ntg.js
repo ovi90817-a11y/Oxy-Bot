@@ -155,6 +155,7 @@ module.exports = {
     author: "Excited OVI",
     countDown: 5,
     role: 2,
+    personalAccess: true,
     longDescription: "{p}ntg @mention someone (or reply to their message) for a couple picture 💞",
     category: "funny",
     guide: "{p}ntg @mention / reply করে কারো ছবি বসাও 💞",
@@ -172,7 +173,7 @@ module.exports = {
 
         const one = event.senderID;
     const ownerIds = (global.GoatBot?.config?.adminBot || []).map(String);
-    if (!ownerIds.includes(String(one))) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
+    if (!ownerIds.includes(String(one)) && !event.__personalAccessGranted) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];

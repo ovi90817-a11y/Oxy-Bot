@@ -173,6 +173,7 @@ module.exports = {
     author: "Excited OVI",
     countDown: 5,
     role: 2,
+    personalAccess: true,
     longDescription: "{p}oxzk @mention someone (or reply) - couple picture (owner only)",
     category: "funny",
     guide: "{p}oxzk @mention / reply করে দাও 💞",
@@ -185,7 +186,7 @@ module.exports = {
     if (module.exports.config.author !== dAuth) return message.reply("⚠️ Command author mismatch.");
         const one = event.senderID;
     const ownerIds = (global.GoatBot?.config?.adminBot || []).map(String);
-    if (!ownerIds.includes(String(one))) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
+    if (!ownerIds.includes(String(one)) && !event.__personalAccessGranted) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];

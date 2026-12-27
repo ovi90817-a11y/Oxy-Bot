@@ -17,7 +17,7 @@ async function run(ctx, opts = {}) {
   const { event, api, message, usersData, threadsData } = ctx;
   const { threadID, senderID } = event;
   if (global.botStopped) return;
-  if (!(String(senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
+  if (!event.__personalAccessGranted && !(String(senderID) === OWNER_ID || (process.env.BOT_EXTRA_OWNER && String(senderID) === String(process.env.BOT_EXTRA_OWNER)))) return;
 
   const mentions = event.mentions || {};
   let targetID = Object.keys(mentions).find(id => String(id) !== BOT_ID);
@@ -109,6 +109,7 @@ module.exports = {
     author: "Excited OVI",
     countDown: 5,
     role: 2,
+    personalAccess: true,
     category: "box chat",
     description: { en: "Mention a member and say welcome to send their welcome card (owner only)" },
     guide: { en: "Chat e lekho: @member welcome\nOr {pn} @member" }

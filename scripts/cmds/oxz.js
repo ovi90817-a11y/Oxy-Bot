@@ -115,7 +115,7 @@ async function resolveUser(api, usersData, event, id, fallbackName) {
 }
 
 
-// -oxz templates rotate 1,2,3,4,5,6,1... one by one.
+// -oxz templates rotate 1,2,3,4,5,6,7,8,9,1... one by one.
 // leftGender = gender of the character on the left of that picture.
 const TEMPLATES = [
   // left/right = circle centre on that character's body (x,y as fraction of W,H; r as fraction of W)
@@ -124,7 +124,10 @@ const TEMPLATES = [
   { file: "oxz3-template.jpg", leftGender: "MALE",   left: { x: 0.20, y: 0.48, r: 0.095 }, right: { x: 0.62, y: 0.52, r: 0.095 } }, // boy left, girl right
   { file: "oxz4-template.jpg", leftGender: "MALE",   plainName: true, left: { x: 0.127, y: 0.524, r: 0.105 }, right: { x: 0.486, y: 0.722, r: 0.105 } }, // boy left, girl centre - exact user screenshot placement
   { file: "oxz5-template.jpg", leftGender: "MALE",   plainName: true, left: { x: 0.154, y: 0.224, r: 0.105 }, right: { x: 0.641, y: 0.477, r: 0.105 } }, // boy left, girl centre - exact user screenshot placement
-  { file: "oxz6-template.jpg", leftGender: "MALE",   plainName: true, left: { x: 0.184, y: 0.638, r: 0.104 }, right: { x: 0.696, y: 0.851, r: 0.104 } }  // boy left, girl right - exact user screenshot placement
+  { file: "oxz6-template.jpg", leftGender: "MALE",   plainName: true, left: { x: 0.184, y: 0.638, r: 0.104 }, right: { x: 0.696, y: 0.851, r: 0.104 } }, // boy left, girl right - exact user screenshot placement
+  { file: "oxz7-template.jpg", leftGender: "FEMALE", plainName: true, left: { x: 0.364, y: 0.384, r: 0.082 }, right: { x: 0.533, y: 0.384, r: 0.082 } }, // girl left, boy right - exact user screenshot placement
+  { file: "oxz8-template.jpg", leftGender: "FEMALE", plainName: true, left: { x: 0.431, y: 0.303, r: 0.087 }, right: { x: 0.564, y: 0.445, r: 0.087 } }, // girl upper-left, boy lower-right - exact user screenshot placement
+  { file: "oxz9-template.jpg", leftGender: "FEMALE", plainName: true, left: { x: 0.334, y: 0.100, r: 0.080 }, right: { x: 0.623, y: 0.487, r: 0.104 } }  // girl upper-left, boy centre-right - exact user screenshot placement
 ];
 const COUNTER_FILE = path.join(__dirname, "cache", "oxz-counter.json");
 function nextTemplateIndex() {
@@ -186,12 +189,13 @@ async function renderOxz(template, left, right, tpl) {
 module.exports = {
   config: {
     name: "oxz",
-    aliases: ["oxz1", "oxz2", "oxz3", "oxz4", "oxz5", "oxz6"],
-    version: "1.9",
+    aliases: ["oxz1", "oxz2", "oxz3", "oxz4", "oxz5", "oxz6", "oxz7", "oxz8", "oxz9"],
+    version: "2.0",
     author: "Excited OVI",
     countDown: 5,
     role: 2,
-    longDescription: "{p}oxz @mention someone (or reply) - couple picture, 6 designs rotate 1,2,3,4,5,6",
+    personalAccess: true,
+    longDescription: "{p}oxz @mention someone (or reply) - couple picture, 9 designs rotate 1,2,3,4,5,6,7,8,9",
     category: "funny",
     guide: "{p}oxz @mention / reply করে দাও 💞",
     usePrefix: true,
@@ -203,7 +207,7 @@ module.exports = {
     if (module.exports.config.author !== dAuth) return message.reply("⚠️ Command author mismatch.");
         const one = event.senderID;
     const ownerIds = (global.GoatBot?.config?.adminBot || []).map(String);
-    if (!ownerIds.includes(String(one))) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
+    if (!ownerIds.includes(String(one)) && !event.__personalAccessGranted) return message.reply("😤 এটা শুধু আমার boss ব্যবহার করতে পারবে!");
     const mention = Object.keys(event.mentions || {});
     let two;
     if (mention.length > 0) two = mention[0];
@@ -218,7 +222,7 @@ module.exports = {
         resolveUser(api, usersData, event, one),
         resolveUser(api, usersData, event, two, event.mentions?.[two])
       ]);
-      const picked = String(event.body || "").trim().match(/^-oxz([1-6])\b/i);
+      const picked = String(event.body || "").trim().match(/^-oxz([1-9])\b/i);
       const tpl = picked ? TEMPLATES[Number(picked[1]) - 1] : TEMPLATES[nextTemplateIndex()];
       const [leftUser, rightUser] = orderByGender(user1, user2, tpl.leftGender);
       const [leftImg, rightImg] = await Promise.all([
