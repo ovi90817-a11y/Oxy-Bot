@@ -1,246 +1,210 @@
+// JUICE automod: severe profanity/abuse in a group -> kick.
+// Default ON in every group; owner/group admin can turn it OFF per group
+// with "-badword off" (and back on with "-badword on").
+// Exempt: bot owners, group admins, the bot itself.
+const MAIN_OWNER = "61596098282639";
+
+// Severe words/phrases only (Bengali script + Roman Bengali + English).
+// Mild/common words are deliberately excluded to avoid false positives
+// (e.g. "bal"/"বাল" = hair is NOT listed).
+const DEFAULT_WORDS = [
+	// Roman Bengali / Hindi abuse
+	"tor maire chudi", "tor ma ke chudi", "tor make chudi", "maire chudi",
+	"make chudi", "tor bon ke chudi", "bon ke chudi", "chudi", "chudbo",
+	"chudbi", "chudir", "chudir pola", "chudir put", "choda", "chodna",
+	"maderchod", "madarchod", "madar chod", "bainchod", "banchod",
+	"behenchod", "bhenchod", "khankir pola", "khankir chele", "khanki",
+	"magi", "magir pola", "randi", "bokachoda", "bokachuda", "balchoda",
+	"haramjada", "haramzade", "shuyorer baccha", "shuorer baccha",
+	"kuttar baccha", "kuttar bachha", "faltu choda",
+	// Bengali script
+	"তোর মারে চুদি", "তোর মাকে চুদি", "মারে চুদি", "বোনকে চুদি",
+	"চুদি", "চুদবো", "চুদির", "চোদা", "চোদনা", "মাদারচোদ", "বাইনচোদ",
+	"খানকি", "খানকির", "মাগি", "মাগির", "রান্ডি", "বোকাচোদা",
+	"হারামজাদা", "শুয়োরের বাচ্চা", "কুত্তার বাচ্চা",
+	// English
+	"fuck", "fucking", "fucker", "motherfucker", "fuck you", "fuck off",
+	"son of a bitch", "bitch", "bastard", "asshole", "dickhead",
+	"cunt", "whore", "slut"
+];
+
+function owners() {
+	const list = [];
+	try { list.push(...(global.GoatBot.config.adminBot || []).map(String)); } catch (e) {}
+	list.push(MAIN_OWNER);
+	if (process.env.BOT_EXTRA_OWNER) list.push(String(process.env.BOT_EXTRA_OWNER));
+	return list;
+}
+
+function normalize(text) {
+	return String(text || "")
+		.toLowerCase()
+		.replace(/[​-‍﻿]/g, "")
+		.replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e")
+		.replace(/4/g, "a").replace(/5/g, "s").replace(/@/g, "a").replace(/\$/g, "s");
+}
+
+function tokensOf(text) {
+	// Split on anything that is not a letter/number/Bengali mark, then
+	// collapse stretched letters ("fuuuck" -> "fuck", "chudiii" -> "chudi").
+	return normalize(text)
+		.split(/[^\p{L}\p{N}\p{M}]+/u)
+		.filter(Boolean)
+		.map(t => t.replace(/(.)\1{2,}/g, "$1"));
+}
+
+function findBadWord(body, customWords) {
+	const tokens = tokensOf(body);
+	if (!tokens.length) return null;
+	const tokenSet = new Set(tokens);
+	const squashed = tokens.join("");
+	const words = [...DEFAULT_WORDS, ...(customWords || [])];
+	for (const raw of words) {
+		const wTokens = tokensOf(raw);
+		if (!wTokens.length) continue;
+		if (wTokens.length === 1) {
+			if (tokenSet.has(wTokens[0])) return raw;
+			// letter-by-letter evasion: "c h u d i"
+			if (wTokens[0].length >= 4 && squashed === wTokens[0]) return raw;
+		} else {
+			// phrase as consecutive tokens
+			for (let i = 0; i + wTokens.length <= tokens.length; i++) {
+				if (wTokens.every((w, j) => tokens[i + j] === w)) return raw;
+			}
+			// squashed phrase evasion ("tormairechudi"), long phrases only
+			const sq = wTokens.join("");
+			if (sq.length >= 8 && squashed.includes(sq)) return raw;
+		}
+	}
+	return null;
+}
+
+const recentKicks = new Map(); // threadID:senderID -> ts (dedupe bursts)
+
+function withTimeout(promise, ms, fallback) {
+	return Promise.race([
+		Promise.resolve(promise).catch(() => fallback),
+		new Promise(r => setTimeout(() => r(fallback), ms))
+	]);
+}
+
 module.exports = {
 	config: {
 		name: "badwords",
 		aliases: ["badword"],
-		version: "1.4",
+		version: "2.0",
 		author: "Excited OVI",
-		countDown: 5,
-		role: 1,
-		description: {
-			vi: "Bật/tắt/thêm/xóa cảnh báo vi phạm từ thô tục, nếu thành viên vi phạm sẽ bị cảnh báo, lần 2 sẽ kick khỏi box chat",
-			en: "Turn on/off/add/remove bad words warning, if a member violates, he will be warned, the second time he will be kicked out of the chat box"
-		},
+		countDown: 3,
+		// onChat MUST be 0 or the handler never checks ordinary members.
+		role: { onStart: 0, onChat: 0 },
 		category: "box chat",
-		guide: {
-			vi: "   {pn} add <words>: thêm từ cấm (có thể thêm nhiều từ cách nhau bằng dấu phẩy \",\" hoặc dấu gạch đứng \"|\""
-				+ "\n   {pn} delete <words>: xóa từ cấm (có thể xóa nhiều từ cách nhau bằng dấu phẩy \",\" hoặc dấu gạch đứng \"|\""
-				+ "\n   {pn} list <hide | để trống>: tắt cảnh báo (thêm \"hide\" để ẩn từ cấm)"
-				+ "\n   {pn} unwarn [<userID> | <@tag>]: xóa 1 lần cảnh báo của 1 thành viên"
-				+ "\n   {pn} on: tắt cảnh báo"
-				+ "\n   {pn} off: bật cảnh báo",
-			en: "   {pn} add <words>: add banned words (you can add multiple words separated by commas \",\" or vertical bars \"|\")"
-				+ "\n   {pn} delete <words>: delete banned words (you can delete multiple words separated by commas \",\" or vertical bars \"|\")"
-				+ "\n   {pn} list <hide | leave blank>: turn off warning (add \"hide\" to hide banned words)"
-				+ "\n   {pn} unwarn [<userID> | <@tag>]: remove 1 warning of 1 member"
-				+ "\n   {pn} on: turn off warning"
-				+ "\n   {pn} off: turn on warning"
-		}
+		description: { en: "Automod: severe bad words in group = kick. Default on, owner/admin can turn off per group." },
+		guide: { en: "{pn} on | off | status | add <word> | delete <word> | list" }
 	},
 
-	langs: {
-		vi: {
-			onText: "bật",
-			offText: "tắt",
-			onlyAdmin: "⚠️ | Chỉ quản trị viên mới có thể thêm từ cấm vào danh sách",
-			missingWords: "⚠️ | Bạn chưa nhập từ cần cấm",
-			addedSuccess: "✅ | Đã thêm %1 từ cấm vào danh sách",
-			alreadyExist: "❌ | %1 từ cấm đã tồn tại trong danh sách từ trước: %2",
-			tooShort: "⚠️ | %1 từ cấm không thể thêm vào danh sách do có độ dài nhỏ hơn 2 ký tự: %2",
-			onlyAdmin2: "⚠️ | Chỉ quản trị viên mới có thể xóa từ cấm khỏi danh sách",
-			missingWords2: "⚠️ | Bạn chưa nhập từ cần xóa",
-			deletedSuccess: "✅ | Đã xóa %1 từ cấm khỏi danh sách",
-			notExist: "❌ | %1 từ cấm không tồn tại trong danh sách từ trước: %2",
-			emptyList: "⚠️ | Danh sách từ cấm trong nhóm bạn hiện đang trống",
-			badWordsList: "📑 | Danh sách từ cấm trong nhóm bạn: %1",
-			onlyAdmin3: "⚠️ | Chỉ quản trị viên mới có thể %1 tính năng này",
-			turnedOnOrOff: "✅ | Cảnh báo vi phạm từ cấm đã %1",
-			onlyAdmin4: "⚠️ | Chỉ quản trị viên mới có thể xóa cảnh báo vi phạm từ cấm",
-			missingTarget: "⚠️ | Bạn chưa nhập ID người dùng hoặc tag người dùng",
-			notWarned: "⚠️ | Người dùng %1 chưa bị cảnh báo vi phạm từ cấm",
-			removedWarn: "✅ | Người dùng %1 | %2 đã được xóa bỏ 1 lần cảnh báo vi phạm từ cấm",
-			warned: "⚠️ | Từ cấm \"%1\" đã được phát hiện trong tin nhắn của bạn, nếu tiếp tục vi phạm bạn sẽ bị kick khỏi nhóm.",
-			warned2: "⚠️ | Từ cấm \"%1\" đã được phát hiện trong tin nhắn của bạn, bạn đã vi phạm 2 lần và sẽ bị kick khỏi nhóm.",
-			needAdmin: "Bot cần quyền quản trị viên để kick thành viên bị ban",
-			unwarned: "✅ | Đã xóa bỏ cảnh báo vi phạm từ cấm của người dùng %1 | %2"
-		},
-		en: {
-			onText: "on",
-			offText: "off",
-			onlyAdmin: "⚠️ | Only admins can add banned words to the list",
-			missingWords: "⚠️ | You haven't entered the banned words",
-			addedSuccess: "✅ | Added %1 banned words to the list",
-			alreadyExist: "❌ | %1 banned words already exist in the list before: %2",
-			tooShort: "⚠️ | %1 banned words cannot be added to the list because they are shorter than 2 characters: %2",
-			onlyAdmin2: "⚠️ | Only admins can delete banned words from the list",
-			missingWords2: "⚠️ | You haven't entered the words to delete",
-			deletedSuccess: "✅ | Deleted %1 banned words from the list",
-			notExist: "❌ | %1 banned words do not exist in the list before: %2",
-			emptyList: "⚠️ | The list of banned words in your group is currently empty",
-			badWordsList: "📑 | The list of banned words in your group: %1",
-			onlyAdmin3: "⚠️ | Only admins can %1 this feature",
-			turnedOnOrOff: "✅ | Banned words warning has been %1",
-			onlyAdmin4: "⚠️ | Only admins can delete banned words warning",
-			missingTarget: "⚠️ | You haven't entered user ID or tagged user",
-			notWarned: "⚠️ | User %1 has not been warned for banned words",
-			removedWarn: "✅ | User %1 | %2 has been removed 1 banned words warning",
-			warned: "⚠️ | Banned words \"%1\" have been detected in your message, if you continue to violate you will be kicked from the group.",
-			warned2: "⚠️ | Banned words \"%1\" have been detected in your message, you have violated 2 times and will be kicked from the group.",
-			needAdmin: "Bot needs admin privileges to kick banned members",
-			unwarned: "✅ | Removed banned words warning of user %1 | %2"
+	onStart: async function ({ message, event, args, threadsData, role }) {
+		const sub = (args[0] || "status").toLowerCase();
+		const isAdmin = role >= 1;
+		if (sub === "on" || sub === "off") {
+			if (!isAdmin)
+				return message.reply("⚠️ শুধু owner/group admin এইটা on/off করতে পারবে।");
+			await threadsData.set(event.threadID, sub === "on", "settings.badWords");
+			return message.reply(sub === "on"
+				? "🚫✅ Badword automod এই group-এ চালু হয়েছে। খারাপ কথা বললে kick হবে (owner/admin ছাড়া)।"
+				: "🚫❌ Badword automod এই group-এ বন্ধ হয়েছে।");
 		}
+		if (sub === "add" || sub === "delete" || sub === "del") {
+			if (!isAdmin)
+				return message.reply("⚠️ শুধু owner/group admin word add/delete করতে পারবে।");
+			const word = args.slice(1).join(" ").trim().toLowerCase();
+			if (!word) return message.reply("⚠️ Word দাও। যেমন: -badword add <word>");
+			const words = await threadsData.get(event.threadID, "data.badWords.words", []);
+			if (sub === "add") {
+				if (!words.includes(word)) words.push(word);
+				await threadsData.set(event.threadID, words, "data.badWords.words");
+				return message.reply("✅ এই group-এর banned list-এ যোগ হয়েছে।");
+			}
+			const i = words.indexOf(word);
+			if (i > -1) words.splice(i, 1);
+			await threadsData.set(event.threadID, words, "data.badWords.words");
+			return message.reply(i > -1 ? "✅ List থেকে সরানো হয়েছে।" : "⚠️ এই word list-এ ছিল না।");
+		}
+		if (sub === "list") {
+			const words = await threadsData.get(event.threadID, "data.badWords.words", []);
+			return message.reply(`📑 Default badword list চালু আছে (${DEFAULT_WORDS.length}টা word/phrase)।`
+				+ (words.length ? `\nএই group-এর extra: ${words.join(", ")}` : ""));
+		}
+		// status (default)
+		const setting = await threadsData.get(event.threadID, "settings.badWords", undefined);
+		const on = setting !== false; // default ON unless turned off in this group
+		return message.reply(`🚫 Badword automod এই group-এ ${on ? "চালু ✅" : "বন্ধ ❌"}`
+			+ `\nখারাপ কথা বললে kick হবে (owner/admin ছাড়া)।`
+			+ `\nবন্ধ করতে: -badword off | চালু করতে: -badword on`);
 	},
 
-	onStart: async function ({ message, event, args, threadsData, usersData, role, getLang }) {
-		if (!await threadsData.get(event.threadID, "data.badWords"))
-			await threadsData.set(event.threadID, {
-				words: [],
-				violationUsers: {}
-			}, "data.badWords");
+	onChat: async function ({ message, event, api, threadsData, usersData, prefix }) {
+		if (!event.body || event.isGroup === false) return;
+		const senderID = String(event.senderID || "");
+		if (!senderID) return;
+		// Never trigger on the toggle command itself.
+		const bodyTrim = event.body.trim().toLowerCase();
+		const p = (prefix || "-").toLowerCase();
+		if (bodyTrim.startsWith(p + "badword")) return;
+		// Exempt: bot itself + owners.
+		let botID = "";
+		try { botID = String(api.getCurrentUserID()); } catch (e) {}
+		if (senderID === botID || owners().includes(senderID)) return;
 
-		const badWords = await threadsData.get(event.threadID, "data.badWords.words", []);
+		// Cheap word check first; only touch DB when something matched.
+		// Custom per-group words are checked after loading thread data.
+		let hit = findBadWord(event.body, []);
+		const td = global.db && global.db.allThreadData
+			? global.db.allThreadData.find(t => t.threadID === event.threadID) : null;
+		if (!hit && !(td && td.data && td.data.badWords && (td.data.badWords.words || []).length))
+			return;
 
-		switch (args[0]) {
-			case "add": {
-				if (role < 1)
-					return message.reply(getLang("onlyAdmin"));
-				const words = args.slice(1).join(" ").split(/[,|]/);
-				if (words.length === 0)
-					return message.reply(getLang("missingWords"));
-				const badWordsExist = [];
-				const success = [];
-				const failed = [];
-				for (const word of words) {
-					const oldIndex = badWords.indexOf(word);
-					if (oldIndex === -1) {
-						badWords.push(word);
-						success.push(word);
-					}
-					else if (oldIndex > -1) {
-						badWordsExist.push(word);
-					}
-					else
-						failed.push(word);
-				}
-				await threadsData.set(event.threadID, badWords, "data.badWords.words");
-				message.reply(
-					success.length > 0 ? getLang("addedSuccess", success.length) : ""
-						+ (badWordsExist.length > 0 ? getLang("alreadyExist", badWordsExist.length, badWordsExist.map(word => hideWord(word)).join(", ")) : "")
-						+ (failed.length > 0 ? getLang("tooShort", failed.length, failed.join(", ")) : "")
-				);
-				break;
-			}
-			case "delete":
-			case "del":
-			case "-d": {
-				if (role < 1)
-					return message.reply(getLang("onlyAdmin2"));
-				const words = args.slice(1).join(" ").split(/[,|]/);
-				if (words.length === 0)
-					return message.reply(getLang("missingWords2"));
-				const success = [];
-				const failed = [];
-				for (const word of words) {
-					const oldIndex = badWords.indexOf(word);
-					if (oldIndex > -1) {
-						badWords.splice(oldIndex, 1);
-						success.push(word);
-					}
-					else
-						failed.push(word);
-				}
-				await threadsData.set(event.threadID, badWords, "data.badWords.words");
-				message.reply(
-					(success.length > 0 ? getLang("deletedSuccess", success.length) : "")
-					+ (failed.length > 0 ? getLang("notExist", failed.length, failed.join(", ")) : "")
-				);
-				break;
-			}
-			case "list":
-			case "all":
-			case "-a": {
-				if (badWords.length === 0)
-					return message.reply(getLang("emptyList"));
-				message.reply(getLang("badWordsList", args[1] === "hide" ? badWords.map(word => hideWord(word)).join(", ") : badWords.join(", ")));
-				break;
-			}
-			case "on": {
-				if (role < 1)
-					return message.reply(getLang("onlyAdmin3", getLang("onText")));
-				await threadsData.set(event.threadID, true, "settings.badWords");
-				message.reply(getLang("turnedOnOrOff", getLang("onText")));
-				break;
-			}
-			case "off": {
-				if (role < 1)
-					return message.reply(getLang("onlyAdmin3", getLang("offText")));
-				await threadsData.set(event.threadID, false, "settings.badWords");
-				message.reply(getLang("turnedOnOrOff", getLang("offText")));
-				break;
-			}
-			case "unwarn": {
-				if (role < 1)
-					return message.reply(getLang("onlyAdmin4"));
-				let userID;
-				if (Object.keys(event.mentions)[0])
-					userID = Object.keys(event.mentions)[0];
-				else if (args[1])
-					userID = args[1];
-				else if (event.messageReply)
-					userID = event.messageReply.senderID;
-				if (isNaN(userID))
-					return message.reply(getLang("missingTarget"));
-				const violationUsers = await threadsData.get(event.threadID, "data.badWords.violationUsers", {});
-				if (!violationUsers[userID])
-					return message.reply(getLang("notWarned", userID));
-				violationUsers[userID]--;
-				await threadsData.set(event.threadID, violationUsers, "data.badWords.violationUsers");
-				const userName = await usersData.getName(userID);
-				message.reply(getLang("unwarned", userID, userName));
-			}
+		// Per-group toggle: default ON, off only if explicitly turned off here.
+		let setting = td && td.settings ? td.settings.badWords : undefined;
+		if (setting === undefined)
+			setting = await withTimeout(threadsData.get(event.threadID, "settings.badWords", undefined), 4000, undefined);
+		if (setting === false) return;
+
+		if (!hit) {
+			const custom = (td && td.data && td.data.badWords && td.data.badWords.words)
+				|| await withTimeout(threadsData.get(event.threadID, "data.badWords.words", []), 4000, []);
+			hit = findBadWord(event.body, custom || []);
+			if (!hit) return;
 		}
-	},
 
-	onChat: async function ({ message, event, api, threadsData, prefix, getLang }) {
-		if (!event.body)
-			return;
-		const threadData = global.db.allThreadData.find(t => t.threadID === event.threadID) || await threadsData.create(event.threadID);
-		const isEnabled = threadData.settings.badWords;
-		if (!isEnabled)
-			return;
-		const allAliases = [...(global.GoatBot.commands.get("badwords").config.aliases || []), ...(threadData.data.aliases?.["badwords"] || [])];
-		const isCommand = allAliases.some(a => event.body.startsWith(prefix + a));
-		if (isCommand)
-			return;
-		const badWordList = threadData.data.badWords?.words;
-		if (!badWordList || badWordList.length === 0)
-			return;
-		const violationUsers = threadData.data.badWords?.violationUsers || {};
+		// Exempt group admins.
+		let adminIDs = (td && td.adminIDs) || [];
+		if (!adminIDs.length)
+			adminIDs = await withTimeout(threadsData.get(event.threadID, "adminIDs", []), 4000, []) || [];
+		adminIDs = adminIDs.map(a => String(a?.id ?? a));
+		if (adminIDs.includes(senderID)) return;
 
-		for (const word of badWordList) {
-			if (event.body.match(new RegExp(`\\b${word}\\b`, "gi"))) {
-				if ((violationUsers[event.senderID] || 0) < 1) {
-					message.reply(getLang("warned", word));
-					violationUsers[event.senderID] = violationUsers[event.senderID] ? violationUsers[event.senderID] + 1 : 1;
-					await threadsData.set(event.threadID, violationUsers, "data.badWords.violationUsers");
-					return;
-				}
-				else {
-					await message.reply(getLang("warned2", word));
-					api.removeUserFromGroup(event.senderID, event.threadID, (err) => {
-						if (err)
-							return message.reply(getLang("needAdmin"), (e, info) => {
-								let { onEvent } = global.GoatBot;
-								onEvent.push({
-									messageID: info.messageID,
-									onStart: ({ event }) => {
-										if (event.logMessageType === "log:thread-admins" && event.logMessageData.ADMIN_EVENT == "add_admin") {
-											const { TARGET_ID } = event.logMessageData;
-											if (TARGET_ID == api.getCurrentUserID())
-												api.removeUserFromGroup(event.senderID, event.threadID, () => onEvent = onEvent.filter(item => item.messageID != info.messageID));
-										}
-									}
-								});
-							});
-					});
-				}
-			}
-		}
+		// Dedupe bursts from the same member.
+		const key = event.threadID + ":" + senderID;
+		if (Date.now() - (recentKicks.get(key) || 0) < 30000) return;
+		recentKicks.set(key, Date.now());
+
+		try { api.unsendMessage(event.messageID); } catch (e) {}
+		const name = await withTimeout(usersData.getName(senderID), 3000, "একজন member");
+		const kicked = await new Promise(resolve => {
+			let done = false;
+			const finish = ok => { if (!done) { done = true; resolve(ok); } };
+			try {
+				const r = api.removeUserFromGroup(senderID, event.threadID, err => finish(!err));
+				if (r && typeof r.then === "function") r.then(() => finish(true)).catch(() => finish(false));
+			} catch (e) { finish(false); }
+			setTimeout(() => finish(false), 10000);
+		});
+		if (kicked)
+			return message.send(`🚫 ${name}-কে খারাপ কথা বলায় group থেকে kick করা হয়েছে।`);
+		return message.send(`⚠️ ${name} খারাপ কথা বলেছে, কিন্তু kick করা গেল না — bot-কে group admin করো।`);
 	}
 };
 
-
-function hideWord(str) {
-	return str.length == 2 ?
-		str[0] + "*" :
-		str[0] + "*".repeat(str.length - 2) + str[str.length - 1];
-}
+// Exported for tests only; the bot loader uses config/onStart/onChat.
+module.exports._findBadWord = findBadWord;
+module.exports._DEFAULT_WORDS = DEFAULT_WORDS;
