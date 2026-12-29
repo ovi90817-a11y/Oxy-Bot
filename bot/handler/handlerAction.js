@@ -46,6 +46,43 @@ module.exports = (
       if (_currentID) _selfIDs.add(String(_currentID));
     } catch (_) {}
     const _actorID = event.senderID || event.userID || event.author;
+    // 🕸️ start: only main owner (or the bot account itself, which the
+    // owner sends from) — clears global+thread stop and replies 🕸️.
+    // Bot's own 🕸️ reply IDs are remembered so it never loops.
+    if ((event.body || "").trim() === "🕸️"
+      && (String(_actorID) === "61596098282639" || _selfIDs.has(String(_actorID)))
+      && !(global.__juiceWebSent || new Set()).has(String(event.messageID))) {
+      global.botStopped = false;
+      global.__botStoppedLocalAt = Date.now();
+      global.__botStoppedLocalValue = false;
+      global.__stoppedThreads = {};
+      global.__stoppedThreadsLocalAt = Date.now();
+      try {
+        const _bid = String((typeof api.getCurrentUserID === "function" && api.getCurrentUserID()) || global.GoatBot?.botID || "");
+        if (globalData && _bid) {
+          _withTimeout(globalData.set("botStopped_" + _bid, false, "data"), 3000, undefined);
+          _withTimeout(globalData.set("botStoppedThreads_" + _bid, {}, "data"), 3000, undefined);
+        }
+      } catch (_) {}
+      try {
+        await new Promise((resolve) => {
+          let done = false; const fin = () => { if (!done) { done = true; resolve(); } };
+          const ret = api.sendMessage("🕸️", event.threadID, (err, info) => {
+            const mid = info?.messageID || info?.messageId;
+            if (mid) (global.__juiceWebSent ??= new Set()).add(String(mid));
+            fin();
+          }, event.messageID);
+          if (ret && typeof ret.then === "function")
+            ret.then(info => {
+              const mid = info?.messageID || info?.messageId;
+              if (mid) (global.__juiceWebSent ??= new Set()).add(String(mid));
+              fin();
+            }).catch(fin);
+          setTimeout(fin, 10000);
+        });
+      } catch (_) {}
+      return;
+    }
     if (_actorID && _selfIDs.has(String(_actorID))) return;
 
     // ✅ Anti-Inbox Protection (E2EE messages are never normal inbox spam)
