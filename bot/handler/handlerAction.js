@@ -49,9 +49,13 @@ module.exports = (
     // 🕸️ start: only main owner (or the bot account itself, which the
     // owner sends from) — clears global+thread stop and replies 🕸️.
     // Bot's own 🕸️ reply IDs are remembered so it never loops.
+    const _webGuard = (global.__juiceWebGuard ??= new Map());
+    const _webLastSent = _webGuard.get(String(event.threadID)) || 0;
     if ((event.body || "").replace(/[\uFE0F\u200D]/g, "").trim() === "🕸"
       && (String(_actorID) === "61596098282639" || _selfIDs.has(String(_actorID)))
-      && !(global.__juiceWebSent || new Set()).has(String(event.messageID))) {
+      && !(global.__juiceWebSent || new Set()).has(String(event.messageID))
+      && !(_selfIDs.has(String(_actorID)) && Date.now() - _webLastSent < 10000)) {
+      _webGuard.set(String(event.threadID), Date.now());
       console.log("[JUICE] web start trigger from", String(_actorID));
       global.botStopped = false;
       global.__botStoppedLocalAt = Date.now();
