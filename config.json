@@ -18,7 +18,7 @@
   "notesTypingIndicator": "true = show 'is typing...' while the humanizer delay runs | false = skip the typing indicator but still wait delayMs. To reply with no delay at all, set humanizer.enable = false.",
   "humanizer": {
     "enable": true,
-    "delayMs": 1000,
+    "delayMs": 200,
     "cooldownMs": 2000,
     "perCommand": true,
     "maxPerMinute": 40,
